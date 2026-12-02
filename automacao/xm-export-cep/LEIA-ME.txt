@@ -1,0 +1,48 @@
+XM - Export com CEP
+===================
+
+PARA QUE SERVE
+  Desde 02/12/2026 o export do Rastreio de pedidos do SPX (Forward Order)
+  vem SEM o CEP (Zipcode Name e Postal Code sumiram, junto com nome,
+  endereco e lat/long). O Fechamento precisa do CEP para achar a cidade.
+  O CEP de cada pedido continua no Romaneio das ATs.
+
+COMO USA
+  SPX > Pedidos > Rastreio de pedidos > botao "Exportar com CEP"
+  (ao lado do Exportar). Escolha a data da entrega (de / ate) e Confirmar.
+  A extensao, sozinha:
+    1. pede o export do Rastreio de pedidos dessas entregas (o mesmo
+       Forward Order do Exportar, filtro "Data da entrega");
+    2. pede o Romaneio das ATs criadas de 3 dias antes ate o ultimo dia
+       (Atribuicao de Entrega > Exportar Romaneio), em pedacos de 7 dias;
+    3. baixa os dois do "Ultima tarefa", junta o CEP pelo codigo e salva
+       export_forward_order_com_CEP_<datas>.csv na pasta Downloads.
+  O arquivo e o Forward Order igualzinho, com Zipcode Name e Postal Code
+  no fim. Pedido que nao estava em nenhuma AT do periodo sai sem CEP e
+  aparece listado na janela.
+  As tarefas aparecem no "Ultima tarefa" do SPX, como se voce tivesse
+  clicado. Fechar a janela no meio nao cancela nada.
+
+O QUE NAO FAZ
+  Nao fala com o sistema XMTT e nao pede login. Nada sai do computador:
+  os arquivos vem da Shopee e o resultado vai para Downloads.
+  Usa o XMLHttpRequest da propria pagina do SPX com os cabecalhos que o
+  site usa; os cabecalhos anti-robo (x-sap-*) nunca sao copiados.
+
+SE DER ERRO
+  "O SPX ainda nao fez nenhuma busca nesta aba": clique em Pesquisar no
+  Rastreio de pedidos e tente de novo (a extensao aprende o cracha do SPX
+  na primeira busca da aba).
+  "A Shopee recusou": de F5 no SPX e tente de novo.
+
+INSTALAR
+  chrome://extensions > Modo do desenvolvedor > Carregar sem compactacao
+  > escolha a pasta "extensao".
+  Atualizar na outra maquina: txt "Atualizar XM - Export com CEP" em
+  Desktop\XM - Comandos de console\PowerShell (outra maquina).
+
+1.0 (02/12/2026)
+  Primeira versao. Rotas vistas na aba Rede do SPX em 02/12/2026:
+    POST /api/admin/tracking/am_hub/forward/export (Forward Order)
+    GET  /spx_delivery/admin/assignment/assignment_task/export?...&is_export_romenio=1
+  Ainda nao testada no SPX logado.
