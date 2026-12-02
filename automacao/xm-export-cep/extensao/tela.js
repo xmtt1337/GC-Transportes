@@ -36,7 +36,7 @@
       chrome.runtime.sendMessage({ tipo: 'baixarCsv', url }, (r) => {
         if (chrome.runtime.lastError) return reject(new Error('A extensão foi atualizada: dê F5 no SPX.'));
         if (!r || r.erro) return reject(new Error((r && r.erro) || 'Não deu para baixar o arquivo.'));
-        resolve(r.texto);
+        resolve(r.textos || []); // um texto por CSV (o .zip do SPX pode trazer mais de um)
       });
     });
   }
@@ -186,20 +186,23 @@
       passo('romaneio', 'ok', 'Romaneio das ATs: pronto');
 
       passo('baixar', 'andando');
-      const [textoPedidos, ...textosRomaneio] = await Promise.all([links.pedidos, ...links.romaneio].map(baixarCsv));
+      const [textosPedidos, ...arquivosRomaneio] = await Promise.all([links.pedidos, ...links.romaneio].map(baixarCsv));
       passo('baixar', 'ok');
 
       passo('juntar', 'andando');
-      const ped = R.lerCsv(textoPedidos);
+      const ped = R.juntarCsvs(textosPedidos);
       const posPed = R.classificar(ped.linhas);
       if (!posPed || posPed.tipo !== 'pedidos') throw new Error('O export do Rastreio de pedidos veio num formato que eu não conheço (sem a coluna Order ID).');
       const mapa = new Map();
-      for (const textoRomaneio of textosRomaneio) {
-        const rom = R.lerCsv(textoRomaneio);
+      let romaneios = 0;
+      for (const texto of arquivosRomaneio.flat()) {
+        const rom = R.lerCsv(texto);
         const posRom = R.classificar(rom.linhas);
-        if (!posRom || posRom.tipo !== 'romaneio') throw new Error('O Romaneio veio num formato que eu não conheço (sem NÚMERO DO PEDIDO e CEP).');
+        if (!posRom || posRom.tipo !== 'romaneio') continue;
+        romaneios++;
         R.cepsDe(rom.linhas, posRom, mapa);
       }
+      if (!romaneios) throw new Error('O Romaneio veio num formato que eu não conheço (sem NÚMERO DO PEDIDO e CEP).');
       const c = R.completar(ped.linhas, posPed, mapa);
       const nome = R.nomeArquivo(de, ate);
       const texto = R.escreverCsv(c.grid, ped.sep, ped.eol, true);

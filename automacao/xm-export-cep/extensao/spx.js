@@ -41,15 +41,24 @@
   /** O id da tarefa na resposta do pedido de export (o formato do Romaneio ainda não foi visto). */
   const idDaTarefa = (d) => (d && typeof d === 'object' ? d.task_id || d.taskId || d.id : d) || null;
 
-  /** Link assinado: "fms" é o do export de pedidos; se não servir, tenta a origem da própria tarefa e sem origem. */
+  /**
+   * Link assinado: "fms" é o do export de pedidos; se não servir, tenta a origem da própria tarefa e
+   * sem origem. O Romaneio respondeu "media_id is missing" (02/12/2026): os campos "media" da tarefa
+   * vão junto, se ela tiver.
+   */
   async function linkDaTarefa(chamar, id, tarefa, nome) {
     const origens = [...new Set(['fms', tarefa && tarefa.source, ''].filter((o) => o != null))];
+    const media = Object.entries(tarefa || {})
+      .filter(([k, v]) => /media/i.test(k) && v != null && v !== '' && typeof v !== 'object')
+      .map(([k, v]) => `&${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('');
     let ultimoErro = null;
     for (const o of origens) {
-      try {
-        const link = await chamar('GET', `${ROTA_LINK}?${o ? `source=${encodeURIComponent(o)}&` : ''}task_id=${id}`);
-        if (link && link.download_url) return link.download_url;
-      } catch (e) { ultimoErro = e; }
+      for (const extra of [...new Set([media, ''])]) {
+        try {
+          const link = await chamar('GET', `${ROTA_LINK}?${o ? `source=${encodeURIComponent(o)}&` : ''}task_id=${id}${extra}`);
+          if (link && link.download_url) return link.download_url;
+        } catch (e) { ultimoErro = e; }
+      }
     }
     throw ultimoErro || new Error(`O SPX não deu o link do ${nome}.`);
   }

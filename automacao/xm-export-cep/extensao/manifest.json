@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "XM - Export com CEP",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Botão \"Exportar com CEP\" no Rastreio de pedidos do SPX: gera o export das entregas do período com Zipcode Name e Postal Code tirados do Romaneio das ATs.",
   "host_permissions": [
     "https://spx.shopee.com.br/*",

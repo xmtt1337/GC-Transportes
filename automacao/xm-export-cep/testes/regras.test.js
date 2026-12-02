@@ -154,3 +154,59 @@ test('vários Romaneios somam no mesmo mapa (o primeiro CEP do código fica)', (
   R.cepsDe([['NÚMERO DO PEDIDO', 'CEP'], ['BR0000000000001', '89999-999'], ['BR0000000000002', '89000-002']], { cab: 0, col: 0, colCep: 1 }, m);
   assert.deepStrictEqual(Object.fromEntries(m), { BR0000000000001: '89000001', BR0000000000002: '89000002' });
 });
+
+// Zip mínimo (como o do SPX: deflate, com "data descriptor"), montado aqui com dados de teste.
+function zipDeTeste(arquivos) {
+  const zlib = require('node:zlib');
+  const locais = [];
+  const centrais = [];
+  let pos = 0;
+  for (const [nome, texto] of arquivos) {
+    const bruto = Buffer.from(texto, 'utf8');
+    const dados = zlib.deflateRawSync(bruto);
+    const n = Buffer.from(nome, 'utf8');
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt16LE(8, 6); local.writeUInt16LE(8, 8);
+    local.writeUInt16LE(n.length, 26); // tamanhos zerados no cabeçalho local (vêm no descriptor)
+    const desc = Buffer.alloc(16);
+    desc.writeUInt32LE(0x08074b50, 0); desc.writeUInt32LE(dados.length, 8); desc.writeUInt32LE(bruto.length, 12);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(20, 4); central.writeUInt16LE(20, 6); central.writeUInt16LE(8, 8);
+    central.writeUInt16LE(8, 10); central.writeUInt32LE(dados.length, 20); central.writeUInt32LE(bruto.length, 24);
+    central.writeUInt16LE(n.length, 28); central.writeUInt32LE(pos, 42);
+    locais.push(local, n, dados, desc);
+    centrais.push(central, n);
+    pos += 30 + n.length + dados.length + 16;
+  }
+  const dir = Buffer.concat(centrais);
+  const fim = Buffer.alloc(22);
+  fim.writeUInt32LE(0x06054b50, 0); fim.writeUInt16LE(arquivos.length, 8); fim.writeUInt16LE(arquivos.length, 10);
+  fim.writeUInt32LE(dir.length, 12); fim.writeUInt32LE(pos, 16);
+  return new Uint8Array(Buffer.concat([...locais, dir, fim]));
+}
+
+test('textosDoArquivo: zip do Romaneio com dois CSVs (o 2º só com cabeçalho), na ordem do nome', async () => {
+  const cab = 'ATs,NÚMERO DO PEDIDO,CEP\n';
+  const zip = zipDeTeste([['romaneio_1.csv', `\uFEFF${cab}`], ['romaneio.csv', `\uFEFF${cab}AT1,BR0000000000001,89000-001\n`]]);
+  const textos = await R.textosDoArquivo(zip);
+  assert.strictEqual(textos.length, 2);
+  assert.ok(textos[0].includes('BR0000000000001')); // romaneio.csv antes de romaneio_1.csv
+  const m = new Map();
+  for (const t of textos) { const r = R.lerCsv(t); R.cepsDe(r.linhas, R.classificar(r.linhas), m); }
+  assert.deepStrictEqual(Object.fromEntries(m), { BR0000000000001: '89000001' });
+});
+
+test('textosDoArquivo: CSV solto vira um texto só (BOM mantido); Windows-1252 também lê', async () => {
+  const t = await R.textosDoArquivo(new Uint8Array(Buffer.from(PEDIDOS, 'utf8')));
+  assert.deepStrictEqual(t, [PEDIDOS]);
+  assert.strictEqual(R.textoDe(new Uint8Array([0x4e, 0xda, 0x4d])), 'NÚM');
+});
+
+test('juntarCsvs: export dividido vira um só; cabeçalho diferente não mistura', () => {
+  const a = '\uFEFFOrder ID,Status\nBR0000000000001,Delivered\n';
+  const b = '\uFEFFOrder ID,Status\nBR0000000000002,Delivered\n\n';
+  const j = R.juntarCsvs([a, b, '\uFEFFOrder ID,Status\n']);
+  assert.deepStrictEqual(j.linhas, [['Order ID', 'Status'], ['BR0000000000001', 'Delivered'], ['BR0000000000002', 'Delivered']]);
+  assert.strictEqual(j.bom, true);
+  assert.throws(() => R.juntarCsvs([a, 'Outra,Coluna\n1,2\n']), /colunas diferentes/);
+});

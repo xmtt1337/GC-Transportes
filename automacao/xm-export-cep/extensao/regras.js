@@ -172,9 +172,84 @@
       : `export_forward_order_com_CEP_${br(de)}_a_${br(ate)}-${ate.slice(0, 4)}.csv`;
   }
 
+  // ── arquivo baixado do SPX: CSV solto ou .zip com um ou mais CSVs ──────────
+  // O Romaneio vem em .zip (02/12/2026: br_assignment_task_romaneio_<dia>.csv e um _1.csv). Lido
+  // sem biblioteca: diretório central do zip + DecompressionStream('deflate-raw').
+
+  /** Bytes → texto: UTF-8 (o BOM fica, para o arquivo voltar igual); se não for UTF-8, Windows-1252. */
+  function textoDe(u8) {
+    try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(u8); } catch { /* segue */ }
+    return new TextDecoder('windows-1252').decode(u8);
+  }
+
+  /** Entradas do zip pelo diretório central (vale também com "data descriptor"). */
+  function entradasDoZip(bytes) {
+    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let fim = -1;
+    for (let p = u8.length - 22; p >= Math.max(0, u8.length - 65557); p -= 1) {
+      if (dv.getUint32(p, true) === 0x06054b50) { fim = p; break; }
+    }
+    if (fim < 0) throw new Error('O arquivo do SPX veio como .zip, mas não deu para abrir.');
+    const qtd = dv.getUint16(fim + 10, true);
+    let p = dv.getUint32(fim + 16, true);
+    const saida = [];
+    for (let i = 0; i < qtd && p + 46 <= u8.length; i += 1) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const metodo = dv.getUint16(p + 10, true);
+      const compactado = dv.getUint32(p + 20, true);
+      const nLen = dv.getUint16(p + 28, true);
+      const xLen = dv.getUint16(p + 30, true);
+      const cLen = dv.getUint16(p + 32, true);
+      const local = dv.getUint32(p + 42, true);
+      const nome = new TextDecoder('utf-8').decode(u8.subarray(p + 46, p + 46 + nLen));
+      const ini = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+      saida.push({ nome, metodo, dados: u8.subarray(ini, ini + compactado) });
+      p += 46 + nLen + xLen + cLen;
+    }
+    return saida;
+  }
+
+  async function abrirEntrada(e) {
+    if (e.metodo === 0) return e.dados;
+    if (e.metodo !== 8) throw new Error(`O zip do SPX veio compactado de um jeito que a extensão não lê (${e.nome}).`);
+    const fluxo = new Blob([e.dados]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(fluxo).arrayBuffer());
+  }
+
+  /** Os CSVs de um arquivo baixado (zip → cada .csv de dentro, na ordem do nome; senão o próprio texto). */
+  async function textosDoArquivo(bytes) {
+    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    if (!(u8[0] === 0x50 && u8[1] === 0x4b)) return [textoDe(u8)];
+    // "x.csv" antes de "x_1.csv", "x_2.csv"... (compara sem a extensão)
+    const semExt = (e) => e.nome.replace(/\.csv$/i, '');
+    const csvs = entradasDoZip(u8).filter((e) => /\.csv$/i.test(e.nome)).sort((a, b) => semExt(a).localeCompare(semExt(b), 'en', { numeric: true }));
+    if (!csvs.length) throw new Error('O zip do SPX não tinha nenhum .csv.');
+    const textos = [];
+    for (const e of csvs) textos.push(textoDe(await abrirEntrada(e)));
+    return textos;
+  }
+
+  /**
+   * Vários CSVs do mesmo export (o SPX divide arquivo grande) → um só: o cabeçalho do primeiro e as
+   * linhas de todos. Arquivo com cabeçalho diferente do primeiro dá erro (não mistura colunas).
+   */
+  function juntarCsvs(textos) {
+    let base = null;
+    for (const t of textos) {
+      const r = lerCsv(t);
+      if (!r.linhas.length) continue;
+      if (!base) { base = r; continue; }
+      if (r.linhas[0].join('\u0001') !== base.linhas[0].join('\u0001')) throw new Error('O SPX dividiu o export em arquivos com colunas diferentes.');
+      base.linhas.push(...r.linhas.slice(1).filter((l) => l.some((v) => String(v).trim())));
+    }
+    return base || { linhas: [], sep: ',', eol: '\n', bom: true };
+  }
+
   const api = {
     cepUnico, cepComTraco, lerCsv, escreverCsv, classificar, cepsDe, completar,
     meiaNoite, somarDias, faixaEntrega, faixaAts, conferirDatas, nomeArquivo,
+    textoDe, entradasDoZip, textosDoArquivo, juntarCsvs,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.XMCep = api;

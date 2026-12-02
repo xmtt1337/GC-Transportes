@@ -46,3 +46,9 @@ INSTALAR
     POST /api/admin/tracking/am_hub/forward/export (Forward Order)
     GET  /spx_delivery/admin/assignment/assignment_task/export?...&is_export_romenio=1
   Ainda nao testada no SPX logado.
+
+1.1 (02/12/2026)
+  O Romaneio vem em .zip (um CSV principal e um "_1.csv" so com cabecalho):
+  a extensao abre o zip (e o Forward Order tambem, se vier zipado e
+  dividido). No 1o teste o link do Romaneio deu "media_id is missing":
+  os campos "media" da tarefa agora vao junto no pedido do link.
