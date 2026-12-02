@@ -74,7 +74,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261126a">
+<link rel="stylesheet" href="style.css?v=20261202a">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -198,6 +198,7 @@ if (_BASE) {
                     <li><a href="#" data-rota="Shopee/LineHaul" onclick="abrirShopeeLineHaul(event)">Line Haul</a></li>
                     <li><a href="#" data-rota="Shopee/Atribuicoes" onclick="abrirShopeeAtribuicoes(event)">Atribuições</a></li>
                     <li><a href="#" data-rota="Shopee/ItemAvariado" onclick="abrirShopeeAvariado(event)">Item Avariado</a></li>
+                    <li><a href="#" data-rota="Shopee/CEP" onclick="abrirShopeeCep(event)">CEP dos pedidos</a></li>
                 </ul>
                 <li class="subgroup-header-2" onclick="toggleSubSubGroup(this)">
                     Loggi <span class="subgroup-arrow">▾</span>
@@ -3548,6 +3549,37 @@ if (_BASE) {
             </div>
         </div><!-- /tela-shopee-at -->
 
+        <!-- TELA OPERAÇÃO > TRANSPORTADORAS > SHOPEE > CEP DOS PEDIDOS — js/shopee-cep.js -->
+        <div id="tela-shopee-cep" class="view tela-full">
+            <div class="fech-body" style="padding-top:24px">
+                <p class="scep-intro">O export de pedidos do SPX não traz mais o CEP. Ele continua no Romaneio da AT: em Atribuição de Entrega, filtre o Horário de Criação pelo intervalo, marque Select All in All Pages e clique em <strong>Exportar Romaneio</strong>. Solte aqui o Romaneio e o export de pedidos; o que não estiver no Romaneio é procurado no histórico do sistema.</p>
+
+                <div class="trampay-upload-area" id="scep-upload-area">
+                    <input type="file" id="scep-file" accept=".csv,.xlsx,.xls" multiple style="display:none" onchange="_scepArquivos(this)">
+                    <div class="nota-upload-icon" style="margin:0 auto 12px">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#3a86ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+                    </div>
+                    <div class="nota-upload-title">Romaneio e export de pedidos</div>
+                    <div class="nota-upload-sub">Arraste os arquivos aqui ou clique para selecionar — pode soltar vários de uma vez (.csv ou .xlsx)</div>
+                    <div class="nota-upload-btn" style="margin-top:14px" onclick="document.getElementById('scep-file').click()">Selecionar arquivos</div>
+                </div>
+
+                <div id="scep-arquivos" class="scep-arquivos" style="display:none"></div>
+
+                <div id="scep-colar" class="scep-colar">
+                    <label for="scep-codigos">Ou cole os códigos (sem o export de pedidos)</label>
+                    <textarea id="scep-codigos" class="ant-input" rows="4" style="resize:vertical;font-family:monospace" placeholder="Um código por linha (BR...)" oninput="_scepMudouTexto()"></textarea>
+                </div>
+
+                <div class="scep-buscar">
+                    <button type="button" id="scep-btn-buscar" class="mac-link" onclick="_scepBuscar()">Buscar CEP</button>
+                    <span id="scep-status" class="scep-status"></span>
+                </div>
+
+                <div id="scep-resultado" style="display:none"></div>
+            </div>
+        </div><!-- /tela-shopee-cep -->
+
         <!-- TELA SHOPEE — PEDIDOS PESQUISADOS -->
         <div id="tela-shopee-pedidos" class="view tela-full">
             <div class="fech-body" style="padding-top:24px">
@@ -5041,9 +5073,9 @@ if (_BASE) {
 
 <script src="js/core.js?v=20261109a"></script>
 <script src="js/col-filtro.js?v=20261016c"></script>
-<script src="js/router.js?v=20261125a"></script>
+<script src="js/router.js?v=20261202a"></script>
 <script src="js/sidebar.js?v=20261103f"></script>
-<script src="js/nav.js?v=20261113a"></script>
+<script src="js/nav.js?v=20261202a"></script>
 <script src="js/atendimento.js?v=20261104c"></script>
 <script src="js/atendimento-admin.js?v=20261104c"></script>
 <script src="js/fechamentos.js?v=20261104b"></script>
@@ -5116,6 +5148,7 @@ if (_BASE) {
 <script src="js/shopee.js?v=30260812d"></script>
 <script src="js/shopee-romaneiro.js?v=20261022f"></script>
 <script src="js/shopee-at.js?v=20261019a"></script>
+<script src="js/shopee-cep.js?v=20261202a"></script>
 <script src="js/shopee-pedidos.js?v=30260812d"></script>
 <script src="js/calendario-dias.js?v=30260827b"></script>
 <script src="js/shopee-linehaul.js?v=30260827f"></script>

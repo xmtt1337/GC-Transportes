@@ -37,6 +37,7 @@ const _TELA_TITULOS = {
     "tela-shopee-linehaul":      "Shopee — LineHaul",
     "tela-shopee-atribuicoes":   "Shopee — Atribuições",
     "tela-shopee-avariado":      "Shopee — Item Avariado",
+    "tela-shopee-cep":           "Shopee — CEP dos pedidos",
     "tela-bipagens":             "Separação",
     "tela-pesquisar-pedidos":    "Histórico de pedidos",
     "tela-desempenho-bip":       "Desempenho",

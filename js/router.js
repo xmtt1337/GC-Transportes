@@ -59,6 +59,7 @@ const _ROTAS = {
     "Shopee/Recebimento/Exportar":   () => { abrirShopeeReceber(); gcPoloGarantir(info => { if (info && info.xpt) _shrAbrirExportar(); }); },
     "Shopee/ConfEntregadores":       () => abrirShopeeConfEntregadores(),
     "Shopee/ItemAvariado":           () => abrirShopeeAvariado(),
+    "Shopee/CEP":                    () => abrirShopeeCep(),
     "Shopee/Stuck":                  () => abrirShopeeStuck(),
     "Shopee/Stuck/Backlog":          () => abrirShopeeStuckBacklog(),
     // Rotas antigas de quando Shopee era um grupo dentro de Operação. Mantidas só pra
@@ -259,6 +260,7 @@ const _TELA_ROTAS = {
     "tela-shopee-atribuicoes":   "Shopee/Atribuicoes",
     "tela-shopee-conf-entregadores": "Shopee/ConfEntregadores",
     "tela-shopee-avariado":      "Shopee/ItemAvariado",
+    "tela-shopee-cep":           "Shopee/CEP",
     "tela-shopee-stuck":         "Shopee/Stuck",
     "tela-shopee-stuck-backlog": "Shopee/Stuck/Backlog",
     "tela-bipagens":             "Operacao/Bipagem",
@@ -390,6 +392,7 @@ const _ROTAS_URL = {
     "Shopee/Stuck":                    "TorreControle/Shopee/Stuck",
     "Shopee/Stuck/Backlog":            "TorreControle/Shopee/Stuck/Backlog",
     "Shopee/ItemAvariado":             "Operacao/Shopee/ItemAvariado",
+    "Shopee/CEP":                      "Operacao/Shopee/CEP",
 
     // Entregador
     "Conferencia/Shopee":              "MinhaRota/Conferencia",

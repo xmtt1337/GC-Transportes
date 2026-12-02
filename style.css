@@ -7152,3 +7152,36 @@ button.pe-ex-op:hover { background: rgba(255,255,255,0.05); }
 .ar-sigla { font-weight: 600; color: #e2e8f0; margin-right: 6px; }
 .ar-servico { color: #8494a9; }
 .ar-motivo { font-size: 12px; color: #f59e0b; }
+
+/* ── Operação › Transportadoras › Shopee › CEP dos pedidos (js/shopee-cep.js) ── */
+.scep-intro { margin: 0 0 16px; max-width: 900px; font-size: 13px; line-height: 1.55; color: #8494a9; }
+.scep-intro strong { color: #c8d8f0; font-weight: 600; }
+.scep-arquivos { margin: 14px 0 4px; border-top: 1px solid rgba(255,255,255,0.08); }
+.scep-arq { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto auto; gap: 14px; align-items: center;
+    padding: 9px 2px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 13px; }
+.scep-tipo { color: #8494a9; }
+.scep-nome { color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scep-qtd { color: #8494a9; font-variant-numeric: tabular-nums; }
+.scep-colar { margin-top: 18px; max-width: 520px; }
+.scep-colar label { display: block; margin-bottom: 6px; font-size: 13px; color: #8494a9; }
+.scep-buscar { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin: 14px 0 6px; }
+.scep-buscar .mac-link { font-size: 14px; font-weight: 600; }
+.scep-buscar .mac-link:disabled { color: #8494a9; cursor: default; text-decoration: none; }
+.scep-status { font-size: 13px; color: #8494a9; }
+.scep-status.scep-erro { color: #f87171; }
+.scep-resumo { display: flex; align-items: baseline; gap: 22px; flex-wrap: wrap; margin-top: 18px; font-size: 14px; color: #c8d8f0; }
+.scep-resumo strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.scep-resumo .scep-ok strong { color: #34d399; }
+.scep-resumo .scep-pend strong { color: #f59e0b; }
+.scep-resumo .scep-origem { font-size: 12.5px; color: #8494a9; }
+.scep-acoes { display: flex; gap: 22px; flex-wrap: wrap; margin: 12px 0 4px; }
+.scep-acoes .mac-link { font-size: 13.5px; }
+.scep-sem { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+.scep-sem-titulo { font-size: 13px; font-weight: 600; color: #f59e0b; }
+.scep-sem-ajuda { margin: 4px 0 10px; font-size: 12.5px; color: #8494a9; max-width: 820px; }
+.scep-sem-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 16px;
+    font-family: monospace; font-size: 12.5px; color: #c8d8f0; }
+@media (max-width: 640px) {
+    .scep-arq { grid-template-columns: minmax(0, 1fr) auto; }
+    .scep-tipo { grid-column: 1 / -1; }
+}
