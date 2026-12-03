@@ -18,6 +18,9 @@ const SCE_RESULTADOS = {
 let _sceDia    = "";
 let _sceDias   = [];
 let _sceLista  = [];
+// Total e conferidos da base por cluster, cada um uma vez (vem do servidor no dia ao vivo).
+// Somar os entregadores contaria duas vezes o cluster dividido entre dois.
+let _sceResumoBase = null;
 let _sceDet    = null;     // { sessao, bipagens, faltantes, total_grupo }
 let _sceFiltro = "todos";
 
@@ -76,6 +79,7 @@ function _sceCarregar() {
         _sceRenderDias(d.hoje);
 
         _sceLista = d.entregadores || [];
+        _sceResumoBase = d.resumo || null;
         if (!_sceLista.length) {
             skFim(empty, _sceDias.length
                 ? "Nenhum entregador com cluster atribuído nesse dia."
@@ -127,8 +131,8 @@ function _sceRenderResumo() {
     // Só entra na conta quem tem total conhecido: dia antigo sem retrato devolve null, e
     // somar isso como zero faria a base parecer mais adiantada do que está.
     const comTotal = _sceLista.filter(e => e.total !== null && e.total !== undefined);
-    const total    = comTotal.reduce((s, e) => s + e.total, 0);
-    const feitos   = comTotal.reduce((s, e) => s + e.conferidos, 0);
+    const total    = _sceResumoBase ? _sceResumoBase.total : comTotal.reduce((s, e) => s + e.total, 0);
+    const feitos   = _sceResumoBase ? _sceResumoBase.conferidos : comTotal.reduce((s, e) => s + e.conferidos, 0);
     const faltam   = Math.max(0, total - feitos);
     const naoComecou = _sceLista.filter(e => !e.comecou).length;
     const encerradas = _sceLista.filter(e => e.encerrada).length;
@@ -171,6 +175,9 @@ function _sceRenderLista() {
             <div style="font-size:12.5px;color:#8494a9;margin-bottom:9px">
                 ${e.clusters.length} cluster${e.clusters.length !== 1 ? "s" : ""} ·
                 <span style="color:#93c5fd">${_sceEsc(e.clusters.join(", "))}</span>
+                ${(e.dividido_com || []).length
+                    ? ` · dividido com ${_sceEsc(e.dividido_com.join(", "))} — a conta é conjunta${e.bipados_por_ele !== undefined ? `, ${e.bipados_por_ele} bipados por ele` : ""}`
+                    : ""}
             </div>
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
                 <span style="font-variant-numeric:tabular-nums;font-weight:700;color:${cor};font-size:15px;flex:none">
@@ -266,8 +273,10 @@ function _sceRenderDetalhe() {
     const cor = !total ? "#8494a9" : falt.length === 0 ? "#22c55e" : "#eab308";
     document.getElementById("sce-det-pct").innerText = _scePct(pct);
     document.getElementById("sce-det-pct").style.color = cor;
+    // Cluster dividido com outro entregador: o 'ok' do colega também conta (vem marcado).
+    const doColega = bip.filter(b => b.colega && b.resultado === "ok").length;
     document.getElementById("sce-det-obs").innerText = total
-        ? `${ok} de ${total} conferidos${falt.length ? ` · faltam ${falt.length}` : " · tudo conferido"}`
+        ? `${ok} de ${total} conferidos${doColega ? ` (${doColega} pelo colega)` : ""}${falt.length ? ` · faltam ${falt.length}` : " · tudo conferido"}`
         : "Sem retrato dos pacotes desse dia — a AT já foi substituída.";
     const barra = document.getElementById("sce-det-barra");
     barra.style.width = (ok && pct < 1 ? 1 : Math.min(100, pct)) + "%";
@@ -306,7 +315,8 @@ function _sceRenderDetalhe() {
             return `
             <tr>
                 <td data-label="Código" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#e2e8f0">${_sceEsc(b.codigo)}</td>
-                <td data-label="Resultado"><span style="color:${r.cor};font-weight:700;font-size:12.5px">${r.rotulo}</span></td>
+                <td data-label="Resultado"><span style="color:${r.cor};font-weight:700;font-size:12.5px">${r.rotulo}</span>${b.colega
+                    ? `<div style="font-size:11px;color:#8494a9">por ${_sceEsc(b.bipado_por || "colega")}</div>` : ""}</td>
                 <td data-label="Cluster do pacote">${_sceEsc(b.encontrado || "—")}</td>
                 <td data-label="Hora" style="font-size:12px;color:#8494a9">${_sceEsc((b.data_hora_brasilia || "").split(" ")[1] || "")}</td>
             </tr>`;

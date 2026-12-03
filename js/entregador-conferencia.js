@@ -648,8 +648,10 @@ function _cenRenderizar() {
     const alvos = _cenAlvos.length
         ? _cenAlvos.map(a => `[${a}]`).join(" ")
         : (_cenSessao && _cenSessao.alvo ? _cenSessao.alvo : "da sua rota");
+    // Cluster dividido com outro entregador: o que o colega bipou também conta aqui.
+    const doColega = _cenBipagens.filter(b => b.colega && b.resultado === "ok").length;
     document.getElementById("cen-prog-obs").innerText = _cenTotalGrupo
-        ? `${ok} de ${_cenTotalGrupo} conferidos${faltam ? ` · faltam ${faltam}` : " · tudo conferido"}`
+        ? `${ok} de ${_cenTotalGrupo} conferidos${doColega ? ` (${doColega} pelo colega)` : ""}${faltam ? ` · faltam ${faltam}` : " · tudo conferido"}`
         : `A AT de hoje não tem pacote nos clusters ${alvos} — avise a operação.`;
     const barra = document.getElementById("cen-prog-barra");
     barra.style.width = (ok && pct < 1 ? 1 : Math.min(100, pct)) + "%";
@@ -693,7 +695,8 @@ function _cenRenderizar() {
             return `
             <tr>
                 <td data-label="Código" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#e2e8f0">${_cenEsc(b.codigo)}</td>
-                <td data-label="Resultado"><span style="color:${r.cor};font-weight:700;font-size:12.5px">${r.rotulo}</span></td>
+                <td data-label="Resultado"><span style="color:${r.cor};font-weight:700;font-size:12.5px">${r.rotulo}</span>${b.colega
+                    ? `<div style="font-size:11px;color:#8494a9">por ${_cenEsc(b.bipado_por || "colega")}</div>` : ""}</td>
                 <td data-label="Cluster do pacote">${_cenEsc(b.encontrado || "—")}</td>
                 <td data-label="Hora" style="font-size:12px;color:#8494a9">${_cenEsc((b.data_hora_brasilia || "").split(" ")[1] || "")}</td>
             </tr>`;
