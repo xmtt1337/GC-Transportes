@@ -73,7 +73,7 @@ jobs:
         working-directory: xmtt-nutri/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+          bash ../scripts/gradle-com-log.sh assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/compilado.apk"
 
       - name: Assinar com a chave XM
@@ -130,12 +130,14 @@ jobs:
           java-version: 17
           cache: gradle
 
+      - name: Gerar o projeto Android (expo prebuild)
+        run: npx expo prebuild --platform android --no-install --clean
+
       - name: Compilar para o emulador (x86_64)
+        working-directory: xmtt-nutri/android
         run: |
-          npx expo prebuild --platform android --no-install --clean
-          cd android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          bash ../scripts/gradle-com-log.sh assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/emulador.apk"
 
       - name: Liberar KVM
