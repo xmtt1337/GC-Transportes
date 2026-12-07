@@ -15,6 +15,7 @@ on:
     branches: [master]
     paths:
       - "xmtt-nutri/**"
+      - "!xmtt-nutri/**/*.md"
       - ".github/workflows/xmtt-nutri-apk.yml"
   workflow_dispatch:
     inputs:

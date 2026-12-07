@@ -15,8 +15,10 @@
 - [x] 9. Testes no navegador (puppeteer + Chrome), revisão visual escuro/claro e correções
 - [x] Ícones e abertura gerados do monograma XM (`npm run icones`)
 - [x] Workflow do APK (`.github/workflows/xmtt-nutri-apk.yml`)
-- [ ] Primeira execução do workflow no GitHub e instalação no celular (câmera e compartilhamento
-      só dá para conferir no aparelho)
+- [x] Primeira execução do workflow no GitHub (06/12/2026): testes, compilação e assinatura com a
+      chave XM ok; APK de 29 MB nos artefatos da execução
+- [ ] Instalar no celular e conferir câmera (código de barras) e compartilhamento (CSV/backup),
+      que só funcionam no aparelho
 
 ## Ideias para depois
 

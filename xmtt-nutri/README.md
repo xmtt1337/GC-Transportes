@@ -50,7 +50,7 @@ com dados fictícios marcados como TESTE.
 
 ### Pelo GitHub Actions (como está configurado)
 
-O workflow `.github/workflows/xmtt-nutri-apk.yml` roda a cada push que mexe em `xmtt-nutri/`:
+O workflow `.github/workflows/xmtt-nutri-apk.yml` roda a cada push que mexe em `xmtt-nutri/` (menos arquivos `.md`):
 testes → `expo prebuild` → `gradlew assembleRelease` (arm64 + armv7) → assinatura com a chave XM.
 
 - **Baixar:** GitHub → Actions → *XMTT Nutri (APK)* → última execução → *Artifacts* → `xmtt-nutri`.
