@@ -41,6 +41,7 @@ type ListItem =
   | { key: string; type: 'off'; product: OffProduct }
   | { key: string; type: 'fav'; id: number; name: string; detail: string }
   | { key: string; type: 'status'; node: 'loading' | 'error' | 'empty-off' }
+  | { key: string; type: 'doubtful'; count: number; open: boolean }
   | { key: string; type: 'empty'; title: string; message: string; icon: 'history' | 'star' | 'bookmark-plus' | 'search' }
   | { key: string; type: 'manual' };
 
@@ -64,6 +65,7 @@ export default function AddFoodScreen() {
   const [picked, setPicked] = useState<Picked | null>(null);
   const [mealPicker, setMealPicker] = useState(false);
   const [added, setAdded] = useState(0);
+  const [showDoubtful, setShowDoubtful] = useState(false);
   const inputRef = useRef<TextInputInstance>(null);
 
   const q = useQuery(
@@ -116,7 +118,13 @@ export default function AddFoodScreen() {
       else if (off.status === 'error') out.push({ key: 's-err', type: 'status', node: 'error' });
       else if (off.status === 'done' && off.results.length === 0) out.push({ key: 's-empty', type: 'status', node: 'empty-off' });
       else if (off.status === 'idle') out.push({ key: 's-short', type: 'status', node: 'empty-off' });
-      for (const p of off.results) out.push({ key: `o${p.code}`, type: 'off', product: p });
+      const trusted = off.results.filter((p) => p.quality !== 'duvidoso');
+      const doubtful = off.results.filter((p) => p.quality === 'duvidoso');
+      for (const p of trusted) out.push({ key: `o${p.code}`, type: 'off', product: p });
+      if (doubtful.length) {
+        out.push({ key: 'o-duv', type: 'doubtful', count: doubtful.length, open: showDoubtful });
+        if (showDoubtful) for (const p of doubtful) out.push({ key: `o${p.code}`, type: 'off', product: p });
+      }
       out.push({ key: 'manual', type: 'manual' });
       return out;
     }
@@ -137,7 +145,7 @@ export default function AddFoodScreen() {
       }
     }
     return out;
-  }, [q.data, recents.data, searching, localResults, tacoResults, off.status, off.results, tab, query]);
+  }, [q.data, recents.data, searching, localResults, tacoResults, off.status, off.results, tab, query, showDoubtful]);
 
   /* ---------- ações ---------- */
 
@@ -272,6 +280,23 @@ export default function AddFoodScreen() {
               {query.trim().length < 3 ? 'Digite ao menos 3 letras para buscar produtos.' : 'Nenhum produto encontrado.'}
             </Text>
           </View>
+        );
+      case 'doubtful':
+        return (
+          <Pressable
+            onPress={() => setShowDoubtful((v) => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: item.open }}
+            style={styles.status}
+          >
+            <Icon name="alert" size={16} color={c.textTertiary} />
+            <Text variant="footnote" tone="secondary" style={{ flex: 1 }}>
+              {plural(item.count, 'cadastro', 'cadastros')} com valores que não parecem ser de 100 g (porção digitada errado no Open Food Facts)
+            </Text>
+            <Text variant="footnote" tone="accent">
+              {item.open ? 'Ocultar' : 'Ver'}
+            </Text>
+          </Pressable>
         );
       case 'empty':
         return <EmptyState compact icon={item.icon} title={item.title} message={item.message} />;

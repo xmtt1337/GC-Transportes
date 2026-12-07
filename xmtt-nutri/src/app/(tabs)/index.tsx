@@ -12,6 +12,7 @@ import { getFood, setFavorite } from '@/db/foods';
 import { createFavoriteFromMeal } from '@/db/favorites';
 import { useData, useMutation, useQuery, useSelectedDate } from '@/state/data';
 import { DaySummary } from '@/features/diary/DaySummary';
+import { DayCoach } from '@/features/diary/DayCoach';
 import { MealSection } from '@/features/diary/MealSection';
 import { QuantitySheet, type FoodLike } from '@/features/food/QuantitySheet';
 import { CalendarSheet } from '@/features/calendar/CalendarSheet';
@@ -171,6 +172,7 @@ export default function DiaryScreen() {
 
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }} keyboardShouldPersistTaps="handled">
         <DaySummary totals={totals} goals={goals} mealsWithFood={mealsWithFood} mealCount={activeMeals.length} />
+        <DayCoach date={date} />
 
         {meals.map((m) => (
           <MealSection key={m.id} meal={m} entries={byMeal.get(m.id) ?? []} onAdd={openAdd} onMenu={setMenuMeal} onEntry={openEntry} />

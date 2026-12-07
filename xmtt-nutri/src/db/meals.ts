@@ -83,3 +83,20 @@ export function suggestMeal(meals: readonly Meal[], minutesNow: number): Meal | 
   }
   return pick;
 }
+
+/**
+ * Troca as refeições pelo modelo escolhido no cadastro — só enquanto o diário está vazio
+ * (refeições com registros nunca são apagadas). Devolve true se trocou.
+ */
+export async function applyMealTemplate(db: Db, meals: readonly { name: string; time: string }[]): Promise<boolean> {
+  const used = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM food_entries', []);
+  if (used?.n) return false;
+  const now = nowStamp();
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM meals', []);
+    for (const [i, m] of meals.entries()) {
+      await db.runAsync('INSERT INTO meals (name, time, position, created_at) VALUES (?, ?, ?, ?)', [m.name, m.time, i, now]);
+    }
+  });
+  return true;
+}

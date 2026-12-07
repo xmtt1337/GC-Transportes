@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { exportBackup, exportEntriesCsv, exportWeightsCsv, restoreBackup, validateBackup } from '@/db/backup';
+import { exportBackup, exportEntriesCsv, exportWeightsCsv, restoreBackup, validateBackup, wipeAll } from '@/db/backup';
+import { useAccount } from '@/state/account';
 import { formatFull, toISODate } from '@/lib/dates';
 import { plural } from '@/lib/format';
 import { useData, useMutation, useQuery } from '@/state/data';
@@ -28,6 +29,8 @@ export default function DataScreen() {
   const mutate = useMutation();
   const toast = useToast();
   const [busy, setBusy] = useState<string | null>(null);
+  const account = useAccount();
+  const [wipe, setWipe] = useState(false);
   const [pending, setPending] = useState<{ name: string; data: unknown; entries: number; foods: number; exportedAt: string } | null>(null);
 
   const counts = useQuery(async (db) => {
@@ -134,9 +137,34 @@ export default function DataScreen() {
         {action('backup', 'Fazer backup', 'Tudo: diário, alimentos, favoritas, metas, refeições e peso', 'arrow-down-to-line', backup)}
         {action('restaurar', 'Restaurar backup', 'Substitui os dados deste aparelho pelos do arquivo', 'file-up', chooseRestore)}
         <Text variant="footnote" tone="tertiary" style={styles.note}>
-          O app não envia nada para a internet. Guarde o backup no Drive ou em outro lugar seguro e restaure ao trocar de celular.
+          {account.conta
+            ? 'Com a conta, uma cópia vai sozinha para o servidor. O arquivo é uma cópia extra, que você guarda onde quiser.'
+            : 'Sem conta, o app não envia nada para a internet. Guarde o backup no Drive ou em outro lugar seguro e restaure ao trocar de celular.'}
         </Text>
+
+        <SectionLabel>Apagar</SectionLabel>
+        <ListRow
+          title="Apagar todos os dados deste aparelho"
+          subtitle={account.conta ? 'Diário, alimentos, cadastro e peso. Sai da conta; o backup da conta não é apagado.' : 'Diário, alimentos, cadastro e peso. Volta à tela inicial.'}
+          titleTone="danger"
+          leading={<Icon name="trash" size={19} color={c.danger} />}
+          onPress={() => setWipe(true)}
+        />
       </ScrollView>
+
+      <ConfirmSheet
+        visible={wipe}
+        onClose={() => setWipe(false)}
+        title="Apagar todos os dados?"
+        message="Tudo o que está neste aparelho é apagado e não dá para desfazer. Se quiser guardar, faça um backup antes."
+        confirmLabel="Apagar tudo"
+        danger
+        onConfirm={async () => {
+          if (account.conta) await account.signOut();
+          await mutate((db) => wipeAll(db));
+          setWipe(false);
+        }}
+      />
 
       <ConfirmSheet
         visible={!!pending}

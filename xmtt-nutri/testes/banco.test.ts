@@ -7,11 +7,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { freshDb } from './helpers/db.ts';
-import { DEFAULT_MEALS, migrate } from '../src/db/schema.ts';
+import { DEFAULT_MEALS, GOALS_EPOCH, MEAL_TEMPLATES, REFERENCE_GOALS, migrate } from '../src/db/schema.ts';
 import { archiveFood, getFood, importFood, insertFood, listFoods, recentFoods, setFavorite, updateFood } from '../src/db/foods.ts';
 import { addEntry, copyEntries, deleteEntry, daySummaries, listEntries, restoreEntry, totalsOf, updateEntry } from '../src/db/entries.ts';
-import { archiveMeal, createMeal, listMeals, mealsForDate, suggestMeal, updateMeal } from '../src/db/meals.ts';
-import { getGoals, setGoals, upsertWeight, listWeights, deleteWeight } from '../src/db/profile.ts';
+import { applyMealTemplate, archiveMeal, createMeal, listMeals, mealsForDate, suggestMeal, updateMeal } from '../src/db/meals.ts';
+import { getGoals, getProfile, getSetting, saveProfile, setGoals, setSetting, upsertWeight, listWeights, deleteWeight, type Profile } from '../src/db/profile.ts';
 import { applyFavoriteMeal, createFavoriteFromMeal, deleteFavoriteMeal, getFavoriteMeal, listFavoriteMeals } from '../src/db/favorites.ts';
 import { exportBackup, exportEntriesCsv, restoreBackup, validateBackup } from '../src/db/backup.ts';
 import { tacoById, tacoToFoodInput } from '../src/lib/reference.ts';
@@ -26,30 +26,31 @@ async function foodByName(db: Awaited<ReturnType<typeof freshDb>>, name: string)
 }
 
 describe('migração e dados iniciais', () => {
-  it('cria as 6 refeições com os horários pedidos', async () => {
+  it('cria as 5 refeições do modelo padrão', async () => {
     const db = await freshDb();
     const meals = await listMeals(db);
     assert.deepEqual(meals.map((m) => [m.name, m.time]), DEFAULT_MEALS.map((m) => [m.name, m.time]));
   });
 
-  it('metas iniciais 3.900 / 190 / 520 / 110', async () => {
+  it('sem cadastro não há meta pessoal: vale a referência de rótulo (2.000 kcal)', async () => {
     const db = await freshDb();
-    assert.deepEqual(await getGoals(db, DIA), { kcal: 3900, protein: 190, carbs: 520, fat: 110 });
+    assert.deepEqual(await getGoals(db, DIA), REFERENCE_GOALS);
+    assert.equal(await getProfile(db), null);
   });
 
   it('alimentos iniciais cadastrados uma vez só, mesmo migrando de novo', async () => {
     const db = await freshDb();
     const n = (await listFoods(db)).length;
-    assert.equal(n, 17);
+    assert.equal(n, 15);
     await migrate(db);
     assert.equal((await listFoods(db)).length, n);
   });
 });
 
 describe('diário', () => {
-  it('350 g de Arroz Chinês cozido = 448 kcal e atualiza o total do dia', async () => {
+  it('350 g de Arroz branco cozido = 448 kcal e atualiza o total do dia', async () => {
     const db = await freshDb();
-    const arroz = await foodByName(db, 'Arroz Chinês cozido');
+    const arroz = await foodByName(db, 'Arroz branco cozido');
     const [almoco] = (await listMeals(db)).filter((m) => m.name === 'Almoço');
     await addEntry(db, { date: DIA, mealId: almoco.id, food: arroz, quantity: 350 });
     const [e] = await listEntries(db, DIA);
@@ -62,7 +63,7 @@ describe('diário', () => {
 
   it('editar o cadastro do alimento NÃO altera registros antigos', async () => {
     const db = await freshDb();
-    const arroz = await foodByName(db, 'Arroz Chinês cozido');
+    const arroz = await foodByName(db, 'Arroz branco cozido');
     const meal = (await listMeals(db))[2];
     await addEntry(db, { date: DIA, mealId: meal.id, food: arroz, quantity: 100 });
     await updateFood(db, arroz.id, { ...arroz, kcal: 150, protein: 3 });
@@ -77,7 +78,7 @@ describe('diário', () => {
 
   it('editar a quantidade recalcula pelo snapshot', async () => {
     const db = await freshDb();
-    const arroz = await foodByName(db, 'Arroz Chinês cozido');
+    const arroz = await foodByName(db, 'Arroz branco cozido');
     const meal = (await listMeals(db))[0];
     const id = await addEntry(db, { date: DIA, mealId: meal.id, food: arroz, quantity: 100 });
     await updateFood(db, arroz.id, { ...arroz, kcal: 999 });
@@ -155,7 +156,7 @@ describe('diário', () => {
     const db = await freshDb();
     const meals = await listMeals(db);
     const aveia = await foodByName(db, 'Aveia em flocos');
-    const frango = await foodByName(db, 'Frango sassami grelhado');
+    const frango = await foodByName(db, 'Peito de frango grelhado');
     await addEntry(db, { date: '2026-12-05', mealId: meals[0].id, food: aveia, quantity: 80 });
     await addEntry(db, { date: '2026-12-05', mealId: meals[2].id, food: frango, quantity: 150 });
     assert.equal(await copyEntries(db, '2026-12-05', DIA, [meals[2].id]), 1);
@@ -221,7 +222,7 @@ describe('refeições', () => {
   it('editar horário reordena a lista', async () => {
     const db = await freshDb();
     const meals = await listMeals(db);
-    await updateMeal(db, meals[0].id, 'Café da manhã', '09:00');
+    await updateMeal(db, meals[0].id, 'Café da manhã', '11:00');
     const again = await listMeals(db);
     assert.equal(again[0].name, 'Lanche da manhã');
     await assert.rejects(updateMeal(db, meals[0].id, 'X', '25:00'));
@@ -242,7 +243,7 @@ describe('refeições', () => {
     const db = await freshDb();
     const meals = await listMeals(db);
     assert.equal(suggestMeal(meals, 5 * 60)!.name, 'Café da manhã');
-    assert.equal(suggestMeal(meals, 11 * 60 + 30)!.name, 'Almoço');
+    assert.equal(suggestMeal(meals, 12 * 60)!.name, 'Almoço');
     assert.equal(suggestMeal(meals, 23 * 60)!.name, 'Janta');
   });
 });
@@ -252,11 +253,11 @@ describe('refeições favoritas', () => {
     const db = await freshDb();
     const meals = await listMeals(db);
     const almoco = meals[2].id;
-    const sassami = await foodByName(db, 'Frango sassami grelhado');
-    const arroz = await foodByName(db, 'Arroz Chinês cozido');
+    const frango = await foodByName(db, 'Peito de frango grelhado');
+    const arroz = await foodByName(db, 'Arroz branco cozido');
     const batata = await foodByName(db, 'Batata-doce cozida');
     const ovo = await foodByName(db, 'Ovo cozido');
-    await addEntry(db, { date: '2026-12-05', mealId: almoco, food: sassami, quantity: 150 });
+    await addEntry(db, { date: '2026-12-05', mealId: almoco, food: frango, quantity: 150 });
     await addEntry(db, { date: '2026-12-05', mealId: almoco, food: arroz, quantity: 350 });
     await addEntry(db, { date: '2026-12-05', mealId: almoco, food: batata, quantity: 100 });
     await addEntry(db, { date: '2026-12-05', mealId: almoco, food: ovo, quantity: 200, measureCount: 4 });
@@ -264,8 +265,8 @@ describe('refeições favoritas', () => {
     const favId = await createFavoriteFromMeal(db, 'Meu almoço', '2026-12-05', almoco);
     const fav = (await getFavoriteMeal(db, favId))!;
     assert.deepEqual(fav.items.map((i) => [i.food.name, i.quantity]), [
-      ['Frango sassami grelhado', 150],
-      ['Arroz Chinês cozido', 350],
+      ['Peito de frango grelhado', 150],
+      ['Arroz branco cozido', 350],
       ['Batata-doce cozida', 100],
       ['Ovo cozido', 200],
     ]);
@@ -293,6 +294,7 @@ describe('refeições favoritas', () => {
 describe('metas e peso', () => {
   it('meta nova vale da data em diante; dias antigos mantêm a anterior', async () => {
     const db = await freshDb();
+    await setGoals(db, { kcal: 3900, protein: 190, carbs: 520, fat: 110 }, GOALS_EPOCH);
     await setGoals(db, { kcal: 4200, protein: 200, carbs: 560, fat: 120 }, '2026-12-10');
     assert.equal((await getGoals(db, '2026-12-09')).kcal, 3900);
     assert.equal((await getGoals(db, '2026-12-10')).kcal, 4200);
@@ -335,6 +337,38 @@ describe('backup', () => {
     assert.equal((await listEntries(other, DIA)).length, 2);
   });
 
+  it('cadastro vai junto; conta conectada e sincronização ficam no aparelho', async () => {
+    const db = await freshDb();
+    await saveProfile(db, { name: 'Pessoa TESTE', sex: 'm', age: 25, ageSetOn: DIA, heightCm: 180, activity: 'moderado', objective: 'ganhar', pace: 'devagar', mealsPerDay: 5 });
+    await setSetting(db, 'theme', 'light');
+    await setSetting(db, 'account_email', 'origem@teste.invalid');
+    const backup = JSON.parse(JSON.stringify(await exportBackup(db, 'TESTE')));
+    assert.ok(!backup.tables.settings.some((r: any) => String(r.key).startsWith('account')));
+
+    const other = await freshDb();
+    await setSetting(other, 'account_email', 'destino@teste.invalid');
+    await setSetting(other, 'cloud_last_upload', '2026-12-06T10:00:00');
+    await restoreBackup(other, backup);
+    assert.equal((await getProfile(other))!.name, 'Pessoa TESTE');
+    assert.equal(await getSetting(other, 'theme'), 'light');
+    assert.equal(await getSetting(other, 'account_email'), 'destino@teste.invalid');
+    assert.equal(await getSetting(other, 'cloud_last_upload'), '2026-12-06T10:00:00');
+  });
+
+  it('backup da versão 1 (sem cadastro) ainda restaura e mantém o cadastro do aparelho', async () => {
+    const db = await freshDb();
+    await addEntry(db, { date: DIA, mealId: 1, food: await foodByName(db, 'Banana prata'), quantity: 100 });
+    const v1 = JSON.parse(JSON.stringify(await exportBackup(db, 'TESTE')));
+    v1.version = 1;
+    delete v1.tables.profile;
+
+    const other = await freshDb();
+    await saveProfile(other, { name: 'Pessoa TESTE', sex: 'f', age: 40, ageSetOn: DIA, heightCm: 160, activity: 'leve', objective: 'manter', pace: 'moderado', mealsPerDay: null });
+    const r = await restoreBackup(other, v1);
+    assert.equal(r.entries, 1);
+    assert.equal((await getProfile(other))!.age, 40);
+  });
+
   it('arquivo inválido não apaga nada', async () => {
     const db = await freshDb();
     await addEntry(db, { date: DIA, mealId: 1, food: await foodByName(db, 'Banana prata'), quantity: 120 });
@@ -345,9 +379,54 @@ describe('backup', () => {
 
   it('CSV do diário com separador ; e vírgula decimal', async () => {
     const db = await freshDb();
-    await addEntry(db, { date: DIA, mealId: 3, food: await foodByName(db, 'Arroz Chinês cozido'), quantity: 350 });
+    await addEntry(db, { date: DIA, mealId: 3, food: await foodByName(db, 'Arroz branco cozido'), quantity: 350 });
     const csv = await exportEntriesCsv(db);
     assert.ok(csv.startsWith('﻿data;refeição'));
-    assert.match(csv, /2026-12-06;Almoço;12:00;Arroz Chinês cozido;Chinês;350;g;;;;448;8,75;98,35;0,7;5,6;taco;sim/);
+    assert.match(csv, /2026-12-06;Almoço;12:30;Arroz branco cozido;;350;g;;;;448;8,75;98,35;0,7;5,6;taco;não/);
+  });
+});
+
+describe('cadastro', () => {
+  // TESTE: pessoa fictícia
+  const pessoa: Omit<Profile, 'updatedAt'> = {
+    name: '  Pessoa   TESTE ',
+    sex: 'f',
+    age: 30,
+    ageSetOn: '2026-12-01',
+    heightCm: 165,
+    activity: 'leve',
+    objective: 'perder',
+    pace: 'moderado',
+    mealsPerDay: 4,
+  };
+
+  it('salva uma linha só e atualiza no lugar', async () => {
+    const db = await freshDb();
+    await saveProfile(db, pessoa);
+    await saveProfile(db, { ...pessoa, objective: 'manter' });
+    const p = (await getProfile(db))!;
+    assert.equal(p.name, 'Pessoa TESTE');
+    assert.equal(p.objective, 'manter');
+    assert.equal(p.mealsPerDay, 4);
+    const n = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM profile', []);
+    assert.equal(n!.n, 1);
+  });
+
+  it('recusa nome vazio e valores fora da faixa', async () => {
+    const db = await freshDb();
+    await assert.rejects(saveProfile(db, { ...pessoa, name: '  ' }), /nome/);
+    await assert.rejects(saveProfile(db, { ...pessoa, age: 12 }));
+    await assert.rejects(saveProfile(db, { ...pessoa, heightCm: 300 }));
+    assert.equal(await getProfile(db), null);
+  });
+
+  it('modelo de refeições troca a lista só enquanto o diário está vazio', async () => {
+    const db = await freshDb();
+    assert.equal(await applyMealTemplate(db, MEAL_TEMPLATES[3]), true);
+    assert.deepEqual((await listMeals(db)).map((m) => m.name), ['Café da manhã', 'Almoço', 'Janta']);
+    const [cafe] = await listMeals(db);
+    await addEntry(db, { date: DIA, mealId: cafe.id, food: await foodByName(db, 'Banana prata'), quantity: 100 });
+    assert.equal(await applyMealTemplate(db, MEAL_TEMPLATES[6]), false);
+    assert.equal((await listMeals(db)).length, 3);
   });
 });

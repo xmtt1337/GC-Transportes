@@ -20,11 +20,25 @@
 - [x] Link fixo para instalar pelo celular (release `xmtt-nutri`, atualizada a cada build)
 - [ ] Instalar no celular e conferir câmera (código de barras) e compartilhamento (CSV/backup),
       que só funcionam no aparelho
+- [x] Crash ao tocar nas abas (Expo Router 58 não passa `navigation` para a barra de abas)
+      corrigido; teste no emulador Android antes de publicar o APK
+- [x] Open Food Facts: valores duvidosos (porção digitada como 100 g) marcados e recolhidos;
+      embalagens iguais agrupadas
+- [x] Cadastro da pessoa (nome, sexo, idade, altura, peso, rotina, objetivo, ritmo, refeições)
+      e metas calculadas por ele — sem metas fixas no código
+- [x] Sugestões para fechar o dia (alimentos que fazem sentido em cada refeição, porções reais)
+- [x] Conta online opcional: servidor em `servidor/` (Node + Postgres), backup automático,
+      recuperação de senha, exclusão de conta (página pública para a Play Store)
+- [x] Alimentos iniciais só genéricos (sem marcas)
+- [ ] Pôr a API no ar (Render + Neon), configurar o Brevo e a variável `XMTT_NUTRI_API_URL`
+      no GitHub — passo a passo em `servidor/README.md`
+- [ ] Para publicar na Play Store: política de privacidade (página pública), ficha da loja,
+      conta de desenvolvedor, e trocar o APK por AAB (`bundleRelease`)
 
 ## Ideias para depois
 
 - Lembrete por notificação no horário das refeições.
-- Backup automático periódico (hoje é manual).
+- Avisar quando o peso mudar bastante desde o cálculo das metas e oferecer recalcular.
 - Água e micronutrientes (a TACO tem sódio, cálcio, ferro…; a importação atual só traz o necessário).
 - Leitura do rótulo por foto (OCR) para preencher o cadastro.
 
@@ -43,3 +57,7 @@
 - Gráficos: uma série por gráfico, meta em linha (em degraus se mudou no período), dia sem
   registro fica sem coluna (não vira zero).
 - Licença do template do Expo removida: a licença do produto é decisão da XMTT Systems.
+- Conta é opcional: o app inteiro funciona sem ela (e sem o servidor no ar). Com conta, o
+  backup completo vai para o servidor alguns segundos depois de cada alteração; ao entrar num
+  aparelho que já tem diário, a pessoa escolhe qual fica.
+- O cadastro é obrigatório na primeira abertura: as metas saem dele (docs/CALCULO.md).

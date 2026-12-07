@@ -149,6 +149,7 @@ export const Field = forwardRef<TextInputInstance, FieldProps>(function Field(
         {leading}
         <TextInput
           ref={ref}
+          accessibilityLabel={label}
           placeholderTextColor={c.textTertiary}
           selectionColor={c.accent}
           cursorColor={c.accent}

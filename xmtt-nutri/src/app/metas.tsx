@@ -5,9 +5,11 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import { goBack } from '@/state/nav';
-import { getGoals, goalTimeline, setGoals } from '@/db/profile';
-import { DEFAULT_GOALS, GOALS_EPOCH } from '@/db/schema';
+import { bodyOf, getGoals, getProfile, goalTimeline, latestWeights, setGoals } from '@/db/profile';
+import { GOALS_EPOCH } from '@/db/schema';
+import { calculatePlan } from '@/lib/plan';
 import { formatFull, formatShort, todayISO } from '@/lib/dates';
 import { fmtKcal, fmtNumber, parseDecimal, toInputText } from '@/lib/format';
 import { atwaterKcal, macroSplit } from '@/lib/nutrition';
@@ -34,7 +36,14 @@ export default function GoalsScreen() {
   const mutate = useMutation();
   const toast = useToast();
   const today = todayISO();
-  const q = useQuery(async (db) => ({ goals: await getGoals(db, today), timeline: await goalTimeline(db) }), [today]);
+  const q = useQuery(
+    async (db) => {
+      const [goals, timeline, profile, weights] = await Promise.all([getGoals(db, today), goalTimeline(db), getProfile(db), latestWeights(db, 1)]);
+      const plan = profile && weights[0] ? calculatePlan(bodyOf(profile, weights[0].weightKg, today)) : null;
+      return { goals, timeline, plan, weightKg: weights[0]?.weightKg ?? null };
+    },
+    [today],
+  );
   const [text, setText] = useState<Record<Key, string> | null>(null);
   const [from, setFrom] = useState(today);
   const [calendar, setCalendar] = useState(false);
@@ -131,21 +140,21 @@ export default function GoalsScreen() {
             Dias anteriores continuam comparados com a meta que valia na época.
           </Text>
 
-          <View style={styles.actions}>
-            <Button
-              label="Usar a meta padrão"
-              variant="ghost"
-              size="sm"
-              onPress={() =>
-                setText({
-                  kcal: String(DEFAULT_GOALS.kcal),
-                  protein: String(DEFAULT_GOALS.protein),
-                  carbs: String(DEFAULT_GOALS.carbs),
-                  fat: String(DEFAULT_GOALS.fat),
-                })
-              }
-            />
-          </View>
+          {q.data?.plan ? (
+            <View style={styles.actions}>
+              <Button
+                label="Recalcular pelo cadastro"
+                variant="ghost"
+                size="sm"
+                onPress={() => {
+                  const p = q.data!.plan!;
+                  setText({ kcal: String(p.kcal), protein: String(p.protein), carbs: String(p.carbs), fat: String(p.fat) });
+                  toast({ message: `Calculado com ${fmtNumber(q.data!.weightKg!, 1)} kg. Confira e salve.` });
+                }}
+              />
+              <Button label="Editar cadastro" variant="ghost" size="sm" onPress={() => router.push('/cadastro')} />
+            </View>
+          ) : null}
 
           {periods.length > 1 ? (
             <>

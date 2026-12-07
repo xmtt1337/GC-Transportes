@@ -30,7 +30,7 @@ const SOURCES = [
   },
   {
     title: 'Rótulos',
-    detail: 'Produtos como Dark Mass e Snickers usam a tabela nutricional da embalagem. Confira com o seu lote.',
+    detail: 'Alimentos que você cadastra pelo rótulo usam a tabela nutricional da embalagem. Confira com o seu lote.',
   },
 ];
 

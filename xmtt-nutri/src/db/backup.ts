@@ -3,11 +3,17 @@
  */
 import { nowStamp } from '../lib/dates.ts';
 import { fmtNumber } from '../lib/format.ts';
-import { TABLES_DELETE_ORDER } from './schema.ts';
+import { TABLES_DELETE_ORDER, seed } from './schema.ts';
 import type { Db, SqlParam } from './types.ts';
 
 export const BACKUP_FORMAT = 'xmtt-nutri-backup';
-export const BACKUP_VERSION = 1;
+export const BACKUP_VERSION = 2;
+
+/** Tabelas que backups antigos (v1) não têm: se faltarem, ficam como estão no aparelho. */
+const OPTIONAL_TABLES = new Set<string>(['profile']);
+
+/** Configurações do aparelho que não viajam no backup (conta conectada, sincronização). */
+const LOCAL_SETTINGS = /^(account|cloud_|guest)/;
 
 /** Colunas de cada tabela que entram no backup (e que são aceitas na restauração). */
 export const TABLE_COLUMNS: Record<(typeof TABLES_DELETE_ORDER)[number], string[]> = {
@@ -27,6 +33,7 @@ export const TABLE_COLUMNS: Record<(typeof TABLES_DELETE_ORDER)[number], string[
   favorite_meals: ['id', 'name', 'use_count', 'last_used_at', 'created_at', 'updated_at'],
   favorite_meal_items: ['id', 'favorite_meal_id', 'food_id', 'quantity', 'measure_count', 'oil_g', 'position'],
   settings: ['key', 'value'],
+  profile: ['id', 'name', 'sex', 'age', 'age_set_on', 'height_cm', 'activity', 'objective', 'pace', 'meals_per_day', 'created_at', 'updated_at'],
 };
 
 /** Ordem de inserção: mães antes das filhas. */
@@ -43,7 +50,8 @@ export interface BackupFile {
 export async function exportBackup(db: Db, appVersion: string): Promise<BackupFile> {
   const tables: BackupFile['tables'] = {};
   for (const t of INSERT_ORDER) {
-    tables[t] = await db.getAllAsync<Record<string, SqlParam>>(`SELECT ${TABLE_COLUMNS[t].join(', ')} FROM ${t}`, []);
+    const rows = await db.getAllAsync<Record<string, SqlParam>>(`SELECT ${TABLE_COLUMNS[t].join(', ')} FROM ${t}`, []);
+    tables[t] = t === 'settings' ? rows.filter((r) => !LOCAL_SETTINGS.test(String(r.key))) : rows;
   }
   return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: nowStamp(), app: `XMTT Nutri ${appVersion}`, tables };
 }
@@ -57,6 +65,7 @@ export function validateBackup(data: unknown): string | null {
   if (!d.tables || typeof d.tables !== 'object') return 'Backup sem dados.';
   for (const t of INSERT_ORDER) {
     const rows = (d.tables as any)[t];
+    if (rows === undefined && OPTIONAL_TABLES.has(t)) continue;
     if (!Array.isArray(rows)) return `Backup incompleto (falta ${t}).`;
     for (const row of rows) {
       if (!row || typeof row !== 'object') return `Linha inválida em ${t}.`;
@@ -74,14 +83,24 @@ export async function restoreBackup(db: Db, data: unknown): Promise<{ entries: n
   const err = validateBackup(data);
   if (err) throw new Error(err);
   const tables = (data as BackupFile).tables;
+  const present = (t: string) => Array.isArray(tables[t]);
+  // a conta conectada e o estado da sincronização são deste aparelho: ficam como estão
+  const keep = (await db.getAllAsync<{ key: string; value: string }>('SELECT key, value FROM settings', [])).filter((r) => LOCAL_SETTINGS.test(r.key));
   await db.withTransactionAsync(async () => {
-    for (const t of TABLES_DELETE_ORDER) await db.runAsync(`DELETE FROM ${t}`, []);
+    for (const t of TABLES_DELETE_ORDER) {
+      if (present(t)) await db.runAsync(`DELETE FROM ${t}`, []);
+    }
     for (const t of INSERT_ORDER) {
+      if (!present(t)) continue;
       const cols = TABLE_COLUMNS[t];
-      const sql = `INSERT INTO ${t} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`;
+      const sql = `INSERT OR REPLACE INTO ${t} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`;
       for (const row of tables[t]) {
+        if (t === 'settings' && LOCAL_SETTINGS.test(String(row.key))) continue;
         await db.runAsync(sql, cols.map((c) => (row[c] === undefined ? null : row[c])));
       }
+    }
+    for (const r of keep) {
+      await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [r.key, r.value]);
     }
   });
   return { entries: tables.food_entries.length, foods: tables.foods.length };
@@ -119,4 +138,15 @@ export async function exportEntriesCsv(db: Db): Promise<string> {
 export async function exportWeightsCsv(db: Db): Promise<string> {
   const rows = await db.getAllAsync<{ date: string; weight_kg: number }>('SELECT date, weight_kg FROM weight_records ORDER BY date', []);
   return toCsv(['data', 'peso (kg)'], rows.map((r) => [r.date, r.weight_kg]));
+}
+
+/**
+ * Apaga tudo o que está no aparelho (diário, alimentos, cadastro, metas, peso e
+ * configurações) e volta ao estado de instalação nova.
+ */
+export async function wipeAll(db: Db): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    for (const t of TABLES_DELETE_ORDER) await db.runAsync(`DELETE FROM ${t}`, []);
+    await seed(db);
+  });
 }

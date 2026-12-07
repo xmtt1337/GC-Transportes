@@ -3,7 +3,8 @@
  */
 import { isISODate, nowStamp } from '../lib/dates.ts';
 import type { Goals, WeightRecord } from '../lib/types.ts';
-import { DEFAULT_GOALS } from './schema.ts';
+import { ageOn, profileErrors, type Activity, type BodyProfile, type Objective, type Pace, type Sex } from '../lib/plan.ts';
+import { REFERENCE_GOALS } from './schema.ts';
 import type { Db } from './types.ts';
 
 interface GoalRow {
@@ -21,7 +22,7 @@ export async function getGoals(db: Db, date: string): Promise<Goals> {
   const r =
     (await db.getFirstAsync<GoalRow>('SELECT * FROM daily_goals WHERE start_date <= ? ORDER BY start_date DESC LIMIT 1', [date])) ??
     (await db.getFirstAsync<GoalRow>('SELECT * FROM daily_goals ORDER BY start_date ASC LIMIT 1', []));
-  return r ? toGoals(r) : { ...DEFAULT_GOALS };
+  return r ? toGoals(r) : { ...REFERENCE_GOALS };
 }
 
 export interface GoalPeriod extends Goals {
@@ -37,7 +38,7 @@ export async function goalTimeline(db: Db): Promise<GoalPeriod[]> {
 export function goalsAt(timeline: readonly GoalPeriod[], date: string): Goals {
   let pick = timeline[0];
   for (const p of timeline) if (p.startDate <= date) pick = p;
-  return pick ? { kcal: pick.kcal, protein: pick.protein, carbs: pick.carbs, fat: pick.fat } : { ...DEFAULT_GOALS };
+  return pick ? { kcal: pick.kcal, protein: pick.protein, carbs: pick.carbs, fat: pick.fat } : { ...REFERENCE_GOALS };
 }
 
 /**
@@ -109,4 +110,72 @@ export async function setSetting(db: Db, key: string, value: string): Promise<vo
     'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
     [key, value],
   );
+}
+
+/* ---------- cadastro (tabela profile, uma linha) ---------- */
+
+export interface Profile {
+  name: string;
+  sex: Sex;
+  /** Idade informada e a data em que foi informada (a idade atual sai de ageOn). */
+  age: number;
+  ageSetOn: string;
+  heightCm: number;
+  activity: Activity;
+  objective: Objective;
+  pace: Pace;
+  mealsPerDay: number | null;
+  updatedAt: string;
+}
+
+interface ProfileRow {
+  name: string;
+  sex: Sex;
+  age: number;
+  age_set_on: string;
+  height_cm: number;
+  activity: Activity;
+  objective: Objective;
+  pace: Pace;
+  meals_per_day: number | null;
+  updated_at: string;
+}
+
+export async function getProfile(db: Db): Promise<Profile | null> {
+  const r = await db.getFirstAsync<ProfileRow>('SELECT * FROM profile WHERE id = 1', []);
+  if (!r) return null;
+  return {
+    name: r.name,
+    sex: r.sex,
+    age: r.age,
+    ageSetOn: r.age_set_on,
+    heightCm: r.height_cm,
+    activity: r.activity,
+    objective: r.objective,
+    pace: r.pace,
+    mealsPerDay: r.meals_per_day,
+    updatedAt: r.updated_at,
+  };
+}
+
+export async function saveProfile(db: Db, p: Omit<Profile, 'updatedAt'>): Promise<void> {
+  const name = p.name.trim().replace(/\s+/g, ' ');
+  if (!name) throw new Error('Informe seu nome.');
+  const errors = profileErrors({ sex: p.sex, age: p.age, heightCm: p.heightCm, weightKg: 70, activity: p.activity, objective: p.objective, pace: p.pace });
+  const first = Object.values(errors)[0];
+  if (first) throw new Error(first);
+  const now = nowStamp();
+  await db.runAsync(
+    `INSERT INTO profile (id, name, sex, age, age_set_on, height_cm, activity, objective, pace, meals_per_day, created_at, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET name = excluded.name, sex = excluded.sex, age = excluded.age, age_set_on = excluded.age_set_on,
+       height_cm = excluded.height_cm, activity = excluded.activity, objective = excluded.objective, pace = excluded.pace,
+       meals_per_day = excluded.meals_per_day, updated_at = excluded.updated_at`,
+    [name, p.sex, p.age, p.ageSetOn, p.heightCm, p.activity, p.objective, p.pace, p.mealsPerDay, now, now],
+  );
+}
+
+/** Cadastro + último peso, no formato do cálculo das metas. */
+export function bodyOf(p: Profile, weightKg: number, today: string): BodyProfile {
+  return { sex: p.sex, age: ageOn(p.age, p.ageSetOn, today), heightCm: p.heightCm, weightKg, activity: p.activity, objective: p.objective, pace: p.pace };
 }

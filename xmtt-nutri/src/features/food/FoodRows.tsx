@@ -3,7 +3,7 @@
  */
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { fmtGrams, fmtKcal, fmtNumber } from '@/lib/format';
+import { fmtGrams, fmtKcal, fmtNumber, plural } from '@/lib/format';
 import type { Food, Nutrients } from '@/lib/types';
 import type { RefFood } from '@/lib/reference';
 import type { OffProduct } from '@/lib/off';
@@ -122,7 +122,10 @@ export function OffRow({ product, onPress }: { product: OffProduct; onPress: () 
   const tags: { label: string; warn?: boolean }[] = [];
   if (product.quality === 'incompleto') tags.push({ label: 'Incompleto', warn: true });
   if (product.quality === 'inconsistente') tags.push({ label: 'Conferir', warn: true });
-  const extra = [product.brand, product.quantityText].filter(Boolean).join(' · ');
+  if (product.quality === 'duvidoso') tags.push({ label: 'Duvidoso', warn: true });
+  const extra = [product.brand, product.quantityText, product.variants ? `+${plural(product.variants, 'embalagem', 'embalagens')}` : null]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <Row
       icon={suggestIcon(product.name, 'industrializados')}

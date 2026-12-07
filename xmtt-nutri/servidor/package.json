@@ -1,0 +1,20 @@
+{
+  "name": "xmtt-nutri-servidor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API do XMTT Nutri: contas, cadastro, backup e exclusão de conta",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --experimental-strip-types --no-warnings --test \"testes/**/*.test.js\""
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.2"
+  }
+}

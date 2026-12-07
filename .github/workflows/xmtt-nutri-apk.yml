@@ -42,6 +42,8 @@ jobs:
       XM_VERSION_CODE: ${{ github.run_number }}
       XM_VERSION_NAME: 1.0.${{ github.run_number }}
       TEM_CHAVE: ${{ secrets.XM_KEYSTORE_BASE64 != '' }}
+      # endereço da API de contas (variável do repositório); vazio = app sem conta
+      XM_API_URL: ${{ vars.XMTT_NUTRI_API_URL }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,6 +56,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx tsc --noEmit
+      - name: Testes do servidor (API real com Postgres em memória)
+        working-directory: xmtt-nutri/servidor
+        run: npm ci && npm test
 
       - uses: actions/setup-java@v4
         with:
@@ -103,6 +108,8 @@ jobs:
   teste-android:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    env:
+      XM_API_URL: ${{ vars.XMTT_NUTRI_API_URL }}
     defaults:
       run:
         working-directory: xmtt-nutri

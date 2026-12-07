@@ -33,7 +33,7 @@ describe('portionNutrients', () => {
     near(p.fiber, 5.6);
   });
 
-  it('porção de referência diferente de 100 (Dark Mass: 150 g = 588 kcal)', () => {
+  it('porção de referência diferente de 100 (produto TESTE: 150 g = 588 kcal)', () => {
     const dark = { kcal: 588, protein: 20, carbs: 125, fat: 0.9, fiber: 0 };
     const p = portionNutrients(dark, 150, 75);
     near(p.kcal, 294);

@@ -59,6 +59,10 @@ const config: ExpoConfig = {
       },
     ],
   ],
+  extra: {
+    // endereço da API (contas e backup). Vazio = app sem conta, tudo só no aparelho.
+    apiUrl: process.env.XM_API_URL ?? '',
+  },
   experiments: {
     typedRoutes: true,
   },
