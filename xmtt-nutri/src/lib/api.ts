@@ -51,7 +51,8 @@ export class ApiError extends Error {
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
-const TIMEOUT_MS = 20_000;
+/** O servidor no plano grátis do Render dorme sem uso e leva até ~1 min para acordar. */
+const TIMEOUT_MS = 65_000;
 /** Backup grande em internet lenta: mais tempo. */
 const TIMEOUT_BACKUP_MS = 90_000;
 
@@ -103,6 +104,15 @@ export function createApi(baseUrl: string, fetchImpl: Fetch = (u, i) => fetch(u,
   }
 
   return {
+    /** Acorda o servidor enquanto a pessoa ainda digita; nunca falha. */
+    async acordar(): Promise<boolean> {
+      try {
+        await call('GET', '/saude', { timeout: 90_000 });
+        return true;
+      } catch {
+        return false;
+      }
+    },
     async criarConta(nome: string, email: string, senha: string): Promise<Sessao> {
       return (await call<Sessao>('POST', '/v1/contas', { body: { nome, email, senha, aparelho: device } })).data;
     },

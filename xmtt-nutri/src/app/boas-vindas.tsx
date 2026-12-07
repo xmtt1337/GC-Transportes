@@ -1,11 +1,12 @@
 /**
  * Primeira abertura: o que o app faz e como começar (criar conta, entrar ou usar sem conta).
  */
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feature } from '@/features/account/FormParts';
-import { useAccount } from '@/state/account';
+import { useAccount, wakeServer } from '@/state/account';
 import { ProductLockup, XmttSignature } from '@/ui/Brand';
 import { Button } from '@/ui/controls';
 import { Text } from '@/ui/Text';
@@ -16,6 +17,7 @@ export default function WelcomeScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const { enabled } = useAccount();
+  useEffect(wakeServer, []);
 
   return (
     <View style={[styles.fill, { paddingTop: insets.top }]}>

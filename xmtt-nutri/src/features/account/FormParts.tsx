@@ -2,7 +2,7 @@
  * Peças das telas de conta e cadastro: moldura com rodapé fixo, campo de senha e lista de
  * opções de escolha única.
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StackHeader } from '@/ui/blocks';
@@ -131,6 +131,27 @@ export function Feature({ icon, title, detail }: { icon: Parameters<typeof Icon>
         </Text>
       </View>
     </View>
+  );
+}
+
+/** Depois de alguns segundos esperando o servidor, explica a demora (servidor acordando). */
+export function SlowHint({ active }: { active: boolean }) {
+  const [slow, setSlow] = useState(false);
+  const [prevActive, setPrevActive] = useState(active);
+  if (prevActive !== active) {
+    setPrevActive(active);
+    if (!active) setSlow(false);
+  }
+  useEffect(() => {
+    if (!active) return;
+    const t = setTimeout(() => setSlow(true), 5_000);
+    return () => clearTimeout(t);
+  }, [active]);
+  if (!active || !slow) return null;
+  return (
+    <Text variant="footnote" tone="secondary" accessibilityLiveRegion="polite">
+      Conectando ao servidor… quando ele fica um tempo sem uso, a primeira resposta leva até 1 minuto.
+    </Text>
   );
 }
 

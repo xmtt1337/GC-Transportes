@@ -2,12 +2,12 @@
  * Criar conta: nome, e-mail e senha. Depois segue para o cadastro (ou direto para o
  * diário, se o aparelho já tem cadastro — os dados dele vão para a conta).
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { ApiError } from '@/lib/api';
-import { FormError, FormScreen, Lead, PasswordField } from '@/features/account/FormParts';
+import { FormError, FormScreen, Lead, PasswordField, SlowHint } from '@/features/account/FormParts';
 import { useLoginFlow } from '@/features/account/useLoginFlow';
-import { useAccount } from '@/state/account';
+import { useAccount, wakeServer } from '@/state/account';
 import { Button, Field } from '@/ui/controls';
 import { Text } from '@/ui/Text';
 
@@ -22,6 +22,7 @@ export default function CreateAccountScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [general, setGeneral] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(wakeServer, []);
 
   const submit = async () => {
     const e: Record<string, string> = {};
@@ -67,6 +68,7 @@ export default function CreateAccountScreen() {
         error={errors.email}
       />
       <PasswordField label="Senha" value={senha} onChangeText={setSenha} autoComplete="new-password" textContentType="newPassword" hint="Ao menos 8 caracteres." error={errors.senha} />
+      <SlowHint active={busy} />
       <FormError message={general} />
       <Text variant="footnote" tone="tertiary">
         Você pode excluir a conta e tudo o que está guardado nela quando quiser, pelo app (Perfil › Conta) ou pela página de exclusão.

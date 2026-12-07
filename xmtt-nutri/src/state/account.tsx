@@ -26,6 +26,14 @@ export const DELETE_PAGE_URL = accountsEnabled ? `${API_URL.replace(/\/+$/, '')}
 
 const api = createApi(API_URL, undefined, `${Platform.OS === 'android' ? 'Android' : Platform.OS} · app ${APP_VERSION}`);
 
+let lastWake = 0;
+/** Chamar ao abrir as telas de conta: o servidor acorda enquanto a pessoa digita. */
+export function wakeServer(): void {
+  if (!accountsEnabled || Date.now() - lastWake < 60_000) return;
+  lastWake = Date.now();
+  void api.acordar();
+}
+
 const TOKEN_KEY = 'xmtt_nutri_sessao';
 const SYNC_DELAY_MS = 8_000;
 

@@ -14,7 +14,7 @@ import { findByTacoId, listFoods } from '../src/db/foods.ts';
 import { listMeals } from '../src/db/meals.ts';
 import { getGoals, getProfile, latestWeights, saveProfile, setGoals, upsertWeight } from '../src/db/profile.ts';
 import { DEFAULT_MEALS, GOALS_EPOCH, REFERENCE_GOALS } from '../src/db/schema.ts';
-import { metasDe, goalsDe, type PerfilServidor } from '../src/lib/api.ts';
+import { createApi, metasDe, goalsDe, type PerfilServidor } from '../src/lib/api.ts';
 import { calculatePlan } from '../src/lib/plan.ts';
 import { addDays } from '../src/lib/dates.ts';
 import type { Food } from '../src/lib/types.ts';
@@ -79,6 +79,22 @@ describe('cadastro da conta no aparelho', () => {
     assert.equal(p.ritmo, 'moderado');
     assert.deepEqual(p.metas, { kcal: 1900, proteina: 105, carboidrato: 230, gordura: 55 });
     assert.deepEqual(goalsDe(metasDe({ kcal: 1, protein: 2, carbs: 3, fat: 4 })!), { kcal: 1, protein: 2, carbs: 3, fat: 4 });
+  });
+
+  it('acordar o servidor nunca falha e espera bastante (servidor grátis dorme)', async () => {
+    const pedidos: string[] = [];
+    const ok = createApi('https://api.teste.invalid/', async (url) => {
+      pedidos.push(url);
+      return new Response('{"ok":true}', { status: 200 });
+    });
+    assert.equal(await ok.acordar(), true);
+    assert.deepEqual(pedidos, ['https://api.teste.invalid/saude']);
+    const fora = createApi('https://api.teste.invalid', async () => {
+      throw new TypeError('Network request failed');
+    });
+    assert.equal(await fora.acordar(), false);
+    const parado = createApi('https://api.teste.invalid', async () => new Response('', { status: 503 }));
+    assert.equal(await parado.acordar(), false);
   });
 
   it('apagar tudo volta à instalação nova', async () => {

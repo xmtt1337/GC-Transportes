@@ -1,12 +1,12 @@
 /**
  * Entrar: e-mail e senha. Restaura o backup da conta (ou pergunta qual diário fica).
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { ApiError } from '@/lib/api';
-import { FormError, FormScreen, Lead, PasswordField } from '@/features/account/FormParts';
+import { FormError, FormScreen, Lead, PasswordField, SlowHint } from '@/features/account/FormParts';
 import { useLoginFlow } from '@/features/account/useLoginFlow';
-import { useAccount } from '@/state/account';
+import { useAccount, wakeServer } from '@/state/account';
 import { Button, Field } from '@/ui/controls';
 
 export default function SignInScreen() {
@@ -16,6 +16,7 @@ export default function SignInScreen() {
   const [senha, setSenha] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(wakeServer, []);
 
   const submit = async () => {
     setError(null);
@@ -56,6 +57,7 @@ export default function SignInScreen() {
         textContentType="emailAddress"
       />
       <PasswordField label="Senha" value={senha} onChangeText={setSenha} autoComplete="current-password" textContentType="password" onSubmitEditing={submit} />
+      <SlowHint active={busy} />
       <FormError message={error} />
       <Button label="Esqueci a senha" variant="ghost" size="sm" onPress={() => router.push({ pathname: '/conta/esqueci', params: { email: email.trim() } })} style={{ alignSelf: 'flex-start', marginLeft: -8 }} />
       {flow.sheet}

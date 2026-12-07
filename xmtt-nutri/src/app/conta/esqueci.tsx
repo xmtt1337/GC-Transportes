@@ -1,12 +1,12 @@
 /**
  * Esqueci a senha: código de 6 dígitos por e-mail (vale 15 minutos) e senha nova.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { ApiError } from '@/lib/api';
-import { FormError, FormScreen, Lead, PasswordField } from '@/features/account/FormParts';
+import { FormError, FormScreen, Lead, PasswordField, SlowHint } from '@/features/account/FormParts';
 import { useLoginFlow } from '@/features/account/useLoginFlow';
-import { useAccount } from '@/state/account';
+import { useAccount, wakeServer } from '@/state/account';
 import { Button, Field } from '@/ui/controls';
 import { Text } from '@/ui/Text';
 
@@ -20,6 +20,7 @@ export default function ForgotPasswordScreen() {
   const [nova, setNova] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(wakeServer, []);
 
   const send = async () => {
     setError(null);
@@ -84,6 +85,7 @@ export default function ForgotPasswordScreen() {
           <Button label="Reenviar código" variant="ghost" size="sm" onPress={send} disabled={busy} style={{ alignSelf: 'flex-start', marginLeft: -8 }} />
         </>
       )}
+      <SlowHint active={busy} />
       <FormError message={error} />
       {!sent ? (
         <Text variant="footnote" tone="tertiary">
