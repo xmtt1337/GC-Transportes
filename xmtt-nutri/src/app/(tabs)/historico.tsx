@@ -135,12 +135,12 @@ export default function HistoryScreen() {
                 <MacroVsGoal label="Gorduras" value={d.totals.fat} goal={d.goals.fat} color={c.fat} />
               </View>
               <Text variant="footnote" tone="tertiary" num style={{ marginTop: space[3] }}>
-                {`${plural(d.count, 'registro', 'registros')}${d.weight ? ` · peso ${fmtNumber(d.weight.weightKg, 1)} kg` : ''}`}
+                {`${plural(d.count, 'registro', 'registros')}${d.weight ? ` · peso ${fmtNumber(d.weight.weightKg, 1, false)} kg` : ''}`}
               </Text>
             </>
           ) : (
             <Text variant="callout" tone="tertiary" style={{ marginTop: space[2] }}>
-              {d?.weight ? `Nada registrado. Peso: ${fmtNumber(d.weight.weightKg, 1)} kg.` : 'Nada registrado neste dia.'}
+              {d?.weight ? `Nada registrado. Peso: ${fmtNumber(d.weight.weightKg, 1, false)} kg.` : 'Nada registrado neste dia.'}
             </Text>
           )}
         </View>
@@ -186,7 +186,7 @@ export default function HistoryScreen() {
               }
             >
               {series.weights.length ? (
-                <WeightLine points={series.weights} emptyLabel="Sem pesagens no período" />
+                <WeightLine points={series.weights} from={from} to={today} emptyLabel="Sem pesagens no período" />
               ) : (
                 <Text variant="callout" tone="tertiary" style={{ paddingVertical: space[4] }}>
                   Nenhuma pesagem nos últimos {n} dias.

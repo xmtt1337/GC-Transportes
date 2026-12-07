@@ -5,8 +5,9 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { goBack } from '@/state/nav';
 import { addEntry } from '@/db/entries';
 import { archiveFood, getFood, insertFood, restoreFood, setFavorite, updateFood } from '@/db/foods';
 import { listMeals } from '@/db/meals';
@@ -131,14 +132,14 @@ export default function FoodFormScreen() {
       if (foodId) {
         await mutate((db) => updateFood(db, foodId, input));
         toast({ message: 'Alimento atualizado. Registros antigos mantêm os valores da época.' });
-        router.back();
+        goBack();
       } else {
         const id = await mutate((db) => insertFood(db, input));
         const food = await getFood(db, id);
         if (addTarget && food) setCreated(food);
         else {
           toast({ message: `${input.name} cadastrado` });
-          router.back();
+          goBack();
         }
       }
     } catch (e) {
@@ -154,7 +155,7 @@ export default function FoodFormScreen() {
     const kcal = portionNutrients(created, created.refAmount, v.quantity, created.oilOption ? v.oilG : null).kcal;
     toast({ message: `${created.name} · ${fmtKcal(kcal)} kcal em ${targetMeal?.name ?? 'refeição'}` });
     setCreated(null);
-    router.back();
+    goBack();
   };
 
   const archive = async () => {
@@ -162,7 +163,7 @@ export default function FoodFormScreen() {
     const name = form.name;
     await mutate((db) => archiveFood(db, foodId));
     toast({ message: `${name} arquivado`, action: { label: 'Desfazer', onPress: () => mutate((db) => restoreFood(db, foodId)) } });
-    router.back();
+    goBack();
   };
 
   const favorite = existing.data?.isFavorite ?? false;
@@ -455,7 +456,7 @@ export default function FoodFormScreen() {
         visible={!!created}
         onClose={() => {
           setCreated(null);
-          router.back();
+          goBack();
         }}
         food={created}
         mode="add"

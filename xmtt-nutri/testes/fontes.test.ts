@@ -188,3 +188,29 @@ describe('Open Food Facts', () => {
     assert.equal(suggestIcon('Algo TESTE', 'suplementos'), 'dumbbell');
   });
 });
+
+describe('Open Food Facts por código (rede simulada)', () => {
+  it('404 vira "não encontrado" (null), não erro', async () => {
+    const { fetchOffProduct } = await import('../src/lib/off.ts');
+    const original = globalThis.fetch;
+    globalThis.fetch = (async () => new Response('{}', { status: 404 })) as typeof fetch;
+    try {
+      assert.equal(await fetchOffProduct('7890000000017'), null);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it('sem rede vira erro do tipo offline', async () => {
+    const { fetchOffProduct, OffError } = await import('../src/lib/off.ts');
+    const original = globalThis.fetch;
+    globalThis.fetch = (async () => {
+      throw new TypeError('fetch failed');
+    }) as typeof fetch;
+    try {
+      await assert.rejects(fetchOffProduct('7890000000017'), (e: unknown) => e instanceof OffError && e.kind === 'offline');
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+});

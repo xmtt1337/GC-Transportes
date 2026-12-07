@@ -1,6 +1,7 @@
 /**
  * Linhas de resultado de alimento (meus alimentos, TACO, Open Food Facts).
  */
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { fmtGrams, fmtKcal, fmtNumber } from '@/lib/format';
 import type { Food, Nutrients } from '@/lib/types';
@@ -40,36 +41,41 @@ function Row({
   accessibilityLabel?: string;
 }) {
   const c = useColors();
+  const [pressed, setPressed] = useState(false);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? title}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && { backgroundColor: c.raised }]}
-    >
-      <FoodIcon icon={icon} imageUrl={imageUrl} size={36} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text variant="body" numberOfLines={2}>
-          {title}
-        </Text>
-        {line1 || tags?.length ? (
-          <View style={styles.meta}>
-            {line1 ? (
-              <Text variant="footnote" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
-                {line1}
-              </Text>
-            ) : null}
-            {tags?.map((t) => <SourceTag key={t.label} label={t.label} tone={t.warn ? 'warning' : 'neutral'} />)}
-          </View>
-        ) : null}
-        <Text variant="footnote" tone="tertiary" num numberOfLines={1} style={{ marginTop: 2 }}>
-          {line2}
-        </Text>
-      </View>
+    <View style={[styles.row, pressed && { backgroundColor: c.raised }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? title}
+        onPress={onPress}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+        style={styles.main}
+      >
+        <FoodIcon icon={icon} imageUrl={imageUrl} size={36} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text variant="body" numberOfLines={2}>
+            {title}
+          </Text>
+          {line1 || tags?.length ? (
+            <View style={styles.meta}>
+              {line1 ? (
+                <Text variant="footnote" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {line1}
+                </Text>
+              ) : null}
+              {tags?.map((t) => <SourceTag key={t.label} label={t.label} tone={t.warn ? 'warning' : 'neutral'} />)}
+            </View>
+          ) : null}
+          <Text variant="footnote" tone="tertiary" num numberOfLines={1} style={{ marginTop: 2 }}>
+            {line2}
+          </Text>
+        </View>
+      </Pressable>
       {quickAdd ? (
         <IconButton icon="plus" label={quickAdd.label} tone="accent" onPress={quickAdd.onPress} style={{ marginRight: -8 }} />
       ) : null}
-    </Pressable>
+    </View>
   );
 }
 
@@ -136,13 +142,7 @@ export function recentDetail(q: number, unit: string, measureCount: number | nul
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    paddingHorizontal: gutter,
-    paddingVertical: 10,
-    minHeight: 60,
-  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: gutter },
+  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: 10, minHeight: 60 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 1 },
 });

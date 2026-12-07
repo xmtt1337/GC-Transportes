@@ -7,6 +7,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { goBack } from '@/state/nav';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { addEntry } from '@/db/entries';
@@ -131,7 +132,7 @@ export default function ScannerScreen() {
       toast({ message: `${food.name} salvo nos seus alimentos` });
     }
     setPicked(null);
-    router.back();
+    goBack();
   };
 
   const scanning = phase.kind === 'scan' && !picked;
@@ -150,7 +151,7 @@ export default function ScannerScreen() {
       ) : null}
 
       <View style={[styles.top, { paddingTop: insets.top + space[2] }]}>
-        <IconButton icon="x" label="Fechar" color="#fff" size={24} onPress={() => router.back()} style={{ marginLeft: -8 }} />
+        <IconButton icon="x" label="Fechar" color="#fff" size={24} onPress={goBack} style={{ marginLeft: -8 }} />
         <View style={{ flex: 1, marginLeft: space[1] }}>
           <Text variant="headline" style={{ color: '#fff' }}>
             Código de barras

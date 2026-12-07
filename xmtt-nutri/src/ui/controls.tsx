@@ -166,6 +166,7 @@ export const Field = forwardRef<TextInputInstance, FieldProps>(function Field(
             styles.inputText,
             { color: c.text },
             rest.keyboardType === 'decimal-pad' || rest.keyboardType === 'number-pad' ? tabular : null,
+            leading ? { marginLeft: space[2] } : null,
             style,
           ]}
         />

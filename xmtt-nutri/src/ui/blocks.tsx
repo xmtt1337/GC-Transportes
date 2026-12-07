@@ -1,9 +1,9 @@
 /**
  * Blocos de tela: cabeçalhos, linhas de lista, rótulos de seção, estados vazio e de carregamento.
  */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { router } from 'expo-router';
+import { goBack } from '@/state/nav';
 import { Image } from 'expo-image';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -30,7 +30,7 @@ export function StackHeader({
       <IconButton
         icon={close ? 'x' : 'chevron-left'}
         label={close ? 'Fechar' : 'Voltar'}
-        onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))}
+        onPress={onBack ?? goBack}
         size={22}
         style={{ marginLeft: -8 }}
       />
@@ -82,6 +82,7 @@ export function ListRow({
   style,
   titleTone,
   accessibilityLabel,
+  subtitleLines = 2,
 }: {
   title: string;
   subtitle?: string | null;
@@ -92,9 +93,12 @@ export function ListRow({
   style?: StyleProp<ViewStyle>;
   titleTone?: 'primary' | 'danger' | 'accent';
   accessibilityLabel?: string;
+  /** 0 = sem limite */
+  subtitleLines?: number;
 }) {
   const c = useColors();
-  const content = (
+  const [pressed, setPressed] = useState(false);
+  const main = (
     <>
       {leading}
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -102,25 +106,40 @@ export function ListRow({
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="footnote" tone="secondary" numberOfLines={2} style={{ marginTop: 1 }}>
+          <Text variant="footnote" tone="secondary" numberOfLines={subtitleLines || undefined} style={{ marginTop: 1 }}>
             {subtitle}
           </Text>
         ) : null}
       </View>
-      {trailing}
-      {chevron ? <Icon name="chevron-right" size={18} color={c.textTertiary} /> : null}
     </>
   );
-  if (!onPress) return <View style={[styles.row, style]}>{content}</View>;
+  const chevronIcon = chevron ? <Icon name="chevron-right" size={18} color={c.textTertiary} /> : null;
+  if (!onPress) {
+    return (
+      <View style={[styles.row, style]}>
+        {main}
+        {trailing}
+        {chevronIcon}
+      </View>
+    );
+  }
+  // botões dentro da linha ficam fora da área tocável (no navegador, botão dentro de botão é inválido)
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? title}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, style, pressed && { backgroundColor: c.raised }]}
-    >
-      {content}
-    </Pressable>
+    <View style={[styles.row, style, { paddingVertical: 0 }, pressed && { backgroundColor: c.raised }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? title}
+        onPress={onPress}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+        style={styles.rowMain}
+      >
+        {main}
+        {trailing ? null : chevronIcon}
+      </Pressable>
+      {trailing}
+      {trailing ? chevronIcon : null}
+    </View>
   );
 }
 
@@ -226,6 +245,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: gutter,
     paddingVertical: space[2],
   },
+  rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 54, paddingVertical: space[2] },
   foodIcon: {
     borderRadius: radius.md,
     alignItems: 'center',

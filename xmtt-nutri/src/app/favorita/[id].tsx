@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { goBack } from '@/state/nav';
 import { applyFavoriteMeal, deleteFavoriteMeal, getFavoriteMeal, updateFavoriteMeal } from '@/db/favorites';
 import { listMeals } from '@/db/meals';
 import { formatShort, todayISO } from '@/lib/dates';
@@ -136,7 +137,7 @@ export default function FavoriteMealScreen() {
       if (keep) await mutate((db) => updateFavoriteMeal(db, favId, fav.name, asInputs(items)));
       const n = await mutate((db) => applyFavoriteMeal(db, favId, target.date, target.mealId, asInputs(chosen)));
       toast({ message: `${fav.name}: ${plural(n, 'item adicionado', 'itens adicionados')} em ${targetMeal?.name ?? 'refeição'}` });
-      router.back();
+      goBack();
     } catch (e) {
       toast({ message: e instanceof Error ? e.message : 'Não foi possível adicionar.' });
     } finally {
@@ -150,7 +151,7 @@ export default function FavoriteMealScreen() {
     <View style={[styles.fill, { paddingTop: insets.top }]}>
       <StackHeader
         title={fav.name}
-        subtitle={target ? `Adicionar em ${targetMeal?.name ?? 'refeição'} · ${dateLabel}` : `Refeição favorita · ${plural(items.length, 'item', 'itens')}`}
+        subtitle={target ? `Adicionar ${toMeal(targetMeal?.name ?? 'refeição')} · ${dateLabel}` : `Refeição favorita · ${plural(items.length, 'item', 'itens')}`}
         right={<IconButton icon="ellipsis" label="Opções da favorita" onPress={() => setMenu(true)} />}
       />
 
@@ -320,7 +321,7 @@ export default function FavoriteMealScreen() {
         onConfirm={async () => {
           await mutate((db) => deleteFavoriteMeal(db, favId));
           toast({ message: `${fav.name} apagada` });
-          router.back();
+          goBack();
         }}
       />
     </View>

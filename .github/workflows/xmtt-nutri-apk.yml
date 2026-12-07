@@ -1,0 +1,103 @@
+# Compila o APK do XMTT Nutri (diário alimentar, Expo/React Native).
+#
+# A cada push em xmtt-nutri/** : testes + APK, guardado como artefato da execução
+#   (Actions > XMTT Nutri (APK) > execução > Artifacts > xmtt-nutri).
+# Rodando à mão (Run workflow) com "publicar" marcado: cria também uma release
+#   xmtt-nutri-v1.0.N com o xmtt-nutri.apk (sem virar "latest", que é do XM Conferência).
+#
+# Assinatura: os mesmos secrets do XM Conferência (XM_KEYSTORE_BASE64 / XM_KEYSTORE_PASSWORD,
+# alias xm). Sem eles sai um APK de teste (chave de debug) e nada é publicado, porque um APK
+# com outra chave não atualiza o app já instalado.
+name: XMTT Nutri (APK)
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "xmtt-nutri/**"
+      - ".github/workflows/xmtt-nutri-apk.yml"
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar como release (xmtt-nutri-v1.0.N)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: xmtt-nutri
+    env:
+      XM_VERSION_CODE: ${{ github.run_number }}
+      XM_VERSION_NAME: 1.0.${{ github.run_number }}
+      TEM_CHAVE: ${{ secrets.XM_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: xmtt-nutri/package-lock.json
+
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc --noEmit
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Gerar o projeto Android (expo prebuild)
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Compilar
+        working-directory: xmtt-nutri/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/compilado.apk"
+
+      - name: Assinar com a chave XM
+        if: env.TEM_CHAVE == 'true'
+        env:
+          XM_KEYSTORE_PASSWORD: ${{ secrets.XM_KEYSTORE_PASSWORD }}
+        run: |
+          echo "${{ secrets.XM_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/xm.p12"
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/zipalign" -f -p 4 "$RUNNER_TEMP/compilado.apk" "$RUNNER_TEMP/alinhado.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/xm.p12" --ks-type PKCS12 --ks-key-alias xm \
+            --ks-pass env:XM_KEYSTORE_PASSWORD --key-pass env:XM_KEYSTORE_PASSWORD \
+            --out "$RUNNER_TEMP/xmtt-nutri.apk" "$RUNNER_TEMP/alinhado.apk"
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/xmtt-nutri.apk" | head -3
+          rm -f "$RUNNER_TEMP/xm.p12"
+
+      - name: Sem chave (APK de teste)
+        if: env.TEM_CHAVE != 'true'
+        run: |
+          cp "$RUNNER_TEMP/compilado.apk" "$RUNNER_TEMP/xmtt-nutri.apk"
+          echo "::warning::Secrets XM_KEYSTORE_BASE64/XM_KEYSTORE_PASSWORD ausentes — APK assinado com chave de debug, nada publicado."
+
+      - name: Guardar o APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: xmtt-nutri
+          path: ${{ runner.temp }}/xmtt-nutri.apk
+          retention-days: 30
+
+      - name: Publicar release
+        if: env.TEM_CHAVE == 'true' && github.event_name == 'workflow_dispatch' && inputs.publicar
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: xmtt-nutri-v1.0.${{ github.run_number }}
+          name: XMTT Nutri 1.0.${{ github.run_number }}
+          body: Diário alimentar XMTT Nutri. Baixe o xmtt-nutri.apk e instale por cima da versão anterior (os dados ficam no aparelho).
+          files: ${{ runner.temp }}/xmtt-nutri.apk
+          make_latest: false

@@ -4,8 +4,8 @@
  */
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { goBack } from '@/state/nav';
 import { getGoals, goalTimeline, setGoals } from '@/db/profile';
 import { DEFAULT_GOALS, GOALS_EPOCH } from '@/db/schema';
 import { formatFull, formatShort, todayISO } from '@/lib/dates';
@@ -72,7 +72,7 @@ export default function GoalsScreen() {
     try {
       await mutate((db) => setGoals(db, { kcal: values.kcal!, protein: values.protein!, carbs: values.carbs!, fat: values.fat! }, from));
       toast({ message: from === today ? 'Metas salvas a partir de hoje' : `Metas salvas a partir de ${formatShort(from)}` });
-      router.back();
+      goBack();
     } finally {
       setBusy(false);
     }

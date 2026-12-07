@@ -60,7 +60,7 @@ export default function AboutScreen() {
 
         <SectionLabel>Fontes dos dados</SectionLabel>
         {SOURCES.map((s) => (
-          <ListRow key={s.title} title={s.title} subtitle={s.detail} chevron={!!s.url} onPress={s.url ? () => Linking.openURL(s.url!) : undefined} />
+          <ListRow key={s.title} title={s.title} subtitle={s.detail} subtitleLines={0} chevron={!!s.url} onPress={s.url ? () => Linking.openURL(s.url!) : undefined} />
         ))}
 
         <SectionLabel>Software</SectionLabel>

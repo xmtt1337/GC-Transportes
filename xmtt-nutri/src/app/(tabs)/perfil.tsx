@@ -44,10 +44,10 @@ export default function ProfileScreen() {
       <TabHeader title="Perfil" />
       <ScrollView contentContainerStyle={{ paddingBottom: space[10] }}>
         <ListRow
-          title={w ? `${fmtNumber(w.weightKg, 1)} kg` : 'Registrar peso'}
+          title={w ? `${fmtNumber(w.weightKg, 1, false)} kg` : 'Registrar peso'}
           subtitle={
             w
-              ? `${['Hoje', 'Ontem'].includes(rel) ? rel.toLowerCase() : formatShort(w.date)}${delta != null ? ` · ${delta >= 0 ? '+' : '−'}${fmtNumber(Math.abs(delta), 1)} kg desde a pesagem anterior` : ''}`
+              ? `${['Hoje', 'Ontem'].includes(rel) ? rel.toLowerCase() : formatShort(w.date)}${delta != null ? ` · ${delta >= 0 ? '+' : '−'}${fmtNumber(Math.abs(delta), 1, false)} kg desde a pesagem anterior` : ''}`
               : 'Acompanhe a evolução do bulking'
           }
           leading={<RowIcon name="scale" />}

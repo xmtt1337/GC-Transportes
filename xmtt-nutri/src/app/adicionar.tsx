@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { FlatList, Platform, Pressable, StyleSheet, View , type TextInputInstance } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { goBack } from '@/state/nav';
 import * as Haptics from 'expo-haptics';
 import { addDays, formatShort, todayISO } from '@/lib/dates';
 import { fmtKcal, plural } from '@/lib/format';
@@ -11,7 +12,7 @@ import { offToFoodInput, type OffProduct } from '@/lib/off';
 import { matchScore, normalize, tokens } from '@/lib/text';
 import type { Food, FoodInput, Meal } from '@/lib/types';
 import { importedTacoIds, importFood, lastUsage, listFoods, recentFoods, setFavorite, usageCounts, type RecentFood } from '@/db/foods';
-import { addEntry, deleteEntry, restoreEntry } from '@/db/entries';
+import { addEntry, deleteEntry } from '@/db/entries';
 import { listMeals } from '@/db/meals';
 import { addItemToFavorite, applyFavoriteMeal, getFavoriteMeal, listFavoriteMeals } from '@/db/favorites';
 import { useData, useMutation, useQuery } from '@/state/data';
@@ -300,7 +301,7 @@ export default function AddFoodScreen() {
   return (
     <View style={[styles.fill, { paddingTop: insets.top }]}>
       <View style={styles.header}>
-        <IconButton icon="x" label="Fechar" onPress={() => router.back()} size={22} style={{ marginLeft: -8 }} />
+        <IconButton icon="x" label="Fechar" onPress={goBack} size={22} style={{ marginLeft: -8 }} />
         {favTarget ? (
           <View style={{ flex: 1, marginLeft: space[1] }}>
             <Text variant="headline" numberOfLines={1}>
@@ -330,7 +331,7 @@ export default function AddFoodScreen() {
           </Pressable>
         )}
         {added > 0 ? (
-          <Pressable onPress={() => router.back()} hitSlop={8} style={{ paddingHorizontal: space[2] }}>
+          <Pressable onPress={goBack} hitSlop={8} style={{ paddingHorizontal: space[2] }}>
             <Text variant="calloutMedium" tone="accent">
               Concluir
             </Text>
@@ -348,7 +349,6 @@ export default function AddFoodScreen() {
           autoCorrect={false}
           accessibilityLabel="Buscar alimento"
           leading={<Icon name="search" size={18} color={c.textTertiary} />}
-          style={{ marginLeft: space[2] }}
           trailing={
             query ? (
               <IconButton icon="x" label="Limpar busca" size={18} color={c.textTertiary} onPress={() => setQuery('')} style={{ marginRight: -8 }} />

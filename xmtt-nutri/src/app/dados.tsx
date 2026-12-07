@@ -147,7 +147,7 @@ export default function DataScreen() {
             ? `${pending.name}\nFeito em ${formatFull(toISODate(new Date(pending.exportedAt)))}: ${plural(pending.entries, 'registro', 'registros')} e ${plural(pending.foods, 'alimento', 'alimentos')}.\n\nTudo o que está neste aparelho será substituído. Se quiser guardar o atual, faça um backup antes.`
             : undefined
         }
-        confirmLabel="Substituir e restaurar"
+        confirmLabel="Restaurar"
         danger
         onConfirm={restore}
       />

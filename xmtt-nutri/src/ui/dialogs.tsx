@@ -116,6 +116,7 @@ export function PromptSheet({
             setError(null);
           }}
           placeholder={placeholder}
+          selectTextOnFocus
           error={error}
           returnKeyType="done"
           onSubmitEditing={submit}

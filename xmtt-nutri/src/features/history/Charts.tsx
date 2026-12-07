@@ -14,7 +14,7 @@ import { font } from '@/ui/theme';
 import { barWidth, columnPath, lineDomain, niceTicks } from './chartMath';
 
 const AXIS_W = 40;
-const TOP = 10;
+const TOP = 18;
 const BOTTOM = 20;
 
 export interface BarDay {
@@ -52,7 +52,7 @@ export function DailyBars({
   const [picked, setPicked] = useState<number | null>(null);
   const sel = picked != null && picked < days.length ? picked : lastWithData;
 
-  const maxValue = Math.max(0, ...days.map((d) => d.value ?? 0), ...days.map((d) => (d.goal ?? 0) * 1.08));
+  const maxValue = Math.max(0, ...days.map((d) => d.value ?? 0), ...days.map((d) => d.goal ?? 0));
   const ticks = niceTicks(maxValue || 1, 3);
   const yMax = ticks[ticks.length - 1];
   const plotW = Math.max(0, width - AXIS_W);
@@ -123,15 +123,15 @@ export function DailyBars({
                 {`meta ${fmt(days[days.length - 1].goal ?? 0)}`}
               </SvgText>
             ) : null}
-            {labelIdx.map((i, k) => (
+            {labelIdx.map((i) => (
               <SvgText
                 key={`x${i}`}
-                x={AXIS_W + i * slot + slot / 2}
+                x={Math.min(width - 16, Math.max(AXIS_W + 16, AXIS_W + i * slot + slot / 2))}
                 y={height - 4}
                 fontSize={10.5}
                 fontFamily={font.regular}
                 fill={c.textTertiary}
-                textAnchor={k === 0 && labelIdx.length > 1 ? 'start' : k === labelIdx.length - 1 && labelIdx.length > 1 ? 'end' : 'middle'}
+                textAnchor="middle"
               >
                 {formatDayMonth(days[i].date)}
               </SvgText>
@@ -162,7 +162,19 @@ export interface WeightPoint {
   t: number;
 }
 
-export function WeightLine({ points, height = 150, emptyLabel }: { points: WeightPoint[]; height?: number; emptyLabel: string }) {
+export function WeightLine({
+  points,
+  from,
+  to,
+  height = 150,
+  emptyLabel,
+}: {
+  points: WeightPoint[];
+  from: string;
+  to: string;
+  height?: number;
+  emptyLabel: string;
+}) {
   const c = useColors();
   const [width, onLayout] = useWidth();
   const [picked, setPicked] = useState<number | null>(null);
@@ -175,7 +187,7 @@ export function WeightLine({ points, height = 150, emptyLabel }: { points: Weigh
   const selP = sel >= 0 ? points[sel] : null;
   const first = points[0];
   const readout = selP
-    ? `${formatShort(selP.date)} · ${fmtNumber(selP.kg, 1)} kg${first && selP !== first ? ` · ${selP.kg - first.kg >= 0 ? '+' : '−'}${fmtNumber(Math.abs(selP.kg - first.kg), 1)} kg no período` : ''}`
+    ? `${formatShort(selP.date)} · ${fmtNumber(selP.kg, 1, false)} kg${first && selP !== first ? ` · ${selP.kg - first.kg >= 0 ? '+' : '−'}${fmtNumber(Math.abs(selP.kg - first.kg), 1, false)} kg no período` : ''}`
     : emptyLabel;
 
   const onPress = (lx: number) => {
@@ -221,13 +233,11 @@ export function WeightLine({ points, height = 150, emptyLabel }: { points: Weigh
             {selP ? <Circle cx={x(selP.t)} cy={y(selP.kg)} r={6} fill={c.surface} /> : null}
             {selP ? <Circle cx={x(selP.t)} cy={y(selP.kg)} r={4} fill={c.text} /> : null}
             <SvgText x={AXIS_W} y={height - 4} fontSize={10.5} fontFamily={font.regular} fill={c.textTertiary} textAnchor="start">
-              {formatDayMonth(points[0].date)}
+              {formatDayMonth(from)}
             </SvgText>
-            {points.length > 1 ? (
-              <SvgText x={width} y={height - 4} fontSize={10.5} fontFamily={font.regular} fill={c.textTertiary} textAnchor="end">
-                {formatDayMonth(points[points.length - 1].date)}
-              </SvgText>
-            ) : null}
+            <SvgText x={width} y={height - 4} fontSize={10.5} fontFamily={font.regular} fill={c.textTertiary} textAnchor="end">
+              {formatDayMonth(to)}
+            </SvgText>
           </Svg>
         ) : null}
       </Pressable>

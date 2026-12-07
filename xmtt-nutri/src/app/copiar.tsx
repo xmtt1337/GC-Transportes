@@ -4,8 +4,9 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { goBack } from '@/state/nav';
 import { copyEntries, deleteEntry, listEntries, recentDatesWithEntries } from '@/db/entries';
 import { mealsForDate } from '@/db/meals';
 import { addDays, formatShort, relativeDayLabel, todayISO } from '@/lib/dates';
@@ -87,7 +88,7 @@ export default function CopyDayScreen() {
             }),
         },
       });
-      router.back();
+      goBack();
     } catch (e) {
       toast({ message: e instanceof Error ? e.message : 'Não foi possível copiar.' });
     } finally {

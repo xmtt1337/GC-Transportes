@@ -17,8 +17,10 @@ import { useToast } from '@/ui/Toast';
 import { useColors } from '@/ui/ThemeProvider';
 import { gutter, hairline, space } from '@/ui/theme';
 
+const fmtKg = (v: number) => `${fmtNumber(v, 1, false)} kg`;
+
 function signed(v: number): string {
-  return `${v >= 0 ? '+' : '−'}${fmtNumber(Math.abs(v), 1)} kg`;
+  return `${v >= 0 ? "+" : "−"}${fmtNumber(Math.abs(v), 1, false)} kg`;
 }
 
 /** Variação entre o último registro e o registro mais próximo de N dias antes. */
@@ -56,7 +58,7 @@ export default function WeightScreen() {
       return;
     }
     await mutate((db) => upsertWeight(db, date, kg));
-    toast({ message: `${fmtNumber(kg, 1)} kg registrado em ${date === today ? 'hoje' : formatShort(date)}` });
+    toast({ message: `${fmtKg(kg)} registrado ${date === today ? 'hoje' : `em ${formatShort(date)}`}` });
   };
 
   const remove = async (w: WeightRecord) => {
@@ -102,7 +104,7 @@ export default function WeightScreen() {
 
           {list.length ? (
             <View style={[styles.summary, { borderColor: c.line }]}>
-              <Summary label="Último" value={`${fmtNumber(list[0].weightKg, 1)} kg`} />
+              <Summary label="Último" value={fmtKg(list[0].weightKg)} />
               <Summary label="7 dias" value={c7 != null ? signed(c7) : '—'} />
               <Summary label="30 dias" value={c30 != null ? signed(c30) : '—'} />
             </View>
@@ -124,7 +126,7 @@ export default function WeightScreen() {
                   </Text>
                 ) : null}
                 <Text variant="bodyMedium" num>
-                  {`${fmtNumber(w.weightKg, 1)} kg`}
+                  {fmtKg(w.weightKg)}
                 </Text>
                 <IconButton icon="trash" label={`Apagar pesagem de ${formatShort(w.date)}`} size={17} color={c.textTertiary} onPress={() => remove(w)} style={{ marginRight: -8, marginLeft: space[1] }} />
               </View>

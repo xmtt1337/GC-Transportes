@@ -17,8 +17,25 @@ interface DataValue {
 
 const DataContext = createContext<DataValue | null>(null);
 
+async function openRaw(): Promise<SQLite.SQLiteDatabase> {
+  // No navegador o arquivo fica no OPFS: ao recarregar, a aba anterior pode levar
+  // alguns instantes para soltar o arquivo. Tenta de novo antes de desistir.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await SQLite.openDatabaseAsync('xmtt-nutri.db');
+    } catch (e) {
+      const busy = Platform.OS === 'web' && /Access Handle|NoModificationAllowed|locked/i.test(String(e));
+      if (!busy || attempt >= 20) {
+        if (busy) throw new Error('O XMTT Nutri já está aberto em outra aba. Feche a outra aba e recarregue.');
+        throw e;
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+}
+
 export async function openAppDb(): Promise<Db> {
-  const raw = await SQLite.openDatabaseAsync('xmtt-nutri.db');
+  const raw = await openRaw();
   if (Platform.OS !== 'web') {
     await raw.execAsync('PRAGMA journal_mode = WAL;');
   }

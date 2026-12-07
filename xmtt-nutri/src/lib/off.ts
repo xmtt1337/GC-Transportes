@@ -181,9 +181,11 @@ export function offToFoodInput(p: OffProduct, category = 'industrializados'): Fo
 
 export class OffError extends Error {
   kind: 'offline' | 'timeout' | 'http' | 'parse';
-  constructor(kind: 'offline' | 'timeout' | 'http' | 'parse', message: string) {
+  status: number | null;
+  constructor(kind: 'offline' | 'timeout' | 'http' | 'parse', message: string, status: number | null = null) {
     super(message);
     this.kind = kind;
+    this.status = status;
   }
 }
 
@@ -201,7 +203,7 @@ async function getJson(url: string, signal?: AbortSignal, timeoutMs = 9000): Pro
       if (ctrl.signal.aborted) throw new OffError('timeout', 'A busca online demorou demais.');
       throw new OffError('offline', 'Sem conexão com a internet.');
     }
-    if (!res.ok) throw new OffError('http', `Open Food Facts respondeu ${res.status}.`);
+    if (!res.ok) throw new OffError('http', `Open Food Facts respondeu ${res.status}.`, res.status);
     try {
       return await res.json();
     } catch {
@@ -222,9 +224,14 @@ export async function searchOff(query: string, signal?: AbortSignal): Promise<Of
   return [...br, ...world.filter((p) => !seen.has(p.code))];
 }
 
+/** Produto pelo código; null quando o Open Food Facts não conhece o código (404 ou status 0). */
 export async function fetchOffProduct(barcode: string, signal?: AbortSignal): Promise<OffProduct | null> {
-  const json = await getJson(buildProductUrl(barcode), signal);
-  return parseProductResponse(json);
+  try {
+    return parseProductResponse(await getJson(buildProductUrl(barcode), signal));
+  } catch (e) {
+    if (e instanceof OffError && e.status === 404) return null;
+    throw e;
+  }
 }
 
 /** EAN-8/EAN-13/UPC-A com dígito verificador correto. */

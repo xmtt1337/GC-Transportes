@@ -3,7 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { addDays, formatLong, relativeDayLabel, timeToMinutes, todayISO } from '@/lib/dates';
+import { addDays, formatLong, relativeDayLabel, todayISO } from '@/lib/dates';
 import type { Entry, Food, Meal } from '@/lib/types';
 import { deleteEntry, listEntries, restoreEntry, totalsOf, updateEntry } from '@/db/entries';
 import { mealsForDate, suggestMeal } from '@/db/meals';
