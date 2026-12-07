@@ -4,8 +4,8 @@ API das contas do app: cadastro (perfil), sessões, recuperação de senha por e
 diário e a página pública de exclusão de conta (exigida pela Play Store). Node puro
 (`node:http`), Postgres (Neon) e e-mail pelo Brevo. Sem framework.
 
-O app funciona sem este servidor: sem o endereço da API no build, ele esconde tudo de conta e
-guarda os dados só no aparelho.
+O app funciona sem este servidor: com "Usar sem conta", ou com o build feito com
+`XM_API_URL=nenhum` (aí ele esconde tudo de conta), guarda os dados só no aparelho.
 
 ## Rotas
 
@@ -42,9 +42,9 @@ resposta do "esqueci a senha" é a mesma exista ou não a conta.
        indisponível; o resto funciona.
 3. **Brevo:** em *Security → Authorized IPs*, libere as faixas de saída do Render
    (hoje `74.220.48.0/24` e `74.220.56.0/24`), senão o envio é recusado.
-4. **App:** no GitHub, *Settings → Secrets and variables → Actions → Variables*, crie
-   `XMTT_NUTRI_API_URL` com o endereço do serviço (ex.: `https://xmtt-nutri-api.onrender.com`).
-   O próximo APK já sai com as telas de conta.
+4. **App:** o endereço `https://xmtt-nutri-api.onrender.com` já é o padrão em `app.config.ts`.
+   Para apontar para outro, crie no GitHub (*Settings → Secrets and variables → Actions →
+   Variables*) a variável `XMTT_NUTRI_API_URL`; com o valor `nenhum` o APK sai sem conta.
 5. **Play Store:** o link de exclusão de conta é `<endereço>/excluir-conta`.
 
 No plano gratuito do Render o serviço dorme sem uso: a primeira chamada depois disso leva

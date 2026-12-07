@@ -60,8 +60,9 @@ const config: ExpoConfig = {
     ],
   ],
   extra: {
-    // endereço da API (contas e backup). Vazio = app sem conta, tudo só no aparelho.
-    apiUrl: process.env.XM_API_URL ?? '',
+    // endereço da API (contas e backup). XM_API_URL troca (ex.: servidor local nos testes);
+    // XM_API_URL=nenhum gera o app sem conta, tudo só no aparelho.
+    apiUrl: process.env.XM_API_URL === 'nenhum' ? '' : process.env.XM_API_URL || 'https://xmtt-nutri-api.onrender.com',
   },
   experiments: {
     typedRoutes: true,

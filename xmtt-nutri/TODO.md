@@ -30,8 +30,9 @@
 - [x] Conta online opcional: servidor em `servidor/` (Node + Postgres), backup automático,
       recuperação de senha, exclusão de conta (página pública para a Play Store)
 - [x] Alimentos iniciais só genéricos (sem marcas)
-- [ ] Pôr a API no ar (Render + Neon), configurar o Brevo e a variável `XMTT_NUTRI_API_URL`
-      no GitHub — passo a passo em `servidor/README.md`
+- [x] API no ar: https://xmtt-nutri-api.onrender.com (Render Free, Virginia + Neon próprio)
+- [ ] Brevo: remetente verificado + `BREVO_API_KEY`/`EMAIL_REMETENTE` no Render (sem isso o
+      "esqueci a senha" responde indisponível) — passo a passo em `servidor/README.md`
 - [ ] Para publicar na Play Store: política de privacidade (página pública), ficha da loja,
       conta de desenvolvedor, e trocar o APK por AAB (`bundleRelease`)
 
