@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Bases de dados: TACO importada, alimentos iniciais e leitura do Open Food Facts.
  * As respostas do OFF aqui são fixtures sintéticas (marcadas TESTE), não chamadas reais.

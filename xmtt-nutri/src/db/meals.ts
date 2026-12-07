@@ -64,6 +64,11 @@ export async function archiveMeal(db: Db, id: number): Promise<void> {
   await db.runAsync('UPDATE meals SET archived = 1 WHERE id = ?', [id]);
 }
 
+/** Volta uma refeição arquivada para a lista do dia a dia. */
+export async function restoreMeal(db: Db, id: number): Promise<void> {
+  await db.runAsync('UPDATE meals SET archived = 0 WHERE id = ?', [id]);
+}
+
 /**
  * Refeição sugerida para um horário: a última cujo horário já passou (com 45 min de
  * antecedência), ou a primeira do dia.

@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Formatação pt-BR, leitura de números digitados e datas do diário.
  */

@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Cálculos nutricionais: porção, óleo de preparo, somas com valores desconhecidos,
  * distribuição de macros e validação de plausibilidade.

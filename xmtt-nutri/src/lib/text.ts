@@ -44,3 +44,10 @@ export function capitalize(s: string): string {
 export function cleanName(s: string): string {
   return s.replace(/\s+/g, ' ').trim();
 }
+
+/** "ao Almoço", "à Janta": artigo pelo gênero provável do primeiro nome da refeição. */
+export function toMeal(name: string): string {
+  const first = name.trim().split(/\s+/)[0]?.toLowerCase() ?? '';
+  const feminine = /a$/.test(first) && first !== 'dia';
+  return `${feminine ? 'à' : 'ao'} ${name.trim()}`;
+}

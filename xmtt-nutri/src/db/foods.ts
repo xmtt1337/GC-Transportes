@@ -139,6 +139,11 @@ export async function listFoods(db: Db): Promise<Food[]> {
   return rows.map(rowToFood);
 }
 
+export async function listArchivedFoods(db: Db): Promise<Food[]> {
+  const rows = await db.getAllAsync<FoodRow>('SELECT * FROM foods WHERE archived = 1 ORDER BY name COLLATE NOCASE', []);
+  return rows.map(rowToFood);
+}
+
 export async function listFavoriteFoods(db: Db): Promise<Food[]> {
   const rows = await db.getAllAsync<FoodRow>(
     'SELECT * FROM foods WHERE archived = 0 AND is_favorite = 1 ORDER BY name COLLATE NOCASE',

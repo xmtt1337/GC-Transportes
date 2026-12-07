@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Banco SQLite em memória (node:sqlite) com a mesma interface usada no app.
  * Permite testar migrações e repositórios sem emulador.

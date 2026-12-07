@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Persistência: migração e dados iniciais, diário com snapshot, edição/exclusão,
  * repetir dia, favoritas, metas com vigência, peso e backup/restauração.
