@@ -260,3 +260,5 @@ const styles = StyleSheet.create({
   chart: { marginTop: space[2], paddingHorizontal: gutter, paddingTop: space[4], paddingBottom: space[2], borderTopWidth: hairline },
   chartHead: { flexDirection: 'row', alignItems: 'center', marginBottom: space[1] },
 });
+
+export { ErrorScreen as ErrorBoundary } from '@/ui/ErrorScreen';

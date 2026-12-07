@@ -1,10 +1,12 @@
-# Compila o APK do XMTT Nutri (diário alimentar, Expo/React Native).
+# Compila, testa e publica o APK do XMTT Nutri (diário alimentar, Expo/React Native).
 #
-# A cada push em xmtt-nutri/** (menos .md), ou rodando à mão: testes + APK assinado,
-# publicado num link fixo que abre direto no celular (sempre a versão mais nova):
-#   https://github.com/xmtt1337/GC-Transportes/releases/download/xmtt-nutri/xmtt-nutri.apk
-# É uma release própria (tag xmtt-nutri), que não mexe no "latest", que é do XM Conferência.
-# O APK também fica nos artefatos da execução por 30 dias.
+# A cada push em xmtt-nutri/** (menos .md), ou rodando à mão:
+#   apk            testes + APK assinado (arm64 + armv7), guardado nos artefatos por 30 dias
+#   teste-android  compila para x86_64 e roda no emulador: abre o app e toca em cada aba;
+#                  prints e erros do logcat viram anotações da execução
+#   publicar       só se os dois passarem: atualiza o link fixo, que abre direto no celular
+#                  https://github.com/xmtt1337/GC-Transportes/releases/download/xmtt-nutri/xmtt-nutri.apk
+#                  (release própria, tag xmtt-nutri; o "latest" é do XM Conferência)
 #
 # Assinatura: os mesmos secrets do XM Conferência (XM_KEYSTORE_BASE64 / XM_KEYSTORE_PASSWORD,
 # alias xm). Sem eles sai um APK de teste (chave de debug) e nada é publicado, porque um APK
@@ -34,6 +36,8 @@ jobs:
     defaults:
       run:
         working-directory: xmtt-nutri
+    outputs:
+      assinado: ${{ steps.assinar.outputs.ok }}
     env:
       XM_VERSION_CODE: ${{ github.run_number }}
       XM_VERSION_NAME: 1.0.${{ github.run_number }}
@@ -68,6 +72,7 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/compilado.apk"
 
       - name: Assinar com a chave XM
+        id: assinar
         if: env.TEM_CHAVE == 'true'
         env:
           XM_KEYSTORE_PASSWORD: ${{ secrets.XM_KEYSTORE_PASSWORD }}
@@ -80,6 +85,7 @@ jobs:
             --out "$RUNNER_TEMP/xmtt-nutri.apk" "$RUNNER_TEMP/alinhado.apk"
           "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/xmtt-nutri.apk" | head -3
           rm -f "$RUNNER_TEMP/xm.p12"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - name: Sem chave (APK de teste)
         if: env.TEM_CHAVE != 'true'
@@ -94,10 +100,82 @@ jobs:
           path: ${{ runner.temp }}/xmtt-nutri.apk
           retention-days: 30
 
+  teste-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: xmtt-nutri
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: xmtt-nutri/package-lock.json
+
+      - run: npm ci
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Compilar para o emulador (x86_64)
+        run: |
+          npx expo prebuild --platform android --no-install --clean
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/emulador.apk"
+
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Rodar no emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash ${{ github.workspace }}/xmtt-nutri/scripts/teste-emulador.sh ${{ runner.temp }}/emulador.apk ${{ runner.temp }}/teste
+
+      - name: Resultado
+        if: always()
+        run: bash scripts/teste-relatorio.sh "$RUNNER_TEMP/teste"
+
+      - name: Guardar prints e logcat
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: teste-android
+          path: ${{ runner.temp }}/teste
+          retention-days: 14
+
+  publicar:
+    needs: [apk, teste-android]
+    if: needs.apk.outputs.assinado == 'true'
+    runs-on: ubuntu-latest
+    env:
+      XM_VERSION_NAME: 1.0.${{ github.run_number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: xmtt-nutri
+          path: ${{ runner.temp }}
+
       - name: Publicar no link fixo
-        if: env.TEM_CHAVE == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           git tag -f xmtt-nutri
           git push -f origin refs/tags/xmtt-nutri

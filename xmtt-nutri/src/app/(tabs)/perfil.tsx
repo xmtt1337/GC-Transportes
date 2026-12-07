@@ -121,3 +121,5 @@ const styles = StyleSheet.create({
   block: { paddingHorizontal: gutter },
   brand: { alignItems: 'center', marginTop: space[10] },
 });
+
+export { ErrorScreen as ErrorBoundary } from '@/ui/ErrorScreen';

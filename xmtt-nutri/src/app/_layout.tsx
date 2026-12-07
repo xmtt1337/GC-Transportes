@@ -108,3 +108,5 @@ function AppStack() {
     </NavThemeProvider>
   );
 }
+
+export { ErrorScreen as ErrorBoundary } from '@/ui/ErrorScreen';

@@ -182,3 +182,5 @@ const styles = StyleSheet.create({
   archivedRow: { flexDirection: 'row', alignItems: 'center' },
   favIcon: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
 });
+
+export { ErrorScreen as ErrorBoundary } from '@/ui/ErrorScreen';

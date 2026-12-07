@@ -332,3 +332,5 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
   },
 });
+
+export { ErrorScreen as ErrorBoundary } from '@/ui/ErrorScreen';
