@@ -46,16 +46,26 @@ npx expo-doctor    # dependências do Expo
 Os testes rodam o mesmo código de banco do app contra o SQLite do Node (`testes/helpers/db.ts`),
 com dados fictícios marcados como TESTE.
 
+## Instalar no celular
+
+Abra no navegador do Android:
+
+**https://github.com/xmtt1337/GC-Transportes/releases/download/xmtt-nutri/xmtt-nutri.apk**
+
+O link é fixo e sempre baixa a versão mais nova. Na primeira vez o Android pede para permitir
+a instalação pelo navegador ("fontes desconhecidas"). Para atualizar, abra o mesmo link e instale
+por cima: os dados continuam no aparelho.
+
 ## Gerar o APK (Android)
 
 ### Pelo GitHub Actions (como está configurado)
 
-O workflow `.github/workflows/xmtt-nutri-apk.yml` roda a cada push que mexe em `xmtt-nutri/` (menos arquivos `.md`):
-testes → `expo prebuild` → `gradlew assembleRelease` (arm64 + armv7) → assinatura com a chave XM.
+O workflow `.github/workflows/xmtt-nutri-apk.yml` roda a cada push que mexe em `xmtt-nutri/` (menos arquivos `.md`)
+ou à mão (Actions → *XMTT Nutri (APK)* → *Run workflow*):
+testes → `expo prebuild` → `gradlew assembleRelease` (arm64 + armv7) → assinatura com a chave XM →
+publicação no link fixo acima (release `xmtt-nutri`, que não mexe no "latest", que é do XM Conferência).
 
-- **Baixar:** GitHub → Actions → *XMTT Nutri (APK)* → última execução → *Artifacts* → `xmtt-nutri`.
-- **Publicar uma versão:** Actions → *XMTT Nutri (APK)* → *Run workflow* → marcar *publicar*.
-  Cria a release `xmtt-nutri-v1.0.N` com o `xmtt-nutri.apk` (não mexe no link "latest", que é do XM Conferência).
+- O APK também fica em Actions → execução → *Artifacts* → `xmtt-nutri` por 30 dias.
 - A assinatura usa os secrets `XM_KEYSTORE_BASE64` e `XM_KEYSTORE_PASSWORD` (alias `xm`), os mesmos do
   XM Conferência. Sem eles o APK sai com chave de debug: instala, mas não atualiza uma versão assinada.
 - Versão: `1.0.<número da execução>`; o `versionCode` cresce sozinho, então dá para instalar por cima.

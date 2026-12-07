@@ -17,6 +17,7 @@
 - [x] Workflow do APK (`.github/workflows/xmtt-nutri-apk.yml`)
 - [x] Primeira execução do workflow no GitHub (06/12/2026): testes, compilação e assinatura com a
       chave XM ok; APK de 29 MB nos artefatos da execução
+- [x] Link fixo para instalar pelo celular (release `xmtt-nutri`, atualizada a cada build)
 - [ ] Instalar no celular e conferir câmera (código de barras) e compartilhamento (CSV/backup),
       que só funcionam no aparelho
 

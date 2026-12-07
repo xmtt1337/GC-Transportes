@@ -1,9 +1,10 @@
 # Compila o APK do XMTT Nutri (diário alimentar, Expo/React Native).
 #
-# A cada push em xmtt-nutri/** : testes + APK, guardado como artefato da execução
-#   (Actions > XMTT Nutri (APK) > execução > Artifacts > xmtt-nutri).
-# Rodando à mão (Run workflow) com "publicar" marcado: cria também uma release
-#   xmtt-nutri-v1.0.N com o xmtt-nutri.apk (sem virar "latest", que é do XM Conferência).
+# A cada push em xmtt-nutri/** (menos .md), ou rodando à mão: testes + APK assinado,
+# publicado num link fixo que abre direto no celular (sempre a versão mais nova):
+#   https://github.com/xmtt1337/GC-Transportes/releases/download/xmtt-nutri/xmtt-nutri.apk
+# É uma release própria (tag xmtt-nutri), que não mexe no "latest", que é do XM Conferência.
+# O APK também fica nos artefatos da execução por 30 dias.
 #
 # Assinatura: os mesmos secrets do XM Conferência (XM_KEYSTORE_BASE64 / XM_KEYSTORE_PASSWORD,
 # alias xm). Sem eles sai um APK de teste (chave de debug) e nada é publicado, porque um APK
@@ -18,14 +19,14 @@ on:
       - "!xmtt-nutri/**/*.md"
       - ".github/workflows/xmtt-nutri-apk.yml"
   workflow_dispatch:
-    inputs:
-      publicar:
-        description: "Publicar como release (xmtt-nutri-v1.0.N)"
-        type: boolean
-        default: false
 
 permissions:
   contents: write
+
+# dois pushes seguidos: só o mais novo segue até publicar
+concurrency:
+  group: xmtt-nutri-apk
+  cancel-in-progress: true
 
 jobs:
   apk:
@@ -93,12 +94,16 @@ jobs:
           path: ${{ runner.temp }}/xmtt-nutri.apk
           retention-days: 30
 
-      - name: Publicar release
-        if: env.TEM_CHAVE == 'true' && github.event_name == 'workflow_dispatch' && inputs.publicar
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: xmtt-nutri-v1.0.${{ github.run_number }}
-          name: XMTT Nutri 1.0.${{ github.run_number }}
-          body: Diário alimentar XMTT Nutri. Baixe o xmtt-nutri.apk e instale por cima da versão anterior (os dados ficam no aparelho).
-          files: ${{ runner.temp }}/xmtt-nutri.apk
-          make_latest: false
+      - name: Publicar no link fixo
+        if: env.TEM_CHAVE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag -f xmtt-nutri
+          git push -f origin refs/tags/xmtt-nutri
+          if ! gh release view xmtt-nutri > /dev/null 2>&1; then
+            gh release create xmtt-nutri --verify-tag --latest=false --title "XMTT Nutri" \
+              --notes "Diário alimentar XMTT Nutri. No celular Android, toque em xmtt-nutri.apk para baixar e instale. Cada versão nova substitui este arquivo: instale por cima, os dados ficam no aparelho."
+          fi
+          gh release upload xmtt-nutri "$RUNNER_TEMP/xmtt-nutri.apk" --clobber
+          gh release edit xmtt-nutri --title "XMTT Nutri $XM_VERSION_NAME" --latest=false
