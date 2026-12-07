@@ -1,7 +1,9 @@
 // ───── FISCAL: Consulta de NFs (código BR → chave da NF-e) ─────
 //
 // Cola uma lista de códigos BR e mostra na tela a chave da NF-e vinculada a
-// cada um, com opção de copiar a chave ou exportar CSV. Olha primeiro no CT-e
+// cada um, o destinatário do pedido (nome, endereço, bairro, cidade) e o valor
+// e o peso da carga — tudo do mesmo CT-e —, com opção de copiar a chave ou
+// exportar CSV. Olha primeiro no CT-e
 // já importado (sem gastar cota da API da Shopee); se não achar, busca de novo
 // na API.
 //
@@ -33,10 +35,10 @@ function _htmlConsultaNfs() {
             <span id="cnfs-contagem" class="cft-ajuda">Até ${_CNFS_LIMITE} códigos por vez</span>
             <button id="cnfs-btn" class="cft-btn primario" onclick="_cnfsGerar()">Consultar</button>
         </div>
+    </div>
 
-        <div id="cnfs-erro"></div>
-        <div id="cnfs-resultado"></div>
-    </div>`;
+    <div id="cnfs-erro"></div>
+    <div id="cnfs-resultado"></div>`;
 }
 
 function _cnfsLerCodigos(texto) {
@@ -50,6 +52,22 @@ function _cnfsContar() {
     el.classList.toggle("cft-neg", qtd > _CNFS_LIMITE);
 }
 
+// Rua, número e complemento numa coisa só: "RUA EXEMPLO, 100 - CASA 2".
+function _cnfsEndereco(d) {
+    if (!d) return "";
+    const rua = [d.logradouro, d.numero].filter(Boolean).join(", ");
+    return [rua, d.complemento].filter(Boolean).join(" - ");
+}
+
+// Valor da carga (vCarga) e peso bruto, no formato brasileiro: "150,00" e "1,5".
+function _cnfsValor(r) {
+    return r.valor == null ? "" : r.valor.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function _cnfsPeso(r) {
+    return r.peso_kg == null ? "" : r.peso_kg.toLocaleString("pt-BR", { maximumFractionDigits: 3 });
+}
+
 function _cnfsHtmlResultado(resultados) {
     const comNf = resultados.filter((r) => r.nfs.length).length;
     const semNf = resultados.length - comNf;
@@ -58,13 +76,23 @@ function _cnfsHtmlResultado(resultados) {
             <span>${_esc(n)}</span>
             <button type="button" class="cnfs-copiar" data-nf="${_esc(n)}" onclick="_cnfsCopiar(this)">Copiar</button>
         </div>`;
-    const linhas = resultados.map((r) => `
+    const celula = (v, classe) => `<td class="${classe}">${v ? _esc(v) : `<span class="cnfs-vazio">—</span>`}</td>`;
+    const linhas = resultados.map((r) => {
+        const d = r.destinatario || {};
+        return `
         <tr>
             <td class="cnfs-mono">${_esc(r.codigo)}</td>
             ${r.nfs.length
                 ? `<td class="cnfs-mono">${r.nfs.map(linhaNf).join("")}</td>`
                 : `<td class="cft-neg">${_esc(r.erro || "Nenhuma NF-e encontrada.")}</td>`}
-        </tr>`).join("");
+            ${celula(d.nome, "cnfs-nome")}
+            ${celula(_cnfsEndereco(r.destinatario), "cnfs-endereco")}
+            ${celula(d.bairro, "cnfs-bairro")}
+            ${celula(d.municipio, "cnfs-cidade")}
+            ${celula(_cnfsValor(r) && `R$ ${_cnfsValor(r)}`, "num")}
+            ${celula(_cnfsPeso(r) && `${_cnfsPeso(r)} kg`, "num")}
+        </tr>`;
+    }).join("");
     return `
     <div class="cft-kpis cnfs-kpis">
         <div class="cft-kpi"><span class="cft-kpi-valor">${resultados.length}</span><span class="cft-kpi-rotulo">Códigos</span></div>
@@ -74,7 +102,7 @@ function _cnfsHtmlResultado(resultados) {
     </div>
     <div class="cft-tabela-wrap">
         <table class="cft-tabela cnfs-tabela">
-            <thead><tr><th>Código BR</th><th>Chave da NF-e</th></tr></thead>
+            <thead><tr><th>Código BR</th><th>Chave da NF-e</th><th>Destinatário</th><th>Endereço</th><th>Bairro</th><th>Cidade</th><th class="num">Valor</th><th class="num">Peso</th></tr></thead>
             <tbody>${linhas}</tbody>
         </table>
     </div>`;
@@ -133,8 +161,17 @@ function _cnfsMontarCsv(resultados) {
     const campoTexto = (c) => `="${String(c ?? "").replace(/"/g, '""')}"`;
     const linhaCsv = (campos) => campos.join(";");
     return [
-        linhaCsv([campo("Código BR"), campo("NFs"), campo("Erro")]),
-        ...resultados.map((r) => linhaCsv([campo(r.codigo), campoTexto(r.nfs.join("; ")), campo(r.erro || "")])),
+        linhaCsv(["Código BR", "NFs", "Destinatário", "Endereço", "Bairro", "Cidade",
+                  "Valor (R$)", "Peso (kg)", "Erro"].map(campo)),
+        ...resultados.map((r) => {
+            const d = r.destinatario || {};
+            return linhaCsv([
+                campo(r.codigo), campoTexto(r.nfs.join("; ")),
+                campo(d.nome), campo(_cnfsEndereco(r.destinatario)), campo(d.bairro), campo(d.municipio),
+                campo(_cnfsValor(r)), campo(_cnfsPeso(r)),
+                campo(r.erro || ""),
+            ]);
+        }),
     ].join("\r\n");
 }
 

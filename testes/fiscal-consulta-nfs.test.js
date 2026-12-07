@@ -43,7 +43,7 @@ function carregar({ cteApi, copiar } = {}) {
   vm.runInContext(fonte + `
     ;globalThis.__cnfs = { ler: _cnfsLerCodigos, contar: _cnfsContar, html: _cnfsHtmlResultado,
                            csv: _cnfsMontarCsv, gerar: _cnfsGerar, tela: _htmlConsultaNfs,
-                           baixar: _cnfsBaixar, copiar: _cnfsCopiar };`,
+                           baixar: _cnfsBaixar, copiar: _cnfsCopiar, endereco: _cnfsEndereco };`,
     ctx, { filename: "fiscal-consulta-nfs.js" });
   return { api: ctx.__cnfs, el, baixados, copiados };
 }
@@ -103,9 +103,73 @@ test("código e erro vindos do servidor não viram HTML", () => {
 test("CSV mantém a chave como texto pro Excel e junta várias NF-e", () => {
   const { api } = carregar();
   const linhas = api.csv([DUAS_NF, SEM_NF]).split("\r\n");
-  assert.strictEqual(linhas[0], '"Código BR";"NFs";"Erro"');
-  assert.strictEqual(linhas[1], `"BR000000000002B";="${"2".repeat(44)}; ${"3".repeat(44)}";""`);
-  assert.strictEqual(linhas[2], '"BR000000000003C";="";"Nenhuma NF-e encontrada para este código."');
+  assert.strictEqual(linhas[0],
+    '"Código BR";"NFs";"Destinatário";"Endereço";"Bairro";"Cidade";"Valor (R$)";"Peso (kg)";"Erro"');
+  assert.strictEqual(linhas[1], `"BR000000000002B";="${"2".repeat(44)}; ${"3".repeat(44)}";"";"";"";"";"";"";""`);
+  assert.strictEqual(linhas[2], '"BR000000000003C";="";"";"";"";"";"";"";"Nenhuma NF-e encontrada para este código."');
+});
+
+test("valor e peso saem no formato brasileiro, na tabela e no CSV", () => {
+  const { api } = carregar();
+  const pedido = { ...COM_NF, valor: 1234.5, peso_kg: 1.5 };
+  const html = api.html([pedido]);
+  assert.ok(html.includes("R$ 1.234,50"));
+  assert.ok(html.includes("1,5 kg"));
+  const linha = api.csv([pedido]).split("\r\n")[1];
+  assert.ok(linha.endsWith(';"1.234,50";"1,5";""'));
+});
+
+test("sem valor nem peso, a tabela mostra travessão e o CSV fica vazio", () => {
+  const { api } = carregar();
+  const pedido = { ...COM_NF, valor: null, peso_kg: null };
+  assert.ok(!api.html([pedido]).includes("R$"));
+  assert.ok(!api.html([pedido]).includes(" kg"));
+  assert.ok(api.csv([pedido]).split("\r\n")[1].endsWith(';"";"";""'));
+});
+
+const DESTINATARIO = {
+  nome: "Fulano de Tal", logradouro: "RUA EXEMPLO", numero: "100", complemento: "CASA 2",
+  bairro: "CENTRO", municipio: "CIDADE TESTE", uf: "SC",
+};
+
+test("endereço junta rua, número e complemento, pulando o que faltar", () => {
+  const { api } = carregar();
+  assert.strictEqual(api.endereco(DESTINATARIO), "RUA EXEMPLO, 100 - CASA 2");
+  assert.strictEqual(api.endereco({ ...DESTINATARIO, complemento: null }), "RUA EXEMPLO, 100");
+  assert.strictEqual(api.endereco({ ...DESTINATARIO, numero: null }), "RUA EXEMPLO - CASA 2");
+  assert.strictEqual(api.endereco(null), "");
+});
+
+test("tabela mostra destinatário, endereço, bairro e cidade de cada pedido", () => {
+  const { api } = carregar();
+  const html = api.html([{ ...COM_NF, destinatario: DESTINATARIO }]);
+  for (const th of ["Destinatário", "Endereço", "Bairro", "Cidade"]) assert.ok(html.includes(`<th>${th}</th>`));
+  assert.ok(html.includes("Fulano de Tal"));
+  assert.ok(html.includes("RUA EXEMPLO, 100 - CASA 2"));
+  assert.ok(html.includes("CENTRO"));
+  assert.ok(html.includes("CIDADE TESTE"));
+});
+
+test("pedido sem destinatário mostra travessão, não 'undefined'", () => {
+  const { api } = carregar();
+  const html = api.html([SEM_NF, { ...COM_NF, destinatario: null }]);
+  assert.ok(!html.includes("undefined"));
+  assert.ok(!html.includes("null"));
+  assert.ok(html.includes("cnfs-vazio"));
+});
+
+test("nome e endereço vindos do servidor não viram HTML", () => {
+  const { api } = carregar();
+  const html = api.html([{ ...COM_NF, destinatario: { ...DESTINATARIO, nome: "<b>x</b>", logradouro: "<img src=x>" } }]);
+  assert.ok(!html.includes("<b>x"));
+  assert.ok(!html.includes("<img"));
+});
+
+test("CSV leva destinatário, endereço, bairro e cidade", () => {
+  const { api } = carregar();
+  const linhas = api.csv([{ ...COM_NF, destinatario: DESTINATARIO }]).split("\r\n");
+  assert.strictEqual(linhas[1],
+    `"BR000000000001A";="${"1".repeat(44)}";"Fulano de Tal";"RUA EXEMPLO, 100 - CASA 2";"CENTRO";"CIDADE TESTE";"";"";""`);
 });
 
 test("consultar mostra na tela, sem baixar nada, e devolve o botão", async () => {
