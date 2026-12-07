@@ -10,7 +10,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const fonte = fs.readFileSync(path.join(__dirname, "..", "js", "fiscal-consulta-nfs.js"), "utf8");
+// dados-pagamento.js vem junto: as máscaras de CPF/CNPJ/telefone são de lá.
+const fonte = ["dados-pagamento.js", "fiscal-consulta-nfs.js"]
+  .map((f) => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8")).join("\n");
 
 function carregar({ cteApi, copiar } = {}) {
   const els = {};
@@ -104,9 +106,12 @@ test("CSV mantém a chave como texto pro Excel e junta várias NF-e", () => {
   const { api } = carregar();
   const linhas = api.csv([DUAS_NF, SEM_NF]).split("\r\n");
   assert.strictEqual(linhas[0],
-    '"Código BR";"NFs";"Destinatário";"Endereço";"Bairro";"Cidade";"Valor (R$)";"Peso (kg)";"Erro"');
-  assert.strictEqual(linhas[1], `"BR000000000002B";="${"2".repeat(44)}; ${"3".repeat(44)}";"";"";"";"";"";"";""`);
-  assert.strictEqual(linhas[2], '"BR000000000003C";="";"";"";"";"";"";"";"Nenhuma NF-e encontrada para este código."');
+    '"Código BR";"NFs";"Destinatário";"CPF/CNPJ";"Telefone";"E-mail";"Endereço";"Bairro";"Cidade";' +
+    '"Valor (R$)";"Peso (kg)";"Erro"');
+  assert.strictEqual(linhas[1],
+    `"BR000000000002B";="${"2".repeat(44)}; ${"3".repeat(44)}";"";"";"";"";"";"";"";"";"";""`);
+  assert.strictEqual(linhas[2],
+    '"BR000000000003C";="";"";"";"";"";"";"";"";"";"";"Nenhuma NF-e encontrada para este código."');
 });
 
 test("valor e peso saem no formato brasileiro, na tabela e no CSV", () => {
@@ -169,7 +174,46 @@ test("CSV leva destinatário, endereço, bairro e cidade", () => {
   const { api } = carregar();
   const linhas = api.csv([{ ...COM_NF, destinatario: DESTINATARIO }]).split("\r\n");
   assert.strictEqual(linhas[1],
-    `"BR000000000001A";="${"1".repeat(44)}";"Fulano de Tal";"RUA EXEMPLO, 100 - CASA 2";"CENTRO";"CIDADE TESTE";"";"";""`);
+    `"BR000000000001A";="${"1".repeat(44)}";"Fulano de Tal";"";"";"";"RUA EXEMPLO, 100 - CASA 2";"CENTRO";` +
+    `"CIDADE TESTE";"";"";""`);
+});
+
+const CONTATO = { cpf: "00000000000", cnpj: null, telefone: "49900000000", email: "fulano@exemplo.com" };
+
+test("CPF, telefone e e-mail aparecem embaixo do nome, com máscara", () => {
+  const { api } = carregar();
+  const html = api.html([{ ...COM_NF, destinatario: { ...DESTINATARIO, ...CONTATO } }]);
+  assert.ok(html.includes(">000.000.000-00<"));
+  assert.ok(html.includes(">(49) 90000-0000<"));
+  assert.ok(html.includes(">fulano@exemplo.com<"));
+  assert.ok(!html.includes("<th>CPF"), "não vira coluna própria na tela");
+});
+
+test("CNPJ no lugar do CPF; telefone sem DDD vai como veio", () => {
+  const { api } = carregar();
+  const d = { ...DESTINATARIO, cpf: null, cnpj: "00000000000100", telefone: "99990000", email: null };
+  const html = api.html([{ ...COM_NF, destinatario: d }]);
+  assert.ok(html.includes(">00.000.000/0001-00<"));
+  assert.ok(html.includes(">99990000<"));
+  assert.ok(!html.includes("null"));
+});
+
+test("telefone com 55 na frente perde o 55 e ganha máscara", () => {
+  const { api } = carregar();
+  const html = api.html([{ ...COM_NF, destinatario: { ...DESTINATARIO, ...CONTATO, telefone: "5549900000000" } }]);
+  assert.ok(html.includes(">(49) 90000-0000<"));
+});
+
+test("CSV leva CPF, telefone e e-mail em colunas próprias", () => {
+  const { api } = carregar();
+  const linha = api.csv([{ ...COM_NF, destinatario: { ...DESTINATARIO, ...CONTATO } }]).split("\r\n")[1];
+  assert.ok(linha.includes(';"Fulano de Tal";"000.000.000-00";"(49) 90000-0000";"fulano@exemplo.com";"RUA EXEMPLO'));
+});
+
+test("e-mail vindo do servidor não vira HTML", () => {
+  const { api } = carregar();
+  const html = api.html([{ ...COM_NF, destinatario: { ...DESTINATARIO, email: "<img src=x>" } }]);
+  assert.ok(!html.includes("<img"));
 });
 
 test("consultar mostra na tela, sem baixar nada, e devolve o botão", async () => {

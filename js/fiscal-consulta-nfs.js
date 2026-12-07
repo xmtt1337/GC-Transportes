@@ -28,7 +28,7 @@ function _htmlConsultaNfs() {
 
     <div class="cnfs">
         <label class="cft-rotulo" for="cnfs-codigos">Códigos BR</label>
-        <textarea id="cnfs-codigos" class="cft-input cnfs-codigos" rows="9" spellcheck="false"
+        <textarea id="cnfs-codigos" class="cft-input cnfs-codigos" rows="4" spellcheck="false"
                   oninput="_cnfsContar()"
                   placeholder="BR000000000000A&#10;BR000000000000B&#10;BR000000000000C"></textarea>
         <div class="cnfs-barra">
@@ -59,6 +59,21 @@ function _cnfsEndereco(d) {
     return [rua, d.complemento].filter(Boolean).join(" - ");
 }
 
+// CPF ou CNPJ do destinatário, com máscara (dpgMascara* vêm de dados-pagamento.js).
+function _cnfsDocumento(d) {
+    if (!d) return "";
+    if (d.cpf) return dpgMascaraCpf(d.cpf);
+    if (d.cnpj) return dpgMascaraCnpj(d.cnpj);
+    return "";
+}
+
+// O CT-e manda o telefone só em dígitos. Com DDD (10 ou 11, ou com 55 na frente)
+// vai com máscara; fora disso, como veio — a máscara inventaria um DDD.
+function _cnfsTelefone(v) {
+    const d = String(v || "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+    return d.length === 10 || d.length === 11 ? dpgMascaraTelefone(d) : String(v || "");
+}
+
 // Valor da carga (vCarga) e peso bruto, no formato brasileiro: "150,00" e "1,5".
 function _cnfsValor(r) {
     return r.valor == null ? "" : r.valor.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -76,16 +91,21 @@ function _cnfsHtmlResultado(resultados) {
             <span>${_esc(n)}</span>
             <button type="button" class="cnfs-copiar" data-nf="${_esc(n)}" onclick="_cnfsCopiar(this)">Copiar</button>
         </div>`;
-    const celula = (v, classe) => `<td class="${classe}">${v ? _esc(v) : `<span class="cnfs-vazio">—</span>`}</td>`;
+    const vazio = `<span class="cnfs-vazio">—</span>`;
+    const celula = (v, classe) => `<td class="${classe}">${v ? _esc(v) : vazio}</td>`;
     const linhas = resultados.map((r) => {
         const d = r.destinatario || {};
+        // Documento, telefone e e-mail embaixo do nome, menores — em colunas
+        // próprias a tabela não caberia num notebook. No CSV são colunas.
+        const contato = [_cnfsDocumento(d), _cnfsTelefone(d.telefone), d.email].filter(Boolean)
+            .map((c) => `<div class="cnfs-contato">${_esc(c)}</div>`).join("");
         return `
         <tr>
             <td class="cnfs-mono">${_esc(r.codigo)}</td>
             ${r.nfs.length
                 ? `<td class="cnfs-mono">${r.nfs.map(linhaNf).join("")}</td>`
                 : `<td class="cft-neg">${_esc(r.erro || "Nenhuma NF-e encontrada.")}</td>`}
-            ${celula(d.nome, "cnfs-nome")}
+            <td class="cnfs-nome">${d.nome ? _esc(d.nome) : vazio}${contato}</td>
             ${celula(_cnfsEndereco(r.destinatario), "cnfs-endereco")}
             ${celula(d.bairro, "cnfs-bairro")}
             ${celula(d.municipio, "cnfs-cidade")}
@@ -161,13 +181,14 @@ function _cnfsMontarCsv(resultados) {
     const campoTexto = (c) => `="${String(c ?? "").replace(/"/g, '""')}"`;
     const linhaCsv = (campos) => campos.join(";");
     return [
-        linhaCsv(["Código BR", "NFs", "Destinatário", "Endereço", "Bairro", "Cidade",
-                  "Valor (R$)", "Peso (kg)", "Erro"].map(campo)),
+        linhaCsv(["Código BR", "NFs", "Destinatário", "CPF/CNPJ", "Telefone", "E-mail",
+                  "Endereço", "Bairro", "Cidade", "Valor (R$)", "Peso (kg)", "Erro"].map(campo)),
         ...resultados.map((r) => {
             const d = r.destinatario || {};
             return linhaCsv([
                 campo(r.codigo), campoTexto(r.nfs.join("; ")),
-                campo(d.nome), campo(_cnfsEndereco(r.destinatario)), campo(d.bairro), campo(d.municipio),
+                campo(d.nome), campo(_cnfsDocumento(d)), campo(_cnfsTelefone(d.telefone)), campo(d.email),
+                campo(_cnfsEndereco(r.destinatario)), campo(d.bairro), campo(d.municipio),
                 campo(_cnfsValor(r)), campo(_cnfsPeso(r)),
                 campo(r.erro || ""),
             ]);
