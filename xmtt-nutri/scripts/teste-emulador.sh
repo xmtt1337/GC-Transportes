@@ -49,6 +49,8 @@ PY
 }
 
 print() {
+  # o emulador sem GPU às vezes ainda está compondo a tela: espera e captura de novo
+  sleep 2
   adb exec-out screencap -p > "$OUT/$1.png"
   arvore && cp "$OUT/ui.xml" "$OUT/$1.xml"
 }

@@ -16,7 +16,7 @@ for png in "$OUT"/*.png; do
   [ -f "$png" ] || continue
   nome=$(basename "$png" .png)
   for q in 45 32 22; do
-    convert "$png" -resize 300x -strip -quality $q "$OUT/$nome.jpg"
+    convert "$png" -alpha off -resize 300x -strip -quality $q "$OUT/$nome.jpg"
     b64=$(base64 -w0 "$OUT/$nome.jpg")
     [ ${#b64} -lt 60000 ] && break
   done
