@@ -167,6 +167,7 @@ async function _fatRefazerPrevia() {
         if (!r.ok) throw new Error(d.error || "Erro ao ler a planilha.");
         if (seq !== _fatSeq) return;
         _fatPrevia = d;
+        _fatAjustarNumeroDaPO();
         document.getElementById("fat-previa").style.display = "";
         _fatRenderPrevia();
         await _fatBuscarPendentes(seq);
@@ -176,6 +177,35 @@ async function _fatRefazerPrevia() {
         document.getElementById("fat-previa").style.display = "none";
         _fatMostrarMsg(_fatEsc(err.message), "erro");
     }
+}
+
+// PO que já tem faturas (lote que parou no meio): o nº inicial tem que ser o da primeira
+// tentativa — com outro, as linhas que já saíram seriam geradas de novo com nº novo. Ao
+// reabrir a tela o campo vem com o próximo nº livre, então aqui ele volta pro certo.
+function _fatAjustarNumeroDaPO() {
+    _fatPrevia.aviso = null;
+    const ja = _fatPrevia.itens.map((it, i) => ({ it, i })).filter(({ it }) => it.numero_gerado);
+    if (!ja.length) return;
+    const iniciais = new Set(ja.map(({ it, i }) => _fatInicialPara(it.numero_gerado, i)));
+    if (iniciais.size !== 1 || iniciais.has(null)) {
+        _fatPrevia.aviso = `${ja.length} linha(s) desta PO já têm fatura, com nºs fora da ordem da planilha. ` +
+            `Confira o nº inicial, ou use Excluir PO pra gerar tudo de novo.`;
+        return;
+    }
+    const inicial = [...iniciais][0];
+    const campo = document.getElementById("fat-numero");
+    const antes = campo.value.trim();
+    campo.value = inicial;
+    _fatPrevia.aviso = `Esta PO já tem ${ja.length} de ${_fatPrevia.itens.length} fatura(s) gerada(s)` +
+        (antes && antes !== inicial ? `; o nº inicial voltou pra ${inicial}, o da primeira tentativa` : "") +
+        `. Ao gerar, as que já saíram são puladas.`;
+}
+
+// Espelha numeroInicialPara do backend (modules/faturas/lote.js): inverso do _fatNumeroDaLinha.
+function _fatInicialPara(numero, i) {
+    const m = /^(.*?)(\d+)$/.exec(String(numero || "").trim());
+    if (!m || Number(m[2]) - i < 0) return null;
+    return m[1] + String(Number(m[2]) - i).padStart(m[2].length, "0");
 }
 
 // CNPJs sem CT-e: um por um na Receita, preenchendo a tabela conforme chegam.
@@ -232,16 +262,21 @@ function _fatRenderPrevia() {
 
     document.getElementById("fat-previa-tbody").innerHTML = itens.map((it, i) => {
         const s = it.sacado;
+        const numeroLinha = _fatNumeroDaLinha(numeroInicial, i);
         const avisos = [];
         if (it.origem === "receita") avisos.push("sem CT-e — endereço da Receita, confira");
-        if (it.ja_gerada) avisos.push("já tem fatura desta PO pra esse CNPJ");
+        if (it.numero_gerado) {
+            avisos.push(it.numero_gerado === numeroLinha ? "já gerada nesta PO — será pulada" : `já gerada nesta PO com o nº ${it.numero_gerado}`);
+        } else if (it.ja_gerada) {
+            avisos.push("já tem fatura desta PO pra esse CNPJ");
+        }
         const aviso = avisos.length ? `<div style="color:#eab308;font-size:11px;margin-top:2px">${_fatEsc(avisos.join(" · "))}</div>` : "";
         let endereco;
         if (s) endereco = `${_fatEsc(s.enderecoCobranca)} — ${_fatEsc(s.bairro)}, ${_fatEsc(s.cidade)}/${_fatEsc(s.estado)} — CEP ${_fatEsc(s.cep)}`;
         else if (it.pendente) endereco = `<span style="color:#8494a9">sem CT-e — consultando a Receita...</span>`;
         else endereco = `<span style="color:#ef4444">${_fatEsc(it.erro)}</span>`;
         return `<tr>
-            <td>${_fatEsc(_fatNumeroDaLinha(numeroInicial, i))}</td>
+            <td>${_fatEsc(numeroLinha)}</td>
             <td>${_fatEsc(it.operacao || "—")}</td>
             <td>${s ? _fatEsc(s.nome) : "—"}<div style="color:#8494a9;font-size:11px">${_fatEsc(_fatCnpj(it.cnpj))}</div></td>
             <td>${endereco}${aviso}</td>
@@ -260,6 +295,8 @@ function _fatRenderPrevia() {
         _fatMostrarMsg("Corrija a planilha: " + erros.map(e => `linha ${e.linha} — ${_fatEsc(e.motivo)}`).join("; "), "erro");
     } else if (semEndereco) {
         _fatMostrarMsg(`${semEndereco} CNPJ(s) sem endereço — não dá pra gerar enquanto faltar. Anexe a planilha de novo pra tentar outra vez.`, "erro");
+    } else if (_fatPrevia.aviso) {
+        _fatMostrarMsg(_fatEsc(_fatPrevia.aviso), "aviso");
     } else {
         _fatLimparMsg();
     }
