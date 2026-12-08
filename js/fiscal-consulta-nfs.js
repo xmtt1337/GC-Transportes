@@ -95,9 +95,10 @@ function _cnfsHtmlResultado(resultados) {
     const celula = (v, classe) => `<td class="${classe}">${v ? _esc(v) : vazio}</td>`;
     const linhas = resultados.map((r) => {
         const d = r.destinatario || {};
-        // Documento, telefone e e-mail embaixo do nome, menores — em colunas
-        // próprias a tabela não caberia num notebook. No CSV são colunas.
-        const contato = [_cnfsDocumento(d), _cnfsTelefone(d.telefone), d.email].filter(Boolean)
+        // Telefone e e-mail embaixo do nome, menores — em colunas próprias a
+        // tabela não caberia num notebook. CPF/CNPJ não aparece na tela, só no
+        // CSV (pedido do usuário). No CSV todos são colunas.
+        const contato = [_cnfsTelefone(d.telefone), d.email].filter(Boolean)
             .map((c) => `<div class="cnfs-contato">${_esc(c)}</div>`).join("");
         return `
         <tr>

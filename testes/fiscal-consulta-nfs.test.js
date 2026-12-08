@@ -180,22 +180,26 @@ test("CSV leva destinatário, endereço, bairro e cidade", () => {
 
 const CONTATO = { cpf: "00000000000", cnpj: null, telefone: "49900000000", email: "fulano@exemplo.com" };
 
-test("CPF, telefone e e-mail aparecem embaixo do nome, com máscara", () => {
+test("telefone e e-mail aparecem embaixo do nome, com máscara; CPF não aparece na tela", () => {
   const { api } = carregar();
-  const html = api.html([{ ...COM_NF, destinatario: { ...DESTINATARIO, ...CONTATO } }]);
-  assert.ok(html.includes(">000.000.000-00<"));
+  // CPF só com 9: o código BR e a chave dos dados de teste têm sequências de 0.
+  const html = api.html([{ ...COM_NF, destinatario: { ...DESTINATARIO, ...CONTATO, cpf: "99999999999" } }]);
   assert.ok(html.includes(">(49) 90000-0000<"));
   assert.ok(html.includes(">fulano@exemplo.com<"));
-  assert.ok(!html.includes("<th>CPF"), "não vira coluna própria na tela");
+  assert.ok(!html.includes("999.999.999-99"));
+  assert.ok(!html.includes("99999999999"));
+  assert.ok(!html.includes("<th>CPF"));
 });
 
-test("CNPJ no lugar do CPF; telefone sem DDD vai como veio", () => {
+test("CNPJ também não aparece na tela, mas vai no CSV com máscara; telefone sem DDD vai como veio", () => {
   const { api } = carregar();
   const d = { ...DESTINATARIO, cpf: null, cnpj: "00000000000100", telefone: "99990000", email: null };
   const html = api.html([{ ...COM_NF, destinatario: d }]);
-  assert.ok(html.includes(">00.000.000/0001-00<"));
+  assert.ok(!html.includes("00.000.000/0001-00"));
+  assert.ok(!html.includes("00000000000100"));
   assert.ok(html.includes(">99990000<"));
   assert.ok(!html.includes("null"));
+  assert.ok(api.csv([{ ...COM_NF, destinatario: d }]).includes(';"00.000.000/0001-00";"99990000";'));
 });
 
 test("telefone com 55 na frente perde o 55 e ganha máscara", () => {
