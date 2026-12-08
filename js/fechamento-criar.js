@@ -1754,7 +1754,8 @@ function _cfEscolherEntregador(nome) {
         `Cidades que <b>${_cfEsc(nome)}</b> já fez nos fechamentos`, "Ainda não aparece em nenhum fechamento gravado.");
 }
 
-function _cfSalvarConversao(i) {
+// substituir = "esse login é só deste entregador": tira as ligações do login com outros.
+function _cfSalvarConversao(i, substituir) {
     const item = _cfNomesPend[i];
     const nome = document.getElementById("cf-conv-input").value.trim();
     const status = document.getElementById("cf-conv-status");
@@ -1764,13 +1765,25 @@ function _cfSalvarConversao(i) {
     status.innerText = "Salvando...";
     fetch(`${API}/admin/nomes-padrao`, {
         method: "POST", headers: _cfHeaders(true),
-        body: JSON.stringify({ nome_origem: item.nome, nome_sistema: nome }),
+        body: JSON.stringify({ nome_origem: item.nome, nome_sistema: nome, substituir: substituir === true }),
     }).then(async r => {
         const d = await r.json().catch(() => ({}));
         // 409 = esse par já estava cadastrado: pro que a pessoa quer, é a mesma coisa que salvar.
         if (!r.ok && r.status !== 409) {
             btn.disabled = false;
             status.innerText = r.status === 403 ? "Só quem é dev pode mexer na Conversão de nomes." : (d.error || "Erro ao salvar.");
+            return;
+        }
+        // Login ligado a outro entregador também: com dois, o fechamento não usa nenhum e o
+        // nome continua "sem" mesmo depois do Recalcular. Mostra quem é e deixa trocar.
+        const outros = d.outros_destinos || [];
+        if (outros.length) {
+            btn.disabled = false;
+            btn.innerText = "Deixar só com este";
+            btn.onclick = () => _cfSalvarConversao(i, true);
+            status.innerHTML = `<span style="color:#f59e0b">Esse login também está ligado a ${outros.map(o => `<b>${_cfEsc(o)}</b>`).join(", ")}.
+                Com mais de um entregador o fechamento não usa nenhum, por isso continua "sem".</span>
+                Clique em <b>Deixar só com este</b> pra tirar ${outros.length > 1 ? "as outras ligações" : "a outra ligação"}.`;
             return;
         }
         item.feito = nome;

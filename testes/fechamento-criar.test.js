@@ -72,8 +72,8 @@ function carregarComDom(respostaFetch) {
     return { ctx, el, chamadas };
 }
 
-async function salvarCom(status) {
-    const t = carregarComDom(async () => ({ ok: status === 200, status, json: async () => ({ error: "x" }) }));
+async function salvarCom(status, corpo) {
+    const t = carregarComDom(async () => ({ ok: status === 200, status, json: async () => (corpo || { error: "x" }) }));
     vm.runInContext(`_cfNomesPend = [{ nome: "fulano.teste", qtd: 3, feito: null }]`, t.ctx);
     t.el("cf-conv").value = "";
     t.el("cf-conv-input").value = "  Fulano de Teste - Vila Teste ";
@@ -88,9 +88,25 @@ test("salvar conversão manda o par pro endpoint da Conversão de nomes e marca 
     assert.strictEqual(t.chamadas.length, 1);
     assert.strictEqual(t.chamadas[0].url, "https://api.teste/admin/nomes-padrao");
     assert.strictEqual(t.chamadas[0].opts.method, "POST");
-    assert.deepStrictEqual(JSON.parse(t.chamadas[0].opts.body), { nome_origem: "fulano.teste", nome_sistema: "Fulano de Teste - Vila Teste" });
+    assert.deepStrictEqual(JSON.parse(t.chamadas[0].opts.body), { nome_origem: "fulano.teste", nome_sistema: "Fulano de Teste - Vila Teste", substituir: false });
     assert.strictEqual(vm.runInContext("_cfNomesPend[0].feito", t.ctx), "Fulano de Teste - Vila Teste");
     assert.match(t.el("cf-nomes-pend").innerHTML, /cft-tag-ok/);
+});
+
+test("login ligado a outro entregador também: avisa quem é, não marca como feito e 'Deixar só com este' manda substituir", async () => {
+    for (const status of [200, 409]) {
+        const t = await salvarCom(status, { ok: true, outros_destinos: ["Fulano <b>Outro</b> - Vila"], removidos: [] });
+        assert.strictEqual(vm.runInContext("_cfNomesPend[0].feito", t.ctx), null, `status ${status}`);
+        const aviso = t.el("cf-conv-status").innerHTML;
+        assert.match(aviso, /também está ligado a/);
+        assert.match(aviso, /Fulano &lt;b&gt;Outro&lt;\/b&gt; - Vila/, "nome escapado");
+        const btn = t.el("cf-conv-salvar");
+        assert.strictEqual(btn.innerText, "Deixar só com este");
+        assert.strictEqual(btn.disabled, false);
+        btn.onclick();
+        await new Promise((r) => setTimeout(r, 10));
+        assert.strictEqual(JSON.parse(t.chamadas[1].opts.body).substituir, true);
+    }
 });
 
 test("par que já existia (409) conta como salvo; sem permissão (403) explica e não marca", async () => {
