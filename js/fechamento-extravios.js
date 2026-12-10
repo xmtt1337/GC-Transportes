@@ -122,14 +122,38 @@ function _fxRender() {
 }
 
 // Os extravios ficam no sistema (cópia da planilha, conferida sozinha a cada poucos minutos);
-// "Atualizar agora" confere na hora.
+// "Atualizar agora" confere na hora. "Travar no sistema" para de ler a planilha: o que já está
+// lançado fica como está (planilha sumida, vazia ou trocada não tira desconto).
 function _fxHtmlCopia(c) {
     if (!c) return "";
+    if (c.travado) {
+        const d = new Date(c.travado);
+        const desde = isNaN(d) ? "" : ` desde ${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} às ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+        return `<div style="margin-top:4px">Extravios travados no sistema${_fxEsc(desde)}: a planilha não é lida, nada entra nem sai.
+            <button class="cft-link" id="fx-trava-btn" onclick="_fxTravar(false)">Destravar</button> <span id="fx-sinc-status"></span></div>`;
+    }
     const quando = c.conferido_em ? new Date(c.conferido_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : null;
     return `<div style="margin-top:4px">${quando ? `Planilha conferida às ${_fxEsc(quando)}` : "Planilha ainda não conferida desde que o servidor ligou"}
         (sozinho a cada ${Number(c.intervalo_min) || 5} min).
         ${c.erro ? `<span class="cft-aviso">Última conferência falhou: ${_fxEsc(c.erro)}</span>` : ""}
-        <button class="cft-link" id="fx-sinc-btn" onclick="_fxSincronizar()">Atualizar agora</button> <span id="fx-sinc-status"></span></div>`;
+        <button class="cft-link" id="fx-sinc-btn" onclick="_fxSincronizar()">Atualizar agora</button>
+        <button class="cft-link" id="fx-trava-btn" onclick="_fxTravar(true)">Travar no sistema</button> <span id="fx-sinc-status"></span></div>`;
+}
+
+async function _fxTravar(travar) {
+    const msg = travar
+        ? "Travar os extravios no sistema?\n\nA planilha para de ser lida: o que já está lançado fica como está, nada novo entra e nada sai, mesmo se a planilha sumir, voltar vazia ou for trocada."
+        : "Destravar os extravios?\n\nO sistema volta a comparar com a planilha da Fonte: extravio que não estiver nela SAI do fechamento.";
+    if (!confirm(msg)) return;
+    const btn = document.getElementById("fx-trava-btn"), st = document.getElementById("fx-sinc-status");
+    btn.disabled = true;
+    try {
+        const r = await fetch(`${_FX_API()}/extravios-trava`, { method: "PUT",
+            headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ travado: travar }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { btn.disabled = false; st.innerText = d.error || "Erro ao salvar."; return; }
+        _fxCarregar();
+    } catch (_) { btn.disabled = false; st.innerText = "Erro ao salvar."; }
 }
 
 async function _fxSincronizar() {
