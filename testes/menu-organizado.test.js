@@ -162,9 +162,17 @@ test("todo id que o core.js mostra existe na página", () => {
     ids.forEach(id => assert.ok(html.includes(`id="${id}"`), id));
 });
 
-test("admin vê só a Consulta de NFs em Financeiro e Fiscal", () => {
+test("user e admin veem só a Consulta de NFs em Financeiro e Fiscal", () => {
     assert.strictEqual((menu.match(/class="subgroup-header fin-restrito"/g) || []).length, 3);
     assert.match(core, /#submenu-financeiro \.fin-restrito/);
+    // Cada papel chama o atalho que esconde o resto, dentro do próprio bloco.
+    ["user", "admin"].forEach(papel => {
+        const ini = core.indexOf(`if (role === "${papel}") {`);
+        assert.ok(ini > 0, papel);
+        const bloco = core.slice(ini, core.indexOf("\n    }\n", ini));
+        assert.match(bloco, /_showSoConsultaNfs\(\);/, papel);
+        assert.doesNotMatch(bloco, /_showFinanceiroFiscal\(\)/, papel);
+    });
 });
 
 test("o submenu aberto não corta os grupos de transportadora", () => {

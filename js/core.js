@@ -197,6 +197,12 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
         show("menu-financeiro");
         show("submenu-financeiro");
     };
+    // Consulta de NFs é leitura: user e admin veem só ela no Financeiro e Fiscal
+    // (o servidor libera os mesmos papéis em modules/fiscal/shopee/consulta-nfs.js).
+    const _showSoConsultaNfs = () => {
+        _showFinanceiroFiscal();
+        document.querySelectorAll("#submenu-financeiro .fin-restrito").forEach(el => { el.style.display = "none"; });
+    };
     // Sistema só aparece junto de um item dele: o menu em si não diz nada.
     const _showSistema = (item) => {
         show("menu-sistema");
@@ -277,7 +283,8 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
         _showOperacional();
         _showCadastros();
         show("bip-sync-btn");
-        // sem: fechamentos admin, financeiro, extravios
+        _showSoConsultaNfs();
+        // sem: fechamentos admin, resto do financeiro, extravios
     }
 
     if (role === "admin") {
@@ -290,9 +297,7 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
         _showTorreControle();
         show("bip-sync-btn");
         _showSistema("menu-macros"); // só a seção Colador aparece pra admin (macros.js filtra o resto)
-        // Consulta de NFs é leitura — aberta pra admin, diferente do resto do Financeiro e Fiscal.
-        _showFinanceiroFiscal();
-        document.querySelectorAll("#submenu-financeiro .fin-restrito").forEach(el => { el.style.display = "none"; });
+        _showSoConsultaNfs();
         // sem: financeiro, fechamento (só dev e finance)
     }
 
