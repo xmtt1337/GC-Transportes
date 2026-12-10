@@ -130,6 +130,7 @@ function _fxHtmlCopia(c) {
         const d = new Date(c.travado);
         const desde = isNaN(d) ? "" : ` desde ${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} às ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
         return `<div style="margin-top:4px">Extravios travados no sistema${_fxEsc(desde)}: a planilha não é lida, nada entra nem sai.
+            <button class="cft-link" id="fx-tudo-btn" onclick="_fxBaixarTudo()">Baixar tudo (pra restaurar)</button>
             <button class="cft-link" id="fx-trava-btn" onclick="_fxTravar(false)">Destravar</button> <span id="fx-sinc-status"></span></div>`;
     }
     const quando = c.conferido_em ? new Date(c.conferido_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : null;
@@ -137,7 +138,33 @@ function _fxHtmlCopia(c) {
         (sozinho a cada ${Number(c.intervalo_min) || 5} min).
         ${c.erro ? `<span class="cft-aviso">Última conferência falhou: ${_fxEsc(c.erro)}</span>` : ""}
         <button class="cft-link" id="fx-sinc-btn" onclick="_fxSincronizar()">Atualizar agora</button>
+        <button class="cft-link" id="fx-tudo-btn" onclick="_fxBaixarTudo()">Baixar tudo (pra restaurar)</button>
         <button class="cft-link" id="fx-trava-btn" onclick="_fxTravar(true)">Travar no sistema</button> <span id="fx-sinc-status"></span></div>`;
+}
+
+// Todos os extravios guardados no sistema (todas as quinzenas), na ordem da planilha, com o
+// cabeçalho que a Fonte reconhece + "Última atualização" (quando o sistema gravou a linha).
+// Os que já tinham saído da planilha vão numa aba à parte.
+async function _fxBaixarTudo() {
+    const btn = document.getElementById("fx-tudo-btn"), st = document.getElementById("fx-sinc-status");
+    btn.disabled = true;
+    st.innerText = "Montando a planilha...";
+    try {
+        const r = await fetch(`${_FX_API()}/extravios-todos`, { headers: { "Authorization": "Bearer " + token } });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { st.innerText = d.error || "Erro ao baixar."; return; }
+        const cab = d.campos.map(c => d.rotulos[c]);
+        const linha = (l) => d.campos.map(c => c === "valor" ? Number(l.valor) || 0 : (l[c] ?? ""));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([cab.concat("Última atualização"),
+            ...d.linhas.map(l => linha(l).concat(l.atualizado_em || ""))]), "Extravios");
+        if (d.saidas.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([cab.concat("Última atualização", "Saiu da planilha em"),
+            ...d.saidas.map(l => linha(l).concat(l.atualizado_em || "", l.saiu_em || ""))]), "Já tinham saído");
+        const agora = new Date(), p = (n) => String(n).padStart(2, "0");
+        XLSX.writeFile(wb, `extravios_completo_${agora.getFullYear()}-${p(agora.getMonth() + 1)}-${p(agora.getDate())}_${p(agora.getHours())}h${p(agora.getMinutes())}.xlsx`);
+        st.innerText = `${d.linhas.length} extravios baixados${d.saidas.length ? ` (+ ${d.saidas.length} que já tinham saído, em outra aba)` : ""}.`;
+    } catch (_) { st.innerText = "Erro ao baixar."; }
+    finally { btn.disabled = false; }
 }
 
 async function _fxTravar(travar) {
