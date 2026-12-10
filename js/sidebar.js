@@ -77,7 +77,7 @@ function fecharSidebar() {
 
 function irParaHome() {
     mostrarTela("tela-home");
-    document.getElementById("titulo-pagina").innerText = "Painel";
+    document.getElementById("titulo-pagina").innerText = "";
     document.querySelectorAll(".submenu a").forEach(l => l.classList.remove("active"));
     document.querySelectorAll(".menu-item").forEach(m => m.classList.remove("active", "open"));
     _fecharTodosSubmenus();

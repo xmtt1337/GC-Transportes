@@ -56,7 +56,8 @@ window.fetch = async function (entrada, opcoes) {
                 }
                 // Só sessão derruba. "Acesso negado" é falta de permissão pra aquela tela —
                 // a sessão está viva, e deslogar aí seria expulsar quem clicou no lugar errado.
-                if (/token/i.test(error || "")) _gcForcarSaida("expirou");
+                // Com motivo (acesso às outras bases retirado, por exemplo), o login mostra ele.
+                if (/token/i.test(error || "")) _gcForcarSaida(motivo ? "revogada" : "expirou", motivo);
             } catch { /* corpo não-JSON não permite afirmar que é a sessão */ }
         }
     }
@@ -70,9 +71,48 @@ function _gcAdotarTokenDoNavegador() {
     let salvo = null;
     try { salvo = localStorage.getItem("token"); } catch {}
     if (!salvo || salvo === token) return false;
+    // Token de outra empresa (troca de base noutra aba, js/bases.js): adotar faria esta tela,
+    // montada pra uma empresa, ler e gravar no banco da outra. Recarrega inteira na base nova.
+    if (gcOutraEmpresa(salvo, token)) { _gcRecarregarNaBaseNova(); return false; }
     token = salvo;
     return true;
 }
+
+// ───── UMA EMPRESA POR NAVEGADOR ─────
+// O token guardado (localStorage) é um só pra todas as abas. Quem troca de empresa pelo
+// seletor de bases grava um token de outra empresa ali; as outras abas recarregam na hora, em
+// vez de continuar mostrando uma empresa enquanto a tela inteira poderia passar a ler a outra.
+function gcEmpresaDoToken(t) {
+    try {
+        const payload = JSON.parse(atob(String(t).split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+        return payload.empresa || null;
+    } catch { return null; }
+}
+
+/** Os dois tokens são de empresas diferentes? (Sem empresa num deles, não dá pra afirmar.) */
+function gcOutraEmpresa(a, b) {
+    const ea = gcEmpresaDoToken(a), eb = gcEmpresaDoToken(b);
+    return !!ea && !!eb && ea !== eb;
+}
+
+function _gcRecarregarNaBaseNova() {
+    if (_gcSaindo) return;
+    _gcSaindo = true; // e nenhum "sessão expirou" no meio do caminho
+    window.location.reload();
+}
+
+/** Guarda o token renovado, salvo se outra aba já trocou de empresa (a troca dela vale). */
+function _gcGuardarToken(t) {
+    let salvo = null;
+    try { salvo = localStorage.getItem("token"); } catch {}
+    if (salvo && gcOutraEmpresa(salvo, t)) return;
+    try { localStorage.setItem("token", t); } catch {}
+}
+
+window.addEventListener("storage", e => {
+    if (e.key !== "token" || !e.newValue || !token) return;
+    if (gcOutraEmpresa(e.newValue, token)) _gcRecarregarNaBaseNova();
+});
 
 // Pergunta de tempos em tempos se esta ainda é a sessão da conta. É o que derruba o aparelho
 // antigo NA HORA, mesmo parado na tela — sem isso ele só sairia no próximo clique. Só com a
@@ -124,7 +164,7 @@ async function _gcChecarSessao() {
         });
         if (resp.ok) {
             const d = await resp.json();
-            if (d.token) { token = d.token; localStorage.setItem("token", d.token); }
+            if (d.token) { token = d.token; _gcGuardarToken(d.token); }
         } else if (resp.status === 401) {
             // Teto de 24h, conta desativada, senha resetada ou aberta em outro aparelho: a
             // sessão acabou pra valer (salvo login novo neste mesmo navegador).

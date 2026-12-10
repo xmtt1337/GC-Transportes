@@ -8,7 +8,7 @@ const _TELA_TITULOS = {
     "tela-fiscal-novo-cte":      "Novo CT-e",
     "tela-fiscal-certificado":   "Certificado Digital",
     "tela-fiscal-tributacao":    "Tributação IBS/CBS",
-    "tela-home":                 "Painel",
+    "tela-home":                 "", // a base de agora (js/bases.js) já fica ali
     "tela-ent-performance":      "Performance por dia",
     "tela-pod-semanal":          "POD Shopee — Semanal",
     "tela-admin":                "Alimentar",
@@ -89,7 +89,7 @@ function mostrarTela(id, rota) {
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active-view"));
     document.getElementById(id).classList.add("active-view");
     const titulo = document.getElementById("titulo-pagina");
-    if (titulo && _TELA_TITULOS[id]) titulo.innerText = _TELA_TITULOS[id];
+    if (titulo && _TELA_TITULOS[id] !== undefined) titulo.innerText = _TELA_TITULOS[id];
     // Recolhe a sidebar ao navegar (menos se estiver fixa), mas o menu fica aberto até a
     // tela atual.
     const sidebar = document.getElementById("sidebar");

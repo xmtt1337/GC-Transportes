@@ -74,7 +74,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261207b">
+<link rel="stylesheet" href="style.css?v=20261210a">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -643,7 +643,9 @@ if (_BASE) {
                     <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
                 </svg>
             </button>
-            <h1 id="titulo-pagina">Painel</h1>
+            <!-- Base de agora (empresa · cidade); quem pode trocar abre a lista. js/bases.js -->
+            <div id="xm-base" class="xm-base" hidden></div>
+            <h1 id="titulo-pagina"></h1>
         </div>
         <div class="user-area">
             <!-- Chip do perfil: avatar + nome + setinha, pra ficar claro que abre algo.
@@ -5071,11 +5073,12 @@ if (_BASE) {
     </div>
 </div>
 
-<script src="js/core.js?v=20261210a"></script>
+<script src="js/core.js?v=20261210b"></script>
 <script src="js/col-filtro.js?v=20261016c"></script>
 <script src="js/router.js?v=20261202a"></script>
-<script src="js/sidebar.js?v=20261103f"></script>
-<script src="js/nav.js?v=20261202a"></script>
+<script src="js/sidebar.js?v=20261210a"></script>
+<script src="js/nav.js?v=20261210a"></script>
+<script src="js/bases.js?v=20261210a"></script>
 <script src="js/atendimento.js?v=20261104c"></script>
 <script src="js/atendimento-admin.js?v=20261104c"></script>
 <script src="js/fechamentos.js?v=20261104b"></script>
@@ -5095,7 +5098,7 @@ if (_BASE) {
 <script src="js/nota-fiscal.js?v=20261116a"></script>
 <script src="js/extravios.js?v=20261104a"></script>
 <script src="js/extravios-registros.js?v=20261104c"></script>
-<script src="js/usuarios-gc.js?v=20260924b"></script>
+<script src="js/usuarios-gc.js?v=20261210a"></script>
 <script src="js/nomes-padrao.js?v=20261112b"></script>
 <script src="js/entregador-telefone.js?v=20261105a"></script>
 <script src="js/macros.js?v=20261105a"></script>

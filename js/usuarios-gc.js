@@ -76,9 +76,11 @@ function _carregarUsuariosGC() {
     empty.style.display = "";
     res.style.display = "none";
 
-    fetch(`${API}/admin/usuarios`, { headers: { "Authorization": "Bearer " + tok } })
-    .then(r => r.json())
-    .then(users => {
+    Promise.all([
+        fetch(`${API}/admin/usuarios`, { headers: { "Authorization": "Bearer " + tok } }).then(r => r.json()),
+        _gcBasesContas(),
+    ])
+    .then(([users, bases]) => {
         const gcUsers = (Array.isArray(users) ? users : []).filter(u => u.role !== "entregador");
         if (!gcUsers.length) {
             skFim(empty, "Nenhum usuário GC cadastrado.");
@@ -93,9 +95,10 @@ function _carregarUsuariosGC() {
             const userEsc = u.username.replace(/'/g, "\\'");
             // As quatro ações num menu só, como em Entregadores — antes eram quatro botões
             // coloridos por linha. Deletar fica por último, em vermelho.
+            const todas = gcUsrTodasBases(bases, u);
             return `<tr class="${u.active ? "" : "cad-inativo"}">
                 <td>${_cadPessoaHtml(u, ['dev','finance','sac'].includes(u.role) ? '••••••' : undefined)}</td>
-                <td class="cad-cargo cargo-${_cadEsc(u.role)}">${_cadEsc(rl)}</td>
+                <td class="cad-cargo cargo-${_cadEsc(u.role)}">${_cadEsc(rl)}${todas.marcada ? `<span class="cad-todas-bases" title="Vê e escolhe todas as bases, com poder de dev em cada uma">Todas as bases</span>` : ""}</td>
                 <td class="cad-polo" data-rotulo="Polo">${_gcPoloLabel(u.polo) ? _cadEsc(_gcPoloLabel(u.polo)) : `<span class="cad-vazio">Sem polo</span>`}</td>
                 <td>${_cadStatusHtml(u)}</td>
                 <td data-rotulo="Último acesso">${_cadAcessoHtml(u)}</td>
@@ -105,6 +108,7 @@ function _carregarUsuariosGC() {
                         <div class="adm-usr-editar-menu" id="gc-usr-menu-${u.id}">
                             <button class="adm-usr-editar-item" onclick="_fecharMenusUsuario();_abrirEditarRoleGC(${u.id},'${u.role}','${nomeEsc}')">Mudar cargo</button>
                             <button class="adm-usr-editar-item" onclick="_fecharMenusUsuario();_abrirEditarPoloGC(${u.id},'${_cadEsc(u.polo || "")}','${nomeEsc}')">Mudar polo</button>
+                            ${todas.pode ? `<button class="adm-usr-editar-item" data-id="${Number(u.id)}" data-todas="${!todas.marcada}" data-nome="${_cadEsc(u.name || u.username)}" onclick="_fecharMenusUsuario();_gcTodasBasesDoBotao(this)">${todas.marcada ? 'Tirar todas as bases' : 'Liberar todas as bases'}</button>` : ""}
                             <button class="adm-usr-editar-item" onclick="_fecharMenusUsuario();_toggleAtivoGC(${u.id},${!u.active})">${u.active ? 'Inativar' : 'Ativar'}</button>
                             <button class="adm-usr-editar-item" onclick="_fecharMenusUsuario();_resetarSenhaGC(${u.id},'${userEsc}')">Resetar senha</button>
                             <button class="adm-usr-editar-item perigo" onclick="_fecharMenusUsuario();_deletarUsuarioGC(${u.id},'${userEsc}')">Deletar</button>
@@ -114,6 +118,49 @@ function _carregarUsuariosGC() {
             </tr>`;
         }).join("");
     }).catch(() => { skFim(empty, "Erro ao carregar usuários."); });
+}
+
+// ── Todas as bases ──
+// Conta de dev que vê e escolhe todas as bases (todas as empresas) no seletor da barra de
+// cima. Só o dev pergunta; a regra de quem pode mudar é do servidor (/bases/contas): quem já é
+// de todas as bases, ou qualquer dev enquanto ninguém é. Falhar só esconde a opção.
+function _gcBasesContas() {
+    if (!(window._gcUser && window._gcUser.role === "dev")) return Promise.resolve(null);
+    return fetch(`${API}/bases/contas`, { headers: { "Authorization": "Bearer " + localStorage.getItem("token") } })
+        .then(r => (r.ok ? r.json() : null))
+        .catch(() => null);
+}
+
+/** A linha: marcada? E quem olha pode marcar/desmarcar? (Marcar, só conta de dev.) */
+function gcUsrTodasBases(bases, u) {
+    const marcada = !!(bases && Array.isArray(bases.ids) && bases.ids.includes(Number(u.id)));
+    const pode = !!(bases && bases.pode_gerenciar) && (marcada || u.role === "dev");
+    return { marcada, pode };
+}
+
+// Id, nome e o que fazer vão em data-* (escapados), não dentro do onclick: nome com aspas
+// quebraria o atributo.
+function _gcTodasBasesDoBotao(botao) {
+    _gcTodasBases(Number(botao.dataset.id), botao.dataset.todas === "true", botao.dataset.nome || "");
+}
+
+function _gcTodasBases(id, todas, nome) {
+    const msg = todas
+        ? `${_cadEsc(nome)} vai ver e escolher todas as bases — todas as empresas do sistema — com poder de dev em cada uma.`
+        : `${_cadEsc(nome)} deixa de ver as outras empresas. Se estiver dentro de uma agora, sai na hora.`;
+    gcConfirm(msg, () => {
+        fetch(`${API}/bases/conta/${id}`, {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + localStorage.getItem("token"), "Content-Type": "application/json" },
+            body: JSON.stringify({ todas }),
+        }).then(r => r.json())
+        .then(data => {
+            if (data.error) return gcAlert(data.error);
+            _carregarUsuariosGC();
+            if (typeof xmBasesCarregar === "function") xmBasesCarregar();
+        })
+        .catch(() => gcAlert("Erro ao mudar o acesso às bases."));
+    }, todas ? "Liberar todas as bases" : "Tirar todas as bases", todas ? "Liberar" : "Tirar");
 }
 
 // Menu "Editar" da linha: só um aberto por vez (fecha os de Entregadores também), e clicar
