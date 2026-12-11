@@ -726,6 +726,7 @@ function _abrirEmailPanel(token, nome) {
     document.getElementById("emailSub").innerText = nome
         ? `${nome.split(" ")[0]}, é pelo e-mail que você recupera a senha se esquecer. Sem isso, só o administrador consegue te destravar.`
         : "É por ele que você recupera a senha se esquecer. Sem isso, só o administrador consegue te destravar.";
+    _emailEsconderSugestao();
     _emailPintarEtapa();
     document.getElementById("e-email").focus();
 }
@@ -737,7 +738,13 @@ function _emailPintarEtapa() {
     document.getElementById("e-trocar").style.display      = codigo ? "" : "none";
     document.getElementById("emailBtn").innerHTML = codigo ? "Confirmar e entrar" : "Enviar código";
     document.getElementById("emailTitle").innerText = codigo ? "Digite o código" : "Confirme seu e-mail";
-    if (!codigo) document.getElementById("e-sugestao").style.display = "none";
+    // A sugestão de domínio NÃO se esconde aqui: o finally do envio repinta a etapa logo
+    // depois do 409 e apagava a pergunta "Você quis dizer...?" no mesmo instante — o botão
+    // parecia não fazer nada. Quem esconde é quem abre a tela ou volta pro endereço.
+}
+
+function _emailEsconderSugestao() {
+    document.getElementById("e-sugestao").style.display = "none";
 }
 
 function _emailErro(msg) {
@@ -769,6 +776,7 @@ function _emailVoltarEndereco() {
     _emailConfirmado = false;
     document.getElementById("emailErroMsg").classList.remove("show");
     document.getElementById("emailSucessoMsg").classList.remove("show");
+    _emailEsconderSugestao();
     _emailPintarEtapa();
     document.getElementById("e-email").focus();
 }
