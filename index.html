@@ -74,7 +74,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261214a">
+<link rel="stylesheet" href="style.css?v=20261214b">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -558,7 +558,8 @@ if (_BASE) {
         </ul>
 
         <!-- Sistema: as automações. Macros é de dev e admin (o admin só vê a seção Colador,
-             macros.js filtra o resto); o Agency Router, de dev e finance. -->
+             macros.js filtra o resto); o Agency Router, de dev e finance; Empresas, só do dono
+             do sistema (quem o servidor diz: js/bases.js). -->
         <li class="menu-item" data-menu="sistema" id="menu-sistema" onclick="toggleMenu(this)" style="display:none">
             <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"/>
@@ -571,6 +572,7 @@ if (_BASE) {
         <ul class="submenu" data-menu="sistema" id="submenu-sistema" style="display:none">
             <li id="menu-macros" style="display:none"><a href="#" data-rota="Macros" onclick="abrirMacros(event)">Macros</a></li>
             <li id="menu-item-agency-router" style="display:none"><a href="#" data-rota="SPX/AgencyRouter" onclick="abrirAgencyRouter(event)">Agency Router (SPX)</a></li>
+            <li id="menu-item-empresas" style="display:none"><a href="#" data-rota="Sistema/Empresas" onclick="abrirEmpresas(event)">Empresas</a></li>
         </ul>
 
         <!-- Atendimento interno: o outro lado do balãozinho do rodapé. Fica fora de Sistema
@@ -2517,6 +2519,15 @@ if (_BASE) {
                 <div id="mac-lista"></div>
             </div>
         </div><!-- /tela-macros -->
+
+        <!-- SISTEMA → EMPRESAS — só o dono do sistema: dados, logo e o que cada empresa usa (js/empresas.js) -->
+        <div id="tela-empresas" class="view tela-full">
+            <div class="fech-header">
+                <div style="font-size:15px;font-weight:700;color:#e2e8f0">Empresas</div>
+                <div style="font-size:12.5px;color:#8494a9;margin-top:4px">Crie empresas, mude os dados e a logo e escolha o que cada uma usa.</div>
+            </div>
+            <div class="fech-body"><div id="emp-conteudo"></div></div>
+        </div><!-- /tela-empresas -->
 
         <!-- MACROS → EM EXECUÇÃO — o que cada computador está rodando agora (js/macros-execucao.js) -->
         <div id="tela-macros-execucao" class="view tela-full">
@@ -5073,12 +5084,14 @@ if (_BASE) {
     </div>
 </div>
 
-<script src="js/core.js?v=20261210b"></script>
+<script src="js/core.js?v=20261214a"></script>
 <script src="js/col-filtro.js?v=20261016c"></script>
-<script src="js/router.js?v=20261214a"></script>
+<script src="js/router.js?v=20261214b"></script>
 <script src="js/sidebar.js?v=20261210a"></script>
-<script src="js/nav.js?v=20261214b"></script>
-<script src="js/bases.js?v=20261210a"></script>
+<script src="js/nav.js?v=20261214c"></script>
+<script src="js/bases.js?v=20261214a"></script>
+<script src="js/modulos.js?v=20261214a"></script>
+<script src="js/empresas.js?v=20261214a"></script>
 <script src="js/atendimento.js?v=20261104c"></script>
 <script src="js/atendimento-admin.js?v=20261104c"></script>
 <script src="js/fechamentos.js?v=20261104b"></script>

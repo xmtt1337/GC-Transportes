@@ -6,8 +6,11 @@
 
 let _xmBases = null; // { atual, bases, todas_bases } de GET /bases
 
-// Logo por empresa enquanto a tela Empresas não tem envio de logo: as outras mostram a sigla.
+// Logo de cada empresa: a enviada pela tela Sistema › Empresas (logo_em diz quando mudou) ou,
+// sem ela, a fixa daqui; sem nenhuma, a sigla.
 const _XM_BASE_LOGOS = { gc: "img/branca%20completa.png" };
+// "empresa|logo_em" -> endereço da imagem baixada (string), a promessa da descida, ou false (falhou).
+const _xmLogoCache = {};
 // Com poucas bases a busca só ocupa espaço.
 const _XM_BASE_BUSCA_A_PARTIR = 7;
 
@@ -42,11 +45,49 @@ function xmBaseTroca(dados) {
     return !!dados && Array.isArray(dados.bases) && dados.bases.length > 1;
 }
 
+function _xmLogoChave(empresa, logoEm) {
+    return logoEm ? `${empresa}|${logoEm}` : null;
+}
+
+/**
+ * O selo da empresa (logo ou sigla) com a classe pedida. A logo enviada só sai com login
+ * (GET /empresas/:slug/logo), então é baixada à parte: enquanto chega, fica a fixa ou a sigla,
+ * e a imagem entra no lugar quando terminar (_xmLogoBaixar).
+ */
+function xmLogoSeloHtml(classe, empresa, logoEm, sigla) {
+    const chave = _xmLogoChave(empresa, logoEm);
+    const pronta = chave ? _xmLogoCache[chave] : null;
+    if (typeof pronta === "string") return `<span class="${classe}"><img src="${pronta}" alt=""></span>`;
+    if (chave && pronta !== false) _xmLogoBaixar(empresa, logoEm);
+    const espera = chave && pronta !== false ? ` data-xm-logo="${_xmBaseEsc(chave)}"` : "";
+    const fixa = _XM_BASE_LOGOS[empresa];
+    if (fixa) return `<span class="${classe}"${espera}><img src="${fixa}" alt=""></span>`;
+    const texto = String(sigla || "?").slice(0, 3).toUpperCase();
+    return `<span class="${classe}"${espera}>${_xmBaseEsc(texto)}</span>`;
+}
+
+function _xmLogoBaixar(empresa, logoEm) {
+    const chave = _xmLogoChave(empresa, logoEm);
+    if (!chave || chave in _xmLogoCache) return;
+    const tok = localStorage.getItem("token");
+    _xmLogoCache[chave] = fetch(`${API}/empresas/${encodeURIComponent(empresa)}/logo?v=${encodeURIComponent(logoEm)}`,
+        { headers: { "Authorization": "Bearer " + tok } })
+        .then(r => (r.ok ? r.blob() : null))
+        .then(blob => {
+            if (!blob) { _xmLogoCache[chave] = false; return; }
+            const url = URL.createObjectURL(blob);
+            _xmLogoCache[chave] = url;
+            document.querySelectorAll("[data-xm-logo]").forEach(el => {
+                if (el.getAttribute("data-xm-logo") !== chave) return;
+                el.innerHTML = `<img src="${url}" alt="">`;
+                el.removeAttribute("data-xm-logo");
+            });
+        })
+        .catch(() => { _xmLogoCache[chave] = false; });
+}
+
 function _xmBaseSelo(b) {
-    const logo = _XM_BASE_LOGOS[b.empresa];
-    if (logo) return `<span class="xm-base-selo"><img src="${logo}" alt=""></span>`;
-    const sigla = String(b.sigla || b.nome || "?").slice(0, 3).toUpperCase();
-    return `<span class="xm-base-selo">${_xmBaseEsc(sigla)}</span>`;
+    return xmLogoSeloHtml("xm-base-selo", b.empresa, b.logo_em, b.sigla || b.nome);
 }
 
 /** O botão da barra de cima. */
@@ -81,6 +122,13 @@ function xmBasesCarregar() {
         .then(dados => {
             if (!dados || !dados.atual) return;
             _xmBases = dados;
+            // Sistema › Empresas: só o dono do sistema (quem o servidor diz). Dev já vê o Sistema.
+            if (dados.pode_administrar) {
+                ["menu-sistema", "submenu-sistema", "menu-item-empresas"].forEach(id => {
+                    const item = document.getElementById(id);
+                    if (item) item.style.display = "";
+                });
+            }
             const el = document.getElementById("xm-base");
             if (!el) return;
             el.innerHTML = xmBaseBotaoHtml(dados);

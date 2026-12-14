@@ -408,6 +408,10 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
 
     renderHomeActions(role);
 
+    // O que a empresa não usa (Sistema › Empresas) some do menu — depois do menu do cargo
+    // montado e antes de abrir a tela da URL, que também respeita isso (js/modulos.js).
+    if (typeof xmModulosAplicar === "function") xmModulosAplicar(data.modulos);
+
     const badgeLabels = {
         dev: "Dev", admin: "Administrador", finance: "Financeiro",
         user: "Usuário", entregador: "Entregador", sac: "SAC", motorista: "Motorista"

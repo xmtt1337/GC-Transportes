@@ -152,6 +152,7 @@ const _ROTAS = {
     "Cadastros/TelefoneEntregador":  () => abrirEntregadorTelefone(),
     "Macros":                        () => abrirMacros(),
     "Macros/EmExecucao":             () => abrirMacrosExecucao(),
+    "Sistema/Empresas":              () => abrirEmpresas(),
     "Ativos/Disparar":              () => abrirWhatsappTeste(),
     "Ativos/Conversas":             () => abrirWhatsappConversas(),
     "Atendimento/Conversas":        () => abrirAtendimento(),
@@ -315,6 +316,7 @@ const _TELA_ROTAS = {
     "tela-entregador-telefone":  "Cadastros/TelefoneEntregador",
     "tela-macros":               "Macros",
     "tela-macros-execucao":      "Macros/EmExecucao",
+    "tela-empresas":             "Sistema/Empresas",
     "tela-whatsapp-teste":       "Ativos/Disparar",
     "tela-whatsapp-conversas":   "Ativos/Conversas",
     "tela-atendimento":          "Atendimento/Conversas",
@@ -516,6 +518,13 @@ function _rotaAbrirAtual() {
         if (location.pathname.replace(/\/+$/, "") !== destino) {
             history.replaceState({ rota: caminho }, "", destino + (location.search || "") + (location.hash || ""));
         }
+    }
+
+    // Tela de uma parte do sistema que esta empresa não usa (Sistema › Empresas, js/modulos.js):
+    // fica na tela inicial, como um link salvo de antes de a parte ser desligada.
+    if (typeof xmModuloBloqueia === "function" && xmModuloBloqueia(caminho)) {
+        if (typeof gcAlert === "function") gcAlert("Esta tela não faz parte do que a sua empresa usa no sistema.");
+        return;
     }
 
     const abrir = _ROTAS[caminho];

@@ -42,6 +42,7 @@ const _TELA_TITULOS = {
     // entregadores depois de Atribuições mostrava "Shopee — Atribuições").
     "tela-shopee-conf-entregadores": "Conferência dos entregadores",
     "tela-macros":               "Macros",
+    "tela-empresas":             "Empresas",
     "tela-bipagens":             "Separação",
     "tela-pesquisar-pedidos":    "Histórico de pedidos",
     "tela-desempenho-bip":       "Desempenho",
