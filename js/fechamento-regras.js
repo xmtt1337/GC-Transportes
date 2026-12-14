@@ -90,6 +90,8 @@ function _rgRender() {
         ${_rgHtmlPod(d.pod || {})}
         ${_rgHtmlExcecoes(d)}
         ${_rgHtmlPerformance(d.performance || {})}`;
+    const prazo = document.getElementById("rg-prazo");
+    if (prazo) prazo.innerHTML = _rgHtmlPrazo(d.prazo || {});
     document.getElementById("rg-conteudo2").innerHTML = `
         ${_rgHtmlTicketlog(d.ticketlog || {})}
         ${_rgHtmlDeslocamento(d.deslocamento || {})}
@@ -190,6 +192,64 @@ function _rgSalvarPnr(btn) {
     const v = (id) => document.getElementById(id).value.trim();
     _rgPost("regras/pnr", "PUT", { ..._rgPeriodo(), limite_usuario: v("rg-pnr-limite"),
         fator: v("rg-pnr-fixo-limite"), desconto_pct: v("rg-pnr-fixo-desconto") }, "Regras de PNR salvas — quinzena recalculada.", btn);
+}
+
+// ── Prazo (14/12/2026, desde a Q2 de novembro): hora de corte da atribuição, dias sem prazo
+// (feriados) e o aviso do onhold no mesmo dia da baixa. Mexem no "Deve ser entregue" de cada
+// pacote: valem pra quinzena depois do "Recalcular a quinzena" do topo (não recalcula sozinho).
+function _rgHtmlPrazo(p) {
+    const dataBr = (iso) => iso.split("-").reverse().join("/");
+    const semana = (iso) => ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][new Date(iso + "T12:00:00Z").getUTCDay()];
+    const dias = p.dias || [];
+    return `<div class="cft-regras">
+        <div class="cft-pend-titulo" style="color:#e2e8f0">Prazo</div>
+        <div class="cft-ajuda" style="margin-bottom:8px">Valem desde ${_rgEsc(dataBr(p.desde || "2026-11-16"))} (2ª quinzena de novembro). Mudam o "Deve ser entregue"
+            de cada pacote: pra valer numa quinzena que já foi enviada, use <b>Recalcular a quinzena</b> no topo da página.</div>
+        <div class="cft-barra" style="margin:0 0 12px;flex-wrap:wrap;align-items:center">
+            <span class="cft-ajuda"><b>Hora de corte:</b> atribuído depois das</span>
+            <select class="fech-select" id="rg-corte">
+                <option value="desligado"${p.corte === "desligado" ? " selected" : ""}>desligado</option>
+                ${(p.horas || []).map(h => `<option value="${_rgEsc(h)}"${p.corte === h ? " selected" : ""}>${_rgEsc(h)}</option>`).join("")}
+            </select>
+            <span class="cft-ajuda">começa a contar o prazo no dia seguinte (em ponto ainda é o mesmo dia).</span>
+            <button class="cft-btn primario" onclick="_rgSalvarCorte(this)">Salvar</button>
+        </div>
+        <div class="cft-ajuda" style="margin-bottom:6px"><b>Dias sem prazo (feriados):</b> o dia não conta no prazo de nenhuma cidade nem transportadora,
+            igual a um domingo desconsiderado. O que vencia nele passa pro dia seguinte; o que já estava atrasado continua atrasado.</div>
+        ${dias.length ? `<div class="cft-tabela-wrap"><table class="cft-tabela"><tbody>${dias.map(d => `<tr>
+            <td style="width:1%;white-space:nowrap">${_rgEsc(dataBr(d.dia))} <span class="cft-ajuda">${semana(d.dia)}</span></td>
+            <td class="cft-ajuda">${_rgEsc(d.motivo || "")}</td>
+            <td style="width:1%;white-space:nowrap"><a href="#" class="cft-ajuda" style="text-decoration:underline"
+                onclick="event.preventDefault();_rgRemoverDiaSemPrazo('${_rgEsc(d.dia)}')">remover</a></td>
+        </tr>`).join("")}</tbody></table></div>` : `<div class="cft-ajuda" style="margin-bottom:8px">Nenhum dia sem prazo.</div>`}
+        <div class="cft-barra" style="margin:8px 0 0;flex-wrap:wrap">
+            <input type="date" class="cft-input" id="rg-dsp-dia" style="width:auto;flex:0 0 auto;margin:0">
+            <input class="cft-input" id="rg-dsp-motivo" placeholder="Motivo (opcional)" maxlength="80" style="width:260px;flex:0 0 auto;margin:0">
+            <button class="cft-btn primario" onclick="_rgAdicionarDiaSemPrazo(this)">Adicionar</button>
+        </div>
+        <div class="cft-ajuda" style="margin-top:10px"><b>Onhold:</b> desde ${_rgEsc(dataBr(p.onhold_mesmo_dia_desde || "2026-11-16"))}, onhold de um pedido
+            que foi entregue no mesmo dia não conta na performance (aparece em Criar Fechamento › Desconsiderados).</div>
+    </div>`;
+}
+
+const _RG_AVISO_RECALC = "Pra valer numa quinzena já enviada, clique em Recalcular a quinzena.";
+
+function _rgSalvarCorte(btn) {
+    const corte = document.getElementById("rg-corte").value;
+    _rgPost("regras/prazo-corte", "PUT", { corte }, `Hora de corte salva. ${_RG_AVISO_RECALC}`, btn);
+}
+
+function _rgAdicionarDiaSemPrazo(btn) {
+    const dia = document.getElementById("rg-dsp-dia").value;
+    if (!dia) { _rgStatus(`<span class="cft-erro">Escolha o dia.</span>`); return; }
+    _rgPost("regras/dias-sem-prazo", "POST", { dia, motivo: document.getElementById("rg-dsp-motivo").value.trim() },
+        `Dia sem prazo adicionado. ${_RG_AVISO_RECALC}`, btn);
+}
+
+function _rgRemoverDiaSemPrazo(dia) {
+    gcConfirm(`Remover o dia sem prazo <b>${_rgEsc(dia.split("-").reverse().join("/"))}</b>? O prazo volta a contar esse dia.`, () => {
+        _rgPost(`regras/dias-sem-prazo/${encodeURIComponent(dia)}`, "DELETE", null, `Dia sem prazo removido. ${_RG_AVISO_RECALC}`);
+    }, "Remover dia sem prazo", "Remover");
 }
 
 // ── Exceções por entregador ──
