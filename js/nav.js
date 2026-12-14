@@ -38,6 +38,10 @@ const _TELA_TITULOS = {
     "tela-shopee-atribuicoes":   "Shopee — Atribuições",
     "tela-shopee-avariado":      "Shopee — Item Avariado",
     "tela-shopee-cep":           "Shopee — CEP dos pedidos",
+    // Sem entrada aqui o cabeçalho fica com o nome da tela anterior (abrir a Conferência dos
+    // entregadores depois de Atribuições mostrava "Shopee — Atribuições").
+    "tela-shopee-conf-entregadores": "Conferência dos entregadores",
+    "tela-macros":               "Macros",
     "tela-bipagens":             "Separação",
     "tela-pesquisar-pedidos":    "Histórico de pedidos",
     "tela-desempenho-bip":       "Desempenho",
