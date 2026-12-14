@@ -487,7 +487,7 @@
       avisarShopee({ texto: 'Pegando o romaneio de hoje no sistema...' }); // só os BR que ainda podem mudar vão ao SPX
       const rom = await chrome.runtime.sendMessage({ tipo: 'shopeeRomaneio', polo });
       if (!rom || rom.erro) throw new Error((rom && rom.erro) || 'Não deu para ler o romaneio.');
-      if (!rom.codigos.length) throw new Error('Nenhum BR no romaneio de hoje deste polo. Alimente o Romaneiro no sistema primeiro.');
+      if (!rom.codigos.length) throw new Error('Nenhum BR no romaneio de hoje deste polo. Alimente o Romaneio no sistema primeiro.');
       const resultado = await pedirAoSpx('shopeeBuscar', { codigos: rom.consultar || rom.codigos });
       avisarShopee({ texto: `Mandando ao sistema (${resultado.rastreio.length} BR, ${resultado.ats.length} ATs)...` });
       const r = await chrome.runtime.sendMessage({ tipo: 'shopeeLeitura', polo, rastreio: resultado.rastreio, ats: resultado.ats });

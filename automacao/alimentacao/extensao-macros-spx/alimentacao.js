@@ -1,7 +1,7 @@
 // MACRO: AT EXPORTADA
 //
 // ESCOPO: so a tela Entrega > Atribuicao de Entrega do SPX, alimentando
-// Alimentar > AT Exportada no sistema. Nao faz Romaneiro nem nenhuma outra
+// Alimentar > AT Exportada no sistema. Nao faz Romaneio nem nenhuma outra
 // alimentacao - esses sao outros macros, quando existirem. Esta escrito aqui
 // porque "alimentacao" sozinho sugere que ele cobre tudo, e nao cobre.
 //

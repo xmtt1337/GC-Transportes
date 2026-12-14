@@ -7,7 +7,7 @@
 //   2. Viagens de Carga Direta, Pendente (trip/list_v2) ou Finalizado (trip/history/list): o id
 //      da viagem pelo numero;
 //   3. o anexo da viagem (agency/email/attachments/get?trip_id=): um xlsx com as colunas do
-//      Romaneiro (Horario de entrega, Pedido (TN), Origem, Destino, Numero da TO, Rota de LH).
+//      Romaneio (Horario de entrega, Pedido (TN), Origem, Destino, Numero da TO, Rota de LH).
 // Contra: a pesquisa em lote do SPX (rastreio), as ATs de hoje e o export de pedidos (comprador e
 // CEP), como antes. As regras sao as mesmas da Conferencia do sistema (modules/shopee-conferencia),
 // sem a "fora de abrangencia" (dependia da lista de cidades do sistema).
