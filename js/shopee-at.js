@@ -1,5 +1,5 @@
 // ───── SHOPEE → ALIMENTAR → AT EXPORTADA ─────
-// Mesma mecânica do Romaneiro, com uma diferença que muda tudo: aqui cada envio SUBSTITUI
+// Mesma mecânica do Romaneio, com uma diferença que muda tudo: aqui cada envio SUBSTITUI
 // o anterior. Não é histórico, é a foto de agora — por isso a tela avisa o que vai ser
 // trocado antes de gravar.
 

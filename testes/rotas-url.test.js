@@ -114,6 +114,19 @@ test("rota antiga de rota antiga também chega ao endereço de hoje", () => {
     assert.ok(!a.historico.some(h => h[0] === "push"), "empilhou e prenderia o voltar");
 });
 
+test("Romaneio: o endereço com a grafia antiga (Romaneiro) abre e a barra troca pro novo", () => {
+    const a = carregar("https://xmtt.com.br/Operacao/Shopee/Alimentar/Romaneiro");
+    a._rotaAbrirAtual();
+    assert.deepEqual([...a.abertos], ["Shopee/Romaneiro"]);
+    assert.strictEqual(a.local.pathname, "/Operacao/Shopee/Alimentar/Romaneio");
+    assert.ok(!a.historico.some(h => h[0] === "push"), "empilhou e prenderia o voltar");
+
+    const b = carregar("https://xmtt.com.br/Operacao/Shopee/Alimentar/Romaneio");
+    b._rotaAbrirAtual();
+    assert.deepEqual([...b.abertos], ["Shopee/Romaneiro"]);
+    assert.strictEqual(b.historico.length, 0);
+});
+
 test("a busca na URL não se perde ao trocar o endereço", () => {
     const a = carregar("https://xmtt.com.br/Pedidos/Pesquisar?busca=ABC");
     a._rotaAbrirAtual();

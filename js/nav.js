@@ -31,7 +31,7 @@ const _TELA_TITULOS = {
     "tela-conferencias":         "Conferências",
     "tela-solicitar-at":         "Criar AT",
     "tela-shopee-receber":       "Shopee — Recebimento",
-    "tela-shopee-romaneiro":     "Shopee — Romaneiro",
+    "tela-shopee-romaneiro":     "Shopee — Romaneio",
     "tela-shopee-at":            "Shopee — AT Exportada",
     "tela-shopee-pedidos":       "Shopee — Pedidos Pesquisados",
     "tela-shopee-linehaul":      "Shopee — LineHaul",

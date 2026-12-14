@@ -74,7 +74,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261210a">
+<link rel="stylesheet" href="style.css?v=20261214a">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -3254,7 +3254,7 @@ if (_BASE) {
             </div>
         </div><!-- /tela-shopee-receber -->
 
-        <!-- TELA SHOPEE — ROMANEIRO (ALIMENTA A TABELA LH) -->
+        <!-- TELA SHOPEE — ROMANEIO (ALIMENTA A TABELA LH) -->
         <div id="tela-shopee-romaneiro" class="view tela-full">
             <div class="fech-body" style="padding-top:24px">
                 <div class="shr-ultima" id="shl-ultima">Carregando...</div>
@@ -3264,7 +3264,7 @@ if (_BASE) {
                     <div class="nota-upload-icon" style="margin:0 auto 12px">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#3a86ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
                     </div>
-                    <div class="nota-upload-title">Enviar romaneiro</div>
+                    <div class="nota-upload-title">Enviar romaneio</div>
                     <div class="nota-upload-sub" id="shl-sub">Arraste os arquivos aqui ou clique para selecionar — pode escolher vários de uma vez (.xlsx, .xls ou .csv)</div>
                     <div class="nota-upload-btn" style="margin-top:14px" onclick="document.getElementById('shl-file').click()">Selecionar arquivos</div>
                 </div>
@@ -3288,7 +3288,7 @@ if (_BASE) {
                     </table>
                 </div>
 
-                <!-- Pesquisar pedidos: o que o romaneiro diz de cada código e quando chegou no XM -->
+                <!-- Pesquisar pedidos: o que o romaneio diz de cada código e quando chegou no XM -->
                 <span class="ant-sol-title" style="border:none;padding:0;margin:20px 0 10px;display:block">Pesquisar pedidos</span>
                 <textarea id="shl-busca" class="ant-input" rows="3" style="resize:vertical;font-family:monospace"
                           placeholder="Cole os pedidos (BR...) — um por linha, ou separados por espaço ou vírgula"
@@ -5075,9 +5075,9 @@ if (_BASE) {
 
 <script src="js/core.js?v=20261210b"></script>
 <script src="js/col-filtro.js?v=20261016c"></script>
-<script src="js/router.js?v=20261202a"></script>
+<script src="js/router.js?v=20261214a"></script>
 <script src="js/sidebar.js?v=20261210a"></script>
-<script src="js/nav.js?v=20261214a"></script>
+<script src="js/nav.js?v=20261214b"></script>
 <script src="js/bases.js?v=20261210a"></script>
 <script src="js/atendimento.js?v=20261104c"></script>
 <script src="js/atendimento-admin.js?v=20261104c"></script>
@@ -5149,14 +5149,14 @@ if (_BASE) {
 <script src="js/dados-pagamento.js?v=20261109a"></script>
 <script src="js/dados-entregadores.js?v=20261110a"></script>
 <script src="js/shopee.js?v=30260812d"></script>
-<script src="js/shopee-romaneiro.js?v=20261022f"></script>
-<script src="js/shopee-at.js?v=20261019a"></script>
+<script src="js/shopee-romaneiro.js?v=20261214a"></script>
+<script src="js/shopee-at.js?v=20261214a"></script>
 <script src="js/shopee-cep.js?v=20261202a"></script>
 <script src="js/shopee-pedidos.js?v=30260812d"></script>
 <script src="js/calendario-dias.js?v=30260827b"></script>
-<script src="js/shopee-linehaul.js?v=30260827f"></script>
+<script src="js/shopee-linehaul.js?v=20261214a"></script>
 <script src="js/shopee-atribuicoes.js?v=20261126a"></script>
-<script src="js/shopee-retidos.js?v=30260819f"></script>
+<script src="js/shopee-retidos.js?v=20261214a"></script>
 <script src="js/shopee-conf-entregadores.js?v=20261203a"></script>
 <script src="js/shopee-conf-entregadores-relatorio.js?v=20261123a"></script>
 <script src="js/shopee-stuck.js?v=20261104c"></script>
@@ -5668,10 +5668,10 @@ if (_BASE) {
     </div><!-- /main -->
 </div><!-- /content -->
 
-<!-- MODAL: EXPORTAR ROMANEIRO SHOPEE — mesmo desenho do de Recebimento -->
+<!-- MODAL: EXPORTAR ROMANEIO SHOPEE — mesmo desenho do de Recebimento -->
 <div class="usr-modal-overlay" id="modal-shl-exportar" onclick="_fecharModalSeBackdrop(event,'modal-shl-exportar')">
     <div class="usr-modal">
-        <div class="usr-modal-title">Exportar romaneiro</div>
+        <div class="usr-modal-title">Exportar romaneio</div>
         <div class="usr-modal-sub">Gera uma planilha .xlsx com os pedidos enviados ao XM no período, com a data, a hora e quem enviou.</div>
 
         <div class="usr-modal-field">

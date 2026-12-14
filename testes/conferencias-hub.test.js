@@ -57,7 +57,7 @@ test("situacao desconhecida cai no estado mais grave", () => {
 });
 
 test("o cartao diz se o envio soma ou substitui", () => {
-    // E a duvida que mais aparece: reenviar o romaneiro soma, reenviar a AT
+    // E a duvida que mais aparece: reenviar o romaneio soma, reenviar a AT
     // reescreve. Errar isso duplica romaneio ou apaga AT boa.
     assert.match(api._chubLinhaHtml(fonteTeste({ acumula: true })),  />Soma</);
     assert.match(api._chubLinhaHtml(fonteTeste({ acumula: false })), />Substitui</);

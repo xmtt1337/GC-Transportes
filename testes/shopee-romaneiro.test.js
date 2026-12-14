@@ -1,8 +1,8 @@
-// Testes da tela Shopee > Alimentar > Romaneiro (js/shopee-romaneiro.js), parte de exportar.
+// Testes da tela Shopee > Alimentar > Romaneio (js/shopee-romaneiro.js), parte de exportar.
 //
 // O que se trava aqui: cada envio do histórico tem "Baixar" e cada dia tem "Baixar o dia";
 // o botão de um envio aponta pelo índice, então nome de arquivo com aspas não quebra o
-// onclick; a planilha sai com as colunas do romaneiro na ordem da prévia; e o pedido ao
+// onclick; a planilha sai com as colunas do romaneio na ordem da prévia; e o pedido ao
 // servidor leva o recorte certo (dia ou envio).
 //
 // Dados de TESTE, inventados.
@@ -95,7 +95,7 @@ test("index.html: coluna de acao do historico visivel pra todos e a funcao exist
     assert.match(indexHtml, /<th id="shl-th-acao"><\/th>/);
 });
 
-test("planilha sai com as colunas do romaneiro na ordem da previa e depois a origem da linha", () => {
+test("planilha sai com as colunas do romaneio na ordem da previa e depois a origem da linha", () => {
     const { api } = carregar([]);
     // [...] traz o array pro contexto do teste: o do vm tem outro protótipo e o deepStrictEqual recusa.
     assert.deepStrictEqual([...api.SHL_COLUNAS_EXPORTAR.map(c => c.label)], [
@@ -132,7 +132,7 @@ test("calendario: dois cliques marcam o periodo e o download pede de/ate e fecha
     api._shlExportarPeriodo();
     await espera();
     assert.strictEqual(chamadas.fetch[0], "https://api.teste/shopee/lh/pedidos?de=2026-10-01&ate=2026-10-20");
-    assert.strictEqual(chamadas.planilhas[0].nome, "romaneiro_2026-10-01_a_2026-10-20.xlsx");
+    assert.strictEqual(chamadas.planilhas[0].nome, "romaneio_2026-10-01_a_2026-10-20.xlsx");
     assert.deepStrictEqual(chamadas.modais, ["abrir:modal-shl-exportar", "fechar:modal-shl-exportar"]);
 });
 
@@ -153,7 +153,7 @@ test("calendario: uma data so baixa aquele dia", async () => {
     api._shlExportarPeriodo();
     await espera();
     assert.strictEqual(chamadas.fetch[0], "https://api.teste/shopee/lh/pedidos?de=2026-10-05&ate=2026-10-05");
-    assert.strictEqual(chamadas.planilhas[0].nome, "romaneiro_2026-10-05.xlsx");
+    assert.strictEqual(chamadas.planilhas[0].nome, "romaneio_2026-10-05.xlsx");
 });
 
 test("periodo sem pedido avisa dentro do modal e ele continua aberto", async () => {
@@ -175,8 +175,8 @@ test("index.html: botao Exportar abre o modal, que tem o calendario e o Baixar",
 
 test("nome do arquivo baixado tira a extensao do original", () => {
     const { api } = carregar([]);
-    assert.strictEqual(api._shlNomeEnvio({ arquivo: "Carga LH.XLSX" }), "romaneiro_Carga LH");
-    assert.strictEqual(api._shlNomeEnvio({ arquivo: null, dia: "2026-10-20" }), "romaneiro_2026-10-20");
+    assert.strictEqual(api._shlNomeEnvio({ arquivo: "Carga LH.XLSX" }), "romaneio_Carga LH");
+    assert.strictEqual(api._shlNomeEnvio({ arquivo: null, dia: "2026-10-20" }), "romaneio_2026-10-20");
 });
 
 test("baixar envio pede so aquele envio e grava a planilha com o nome dele", async () => {
@@ -191,7 +191,7 @@ test("baixar envio pede so aquele envio e grava a planilha com o nome dele", asy
     assert.strictEqual(chamadas.fetch[1],
         "https://api.teste/shopee/lh/pedidos?importado_em=2026-10-20T14%3A00%3A00.001Z");
     assert.strictEqual(chamadas.planilhas.length, 1);
-    assert.strictEqual(chamadas.planilhas[0].nome, "romaneiro_carga 'manha'.xlsx");
+    assert.strictEqual(chamadas.planilhas[0].nome, "romaneio_carga 'manha'.xlsx");
     assert.strictEqual(btn.textContent, "Baixar");
     assert.strictEqual(btn.disabled, false);
 });
@@ -201,7 +201,7 @@ test("baixar o dia pede pelo dia", async () => {
     api._shlExportarDia(btnFalso(), "2026-10-20");
     await espera();
     assert.strictEqual(chamadas.fetch[0], "https://api.teste/shopee/lh/pedidos?dia=2026-10-20");
-    assert.strictEqual(chamadas.planilhas[0].nome, "romaneiro_2026-10-20.xlsx");
+    assert.strictEqual(chamadas.planilhas[0].nome, "romaneio_2026-10-20.xlsx");
 });
 
 test("erro do servidor vira aviso e nao gera planilha", async () => {
@@ -238,10 +238,10 @@ test("pesquisar manda os codigos no corpo e mostra a tabela com o resumo", async
     assert.strictEqual(chamadas.fetch[0], "https://api.teste/shopee/lh/pesquisar");
     assert.deepStrictEqual(chamadas.corpos[0], { codigos: ["BRTESTE0000001", "BRTESTE0000002", "BRTESTE0000009"] });
     assert.strictEqual(elementos["shl-busca-resumo"].innerText,
-        "3 pedidos pesquisados · 2 no romaneiro · 1 recebido no XM");
+        "3 pedidos pesquisados · 2 no romaneio · 1 recebido no XM");
     const html = elementos["shl-busca-tbody"].innerHTML;
     assert.match(html, /20\/10\/2026, 14:02:11/);
-    assert.match(html, /Não está no romaneiro/);
+    assert.match(html, /Não está no romaneio/);
     assert.strictEqual((html.match(/Não recebido/g) || []).length, 2);
     assert.strictEqual(elementos["shl-busca-resultado"].style.display, "");
 });
@@ -264,12 +264,12 @@ test("planilha da pesquisa: colunas na ordem pedida e o motivo no lugar do vazio
     await espera();
     api._shlBaixarPesquisa();
     const { wb, nome } = chamadas.planilhas[0];
-    assert.match(nome, /^romaneiro_pesquisa_\d{4}-\d{2}-\d{2}\.xlsx$/);
+    assert.match(nome, /^romaneio_pesquisa_\d{4}-\d{2}-\d{2}\.xlsx$/);
     const [l1, l2] = wb.abas[0].ws.linhas;
     assert.strictEqual(l1["Data Saída LH"], "2026-10-20 08:00");
     assert.strictEqual(l1["Data Recebimento no XM"], "20/10/2026, 14:02:11");
     assert.strictEqual(l1["Número da TO"], "TO-TESTE-1");
-    assert.strictEqual(l2["Data Saída LH"], "Não está no romaneiro");
+    assert.strictEqual(l2["Data Saída LH"], "Não está no romaneio");
     assert.strictEqual(l2["Data Recebimento no XM"], "Não recebido");
 });
 

@@ -351,7 +351,7 @@ const _ROTAS_URL = {
     "Shopee/Recebimento":              "Operacao/Shopee/Recebimento",
     "Shopee/Recebimento/Exportar":     "Operacao/Shopee/Recebimento/Exportar",
     "Conferencias/Alimentar":          "Operacao/Shopee/Alimentar",
-    "Shopee/Romaneiro":                "Operacao/Shopee/Alimentar/Romaneiro",
+    "Shopee/Romaneiro":                "Operacao/Shopee/Alimentar/Romaneio",
     "Shopee/AT":                       "Operacao/Shopee/Alimentar/AT",
     "Shopee/Pedidos":                  "Operacao/Shopee/Alimentar/Pedidos",
     "Shopee/LineHaul":                 "Operacao/Shopee/LineHaul",
@@ -425,7 +425,7 @@ const _ROTAS_URL = {
     "Conferencias":                    "Operacao/Shopee/LineHaul",
     "Operacao/ShopeeRecebimento":      "Operacao/Shopee/Recebimento",
     "Operacao/ShopeeReceber":          "Operacao/Shopee/Recebimento",
-    "Operacao/ShopeeRomaneiro":        "Operacao/Shopee/Alimentar/Romaneiro",
+    "Operacao/ShopeeRomaneiro":        "Operacao/Shopee/Alimentar/Romaneio",
     "Operacao/ShopeeAT":               "Operacao/Shopee/Alimentar/AT",
     "Operacao/ShopeePedidos":          "Operacao/Shopee/Alimentar/Pedidos",
     "Operacao/ShopeeLineHaul":         "Operacao/Shopee/LineHaul",
@@ -449,6 +449,7 @@ _ROTAS_INTERNAS["Operacao/Anjun/Alimentar"] = "Operacao/AlimentarAnjun";
 _ROTAS_INTERNAS["Operacao/Imile/Alimentar"] = "Operacao/AlimentarImile";
 _ROTAS_INTERNAS["Operacao/TotalExpress/Alimentar"] = "Operacao/AlimentarTotalExpress";
 _ROTAS_INTERNAS["Operacao/Loggi/Agrupamento"] = "Conferencias/Loggi"; // virou a Conferência em 17/11/2026
+_ROTAS_INTERNAS["Operacao/Shopee/Alimentar/Romaneiro"] = "Shopee/Romaneiro"; // grafia corrigida pra Romaneio em 14/12/2026
 
 // Rotas que abrem com um link do menu de outro nome: a tela de Alimentações guarda a
 // transportadora na rota, mas o menu tem um link só.

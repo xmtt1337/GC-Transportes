@@ -1,16 +1,16 @@
 // ───── SHOPEE → CONFERÊNCIA → LINE HAUL ─────
-// Cruza o romaneiro (o que era pra chegar) com o recebimento (o que foi bipado), por TO.
+// Cruza o romaneio (o que era pra chegar) com o recebimento (o que foi bipado), por TO.
 // A pergunta que a tela responde é a mesma da planilha: quanto de cada viagem já entrou,
 // e quais códigos ainda faltam.
 
 let _slhTos     = [];
-let _slhFora    = [];      // bipados que não estão em romaneiro nenhum
-let _slhNaoBip  = [];      // do romaneiro do dia, os que ainda não foram bipados
+let _slhFora    = [];      // bipados que não estão em romaneio nenhum
+let _slhNaoBip  = [];      // do romaneio do dia, os que ainda não foram bipados
 let _slhNaoBipTruncado = false;
 let _slhFiltro  = "todas";
 let _slhPagina  = 1;
-let _slhDia     = "";      // dia da viagem em foco; "todas" = romaneiro inteiro
-let _slhDias    = [];      // dias que existem no romaneiro deste XPT
+let _slhDia     = "";      // dia da viagem em foco; "todas" = romaneio inteiro
+let _slhDias    = [];      // dias que existem no romaneio deste XPT
 let _slhHoje    = "";      // dia de hoje segundo o servidor - o calendario marca por ele
 const SLH_POR_PAGINA = 50;
 
@@ -91,7 +91,7 @@ function _slhCarregar() {
             if (!_slhTos.length && !_slhForaTotal) {
                 skFim(empty, _slhDias.length
                     ? "Nenhuma viagem nesse dia."
-                    : "Nenhuma viagem com destino a este XPT ainda. Alimente o Romaneiro Shopee primeiro.");
+                    : "Nenhuma viagem com destino a este XPT ainda. Alimente o Romaneio Shopee primeiro.");
                 _slhRenderResumo();
                 return;
             }
@@ -108,7 +108,7 @@ function _slhCarregar() {
 // no primeiro ajuste.
 //
 // O dia é o em que a CARGA FOI ALIMENTADA, não a data dentro do número da TO.
-// Chega TO de dias anteriores no romaneiro de hoje, e separar pela data da TO
+// Chega TO de dias anteriores no romaneio de hoje, e separar pela data da TO
 // não corresponderia ao que de fato chegou no galpão naquele dia.
 function _slhRenderDias(hoje) {
     _slhHoje = hoje || "";
@@ -163,13 +163,13 @@ function _slhRenderResumo() {
             <div class="paj-value"${cor ? ` style="color:${cor}"` : ""}>${valor}</div>
         </div>`;
 
-    const rotuloDia = !_slhDia || _slhDia === "todas" ? "todos os romaneiros"
-                    : "romaneiro de " + _slhDia.split("-").reverse().join("/");
+    const rotuloDia = !_slhDia || _slhDia === "todas" ? "todos os romaneios"
+                    : "romaneio de " + _slhDia.split("-").reverse().join("/");
     document.getElementById("slh-resumo").innerHTML =
         card("Recebido no total", _slhPctTexto(pct), `${recebidos.toLocaleString("pt-BR")} de ${total.toLocaleString("pt-BR")}`, _slhCor(pct)) +
         card("Viagens (TO)", _slhTos.length, `${completas} completa${completas !== 1 ? "s" : ""} · ${rotuloDia}`) +
         card("Falta receber", (total - recebidos).toLocaleString("pt-BR"), "pacotes") +
-        card("Fora da LH", _slhForaTotal, "bipados sem romaneiro", _slhForaTotal ? "#eab308" : null);
+        card("Fora da LH", _slhForaTotal, "bipados sem romaneio", _slhForaTotal ? "#eab308" : null);
 }
 
 function _slhTrocarFiltro(filtro) {
@@ -241,7 +241,7 @@ function _slhCarregarNaoBipados() {
             result.style.display = "";
             _slhRenderizar();
             if (_slhNaoBipTruncado) {
-                gcAlert(`A lista saiu com os primeiros ${(d.limite || 0).toLocaleString("pt-BR")} pedidos — esse romaneiro tem mais que isso. Filtre por um dia só para ver tudo.`);
+                gcAlert(`A lista saiu com os primeiros ${(d.limite || 0).toLocaleString("pt-BR")} pedidos — esse romaneio tem mais que isso. Filtre por um dia só para ver tudo.`);
             }
         })
         .catch(() => skFim(empty, "Erro ao conectar com o servidor."));
@@ -265,7 +265,7 @@ function _slhRenderizar() {
                 <td data-label="Bipado por">${_slhEsc(r.usuario_nome) || "—"}</td>
                 <td data-label="Quando" style="color:#8494a9">${_slhEsc(r.data_hora_brasilia) || "—"}</td>
             </tr>`).join("")
-            : `<tr><td colspan="4" style="text-align:center;color:#8494a9;padding:26px 10px">Nenhum bipado fora do romaneiro.</td></tr>`;
+            : `<tr><td colspan="4" style="text-align:center;color:#8494a9;padding:26px 10px">Nenhum bipado fora do romaneio.</td></tr>`;
         return;
     }
 
@@ -284,7 +284,7 @@ function _slhRenderizar() {
                 <td data-label="Destino" style="color:#8494a9">${_slhEsc(r.destino) || "—"}</td>
             </tr>`;
         }).join("")
-            : `<tr><td colspan="4" style="text-align:center;color:#8494a9;padding:26px 10px">Tudo do romaneiro foi bipado.</td></tr>`;
+            : `<tr><td colspan="4" style="text-align:center;color:#8494a9;padding:26px 10px">Tudo do romaneio foi bipado.</td></tr>`;
         return;
     }
 
@@ -433,13 +433,13 @@ function _slhExportarNaoBipados() {
         "Origem":              r.origem || "",
         "Destino":             r.destino || "",
         "Horário de entrega":  r.horario_entrega || "",
-        "Romaneiro":           r.dia_lh ? r.dia_lh.split("-").reverse().join("/") : "",
+        "Romaneio":            r.dia_lh ? r.dia_lh.split("-").reverse().join("/") : "",
     }));
 
     const ws = XLSX.utils.json_to_sheet(dados);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Não bipados");
-    const sufixo = !_slhDia || _slhDia === "todas" ? "todos-os-romaneiros" : _slhDia;
+    const sufixo = !_slhDia || _slhDia === "todas" ? "todos-os-romaneios" : _slhDia;
     XLSX.writeFile(wb, `pedidos_nao_bipados_${_slhXpt || "xpt"}_${sufixo}.xlsx`);
 }
 

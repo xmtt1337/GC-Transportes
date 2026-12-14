@@ -1,6 +1,6 @@
-// ───── SHOPEE → ALIMENTAR → ROMANEIRO SHOPEE ─────
-// Envia as linhas do romaneiro de LH pro sistema. Cada envio acrescenta: não existe
-// remover pela tela. Se um romaneiro vier errado, o conserto é mandar o certo por cima —
+// ───── SHOPEE → ALIMENTAR → ROMANEIO SHOPEE ─────
+// Envia as linhas do romaneio de LH pro sistema. Cada envio acrescenta: não existe
+// remover pela tela. Se um romaneio vier errado, o conserto é mandar o certo por cima —
 // apagar histórico de alimentação some com a prova do que já foi carregado.
 
 // Colunas esperadas no arquivo. `nomes` são as grafias que já vimos: o arquivo vem da
@@ -73,7 +73,7 @@ async function _shlLerVarios(fileList) {
 
     for (const file of arquivos) {
         document.getElementById("shl-sub").innerText = `Lendo ${file.name}...`;
-        // Mesmo arquivo escolhido duas vezes viraria linha duplicada no romaneiro.
+        // Mesmo arquivo escolhido duas vezes viraria linha duplicada no romaneio.
         if (_shlArquivos.some(a => a.nome === file.name)) {
             recusados.push(`${file.name} (já está na lista)`);
             continue;
@@ -254,7 +254,7 @@ function _shlEnviar() {
 
 // ── Pesquisar pedidos ──
 // A pessoa cola uma lista de códigos e vê, de cada um, a saída da LH (Horário de entrega do
-// romaneiro), a rota, a TO, origem e destino — e quando ele foi recebido no XM (o primeiro
+// romaneio), a rota, a TO, origem e destino — e quando ele foi recebido no XM (o primeiro
 // bipe no Recebimento Shopee). O cruzamento é feito no servidor, igual à conferência de LH.
 
 // Última pesquisa, pra baixar a planilha do que está na tela sem pesquisar de novo.
@@ -287,7 +287,7 @@ const SHL_COLUNAS_PESQUISA = [
 
 // O que vai na célula quando falta o dado: na tela e na planilha diz o motivo, pra quem lê
 // não confundir "não chegou" com "não pesquisado".
-const SHL_SEM_ROMANEIRO = "Não está no romaneiro";
+const SHL_SEM_ROMANEIRO = "Não está no romaneio";
 const SHL_SEM_RECEBIMENTO = "Não recebido";
 
 const _shlNoRomaneiro = p => !!(p.numero_to || p.horario_entrega || p.rota_lh);
@@ -324,7 +324,7 @@ function _shlRenderPesquisa(qtdPesquisada) {
     const recebidos = unicos(p => p.recebido_em);
     document.getElementById("shl-busca-resumo").innerText =
         `${qtdPesquisada} pedido${qtdPesquisada !== 1 ? "s" : ""} pesquisado${qtdPesquisada !== 1 ? "s" : ""}` +
-        ` · ${noRom} no romaneiro · ${recebidos} recebido${recebidos !== 1 ? "s" : ""} no XM`;
+        ` · ${noRom} no romaneio · ${recebidos} recebido${recebidos !== 1 ? "s" : ""} no XM`;
 
     const ambar = txt => `<span style="color:#eab308">${txt}</span>`;
     document.getElementById("shl-busca-tbody").innerHTML = lista.map(p => {
@@ -361,7 +361,7 @@ function _shlBaixarPesquisa() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Pedidos");
     const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-    XLSX.writeFile(wb, `romaneiro_pesquisa_${hoje}.xlsx`);
+    XLSX.writeFile(wb, `romaneio_pesquisa_${hoje}.xlsx`);
 }
 
 function _shlLimparPesquisa() {
@@ -384,7 +384,7 @@ function _shlCarregarHistorico() {
         .then(d => {
             const imps = (d && d.importacoes) || [];
             _shlRenderUltima(imps[0], d && d.total);
-            if (!imps.length) { skFim(empty, "Nenhum romaneiro enviado ainda."); return; }
+            if (!imps.length) { skFim(empty, "Nenhum romaneio enviado ainda."); return; }
             empty.style.display = "none";
             result.style.display = "";
 
@@ -448,7 +448,7 @@ let _shlEnvios = [];
 
 const _shlEhDia = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
 
-// Colunas da planilha: as do romaneiro, com o mesmo nome da prévia, e depois quando e por
+// Colunas da planilha: as do romaneio, com o mesmo nome da prévia, e depois quando e por
 // quem a linha entrou no XM. Data e hora em colunas separadas pra dar pra filtrar o dia no
 // Excel sem quebrar texto.
 const SHL_COLUNAS_EXPORTAR = [
@@ -566,7 +566,7 @@ function _shlExportarPeriodo() {
     const de  = _shlFmtData(_shlCalInicio);
     const ate = _shlFmtData(_shlCalFim || _shlCalInicio);
     _shlExportar(document.getElementById("shl-exp-btn"), { de, ate },
-        de === ate ? "romaneiro_" + de : `romaneiro_${de}_a_${ate}`,
+        de === ate ? "romaneio_" + de : `romaneio_${de}_a_${ate}`,
         { avisar: m => { erro.innerText = m; }, aoBaixar: () => _fecharModal("modal-shl-exportar") });
 }
 
@@ -574,11 +574,11 @@ function _shlExportarPeriodo() {
 // reconhecer de qual planilha veio.
 function _shlNomeEnvio(envio) {
     const base = String(envio.arquivo || "").replace(/\.(xlsx|xls|csv)$/i, "").trim();
-    return "romaneiro_" + (base || String(envio.dia || "envio"));
+    return "romaneio_" + (base || String(envio.dia || "envio"));
 }
 
 function _shlExportarDia(btn, dia) {
-    _shlExportar(btn, { dia }, "romaneiro_" + dia);
+    _shlExportar(btn, { dia }, "romaneio_" + dia);
 }
 
 function _shlExportarEnvio(btn, idx) {
@@ -604,7 +604,7 @@ function _shlExportar(btn, filtro, nome, { avisar = gcAlert, aoBaixar = () => {}
         const ws = XLSX.utils.json_to_sheet(_shlLinhasPlanilha(pedidos),
             { header: SHL_COLUNAS_EXPORTAR.map(c => c.label) });
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Romaneiro");
+        XLSX.utils.book_append_sheet(wb, ws, "Romaneio");
         XLSX.writeFile(wb, nome + ".xlsx");
         aoBaixar();
     })
@@ -612,16 +612,16 @@ function _shlExportar(btn, filtro, nome, { avisar = gcAlert, aoBaixar = () => {}
     .finally(() => { btn.disabled = false; btn.textContent = texto; });
 }
 
-// Só admin e dev removem. Apagar linhas de romaneiro muda o "faltam" da conferência de
+// Só admin e dev removem. Apagar linhas de romaneio muda o "faltam" da conferência de
 // LineHaul: é conserto de envio repetido, não parte do dia a dia de quem alimenta.
 function _shlPodeRemover() {
     return ["admin", "dev"].includes((window._gcUser && window._gcUser.role) || "");
 }
 
-// Remove o envio inteiro — as linhas daquele arquivo saem do romaneiro junto.
+// Remove o envio inteiro — as linhas daquele arquivo saem do romaneio junto.
 function _shlRemover(importadoEm, arquivo, linhas) {
     gcConfirm(
-        `Remover o envio "${arquivo}"?\n\nAs ${Number(linhas).toLocaleString("pt-BR")} linhas dele saem do romaneiro, e a conferência de LineHaul passa a não esperar mais esses pacotes. Para desfazer, é só enviar o arquivo de novo.`,
+        `Remover o envio "${arquivo}"?\n\nAs ${Number(linhas).toLocaleString("pt-BR")} linhas dele saem do romaneio, e a conferência de LineHaul passa a não esperar mais esses pacotes. Para desfazer, é só enviar o arquivo de novo.`,
         () => {
             fetch(`${API}/shopee/lh/importacao?importado_em=${encodeURIComponent(importadoEm)}`, {
                 method: "DELETE",
@@ -629,7 +629,7 @@ function _shlRemover(importadoEm, arquivo, linhas) {
             }).then(r => r.json().then(d => ({ ok: r.ok, d })))
             .then(({ ok, d }) => {
                 if (!ok) return gcAlert(d.error || "Não foi possível remover.");
-                _shlMsg(`✓ Envio "${_shlEsc(arquivo)}" removido — ${Number(d.linhas || linhas).toLocaleString("pt-BR")} linhas saíram do romaneiro.`, "ok");
+                _shlMsg(`✓ Envio "${_shlEsc(arquivo)}" removido — ${Number(d.linhas || linhas).toLocaleString("pt-BR")} linhas saíram do romaneio.`, "ok");
                 _shlCarregarHistorico();
             })
             .catch(() => gcAlert("Erro ao conectar com o servidor."));
@@ -656,7 +656,7 @@ function _shlDiaTexto(dia, hoje) {
     return br;
 }
 
-// "Há quanto tempo" junto da data: o que interessa é saber se o romaneiro de hoje já
+// "Há quanto tempo" junto da data: o que interessa é saber se o romaneio de hoje já
 // entrou, e uma data crua exige a pessoa fazer essa conta de cabeça.
 function _shlHaQuantoTempo(iso) {
     const ms = Date.now() - new Date(iso).getTime();
@@ -673,7 +673,7 @@ function _shlRenderUltima(ultima, total) {
     const el = document.getElementById("shl-ultima");
     if (!ultima) {
         el.className = "shr-ultima vazia";
-        el.innerHTML = `<span class="shr-ultima-label">Romaneiro</span>
+        el.innerHTML = `<span class="shr-ultima-label">Romaneio</span>
             <span class="shr-ultima-valor">Nenhum envio ainda</span>`;
         return;
     }

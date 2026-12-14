@@ -38,7 +38,7 @@ const api = contexto.__cal;
 // assert.deepStrictEqual reprovaria por realm, não por conteúdo. Por isso as
 // listas são comparadas pelo conteúdo (join) ou pelo tamanho.
 
-/** Dias com romaneiro, no formato que o servidor devolve. */
+/** Dias com romaneio, no formato que o servidor devolve. */
 function dias() {
     return [
         { dia: "2026-08-31", sub: "33",  resumo: "33 TOs" },
@@ -66,7 +66,7 @@ test("o mes tem a quantidade certa de dias", () => {
     assert.strictEqual(soDias(api.gcCalGrade("2028-02", [], "", "")).length, 29);
 });
 
-test("so os dias com romaneiro ficam clicaveis", () => {
+test("so os dias com romaneio ficam clicaveis", () => {
     const grade = soDias(api.gcCalGrade("2026-08", dias(), "2026-08-31", ""));
     const comRomaneiro = grade.filter((c) => c.tem).map((c) => c.dia).join(" ");
     assert.strictEqual(comRomaneiro, "2026-08-24 2026-08-30 2026-08-31");
@@ -117,7 +117,7 @@ test("hoje e o dia escolhido sao marcados separadamente", () => {
     assert.strictEqual(grade.filter((c) => c.selecionado).length, 1);
 });
 
-test("dia com romaneiro que caia num mes zero-padded nao se perde", () => {
+test("dia com romaneio que caia num mes zero-padded nao se perde", () => {
     // "2026-09-05" tem que casar com o dia 5, nao com "2026-09-5".
     const grade = soDias(api.gcCalGrade("2026-09", [{ dia: "2026-09-05", sub: "7" }], "", ""));
     assert.strictEqual(grade.find((c) => c.numero === 5).sub, "7");
@@ -130,7 +130,7 @@ test("mes invalido devolve grade vazia em vez de quebrar", () => {
     assert.strictEqual(api.gcCalGrade(undefined, dias(), "", "").length, 0);
 });
 
-test("sem dias com romaneiro o mes ainda desenha", () => {
+test("sem dias com romaneio o mes ainda desenha", () => {
     const grade = soDias(api.gcCalGrade("2026-08", [], "", ""));
     assert.strictEqual(grade.length, 31);
     assert.ok(grade.every((c) => !c.tem));
@@ -160,7 +160,7 @@ test("o calendario abre no mes do dia escolhido", () => {
 });
 
 test("sem dia escolhido, abre no mes de hoje", () => {
-    // Acontece em "Todos os romaneiros", que nao tem dia.
+    // Acontece em "Todos os romaneios", que nao tem dia.
     assert.strictEqual(api.gcCalMesDe("todas", "2026-08-31"), "2026-08");
     assert.strictEqual(api.gcCalMesDe("", "2026-08-31"), "2026-08");
     assert.strictEqual(api.gcCalMesDe(null, "2026-08-31"), "2026-08");

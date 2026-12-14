@@ -1148,7 +1148,7 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 .slh-cod-info  { font-size: 11.5px; color: #8494a9; text-align: right; }
 .slh-cod-info.falta { color: #ef4444; font-weight: 600; }
 
-/* Faixa "atualizado em" do romaneiro — é a primeira coisa que a pessoa vem conferir. */
+/* Faixa "atualizado em" do romaneio — é a primeira coisa que a pessoa vem conferir. */
 .shr-ultima {
     display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
     padding: 13px 18px; border-radius: 12px; margin-bottom: 18px;
@@ -1206,7 +1206,7 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 }
 .shr-del-btn:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.5); }
 
-/* Baixar pedidos do romaneiro (dia ou envio): ação comum, então texto azul e não botão cheio. */
+/* Baixar pedidos do romaneio (dia ou envio): ação comum, então texto azul e não botão cheio. */
 .shl-baixar {
     background: none; border: none; padding: 0; font: inherit; font-size: 12.5px; font-weight: 600;
     color: #6aa5ff; cursor: pointer; text-underline-offset: 2px;
@@ -3524,7 +3524,7 @@ td.cad-nome { color: #e2e8f0; }
    coisa nas telas de baixo (progresso, situação do pacote) — e a aba não
    precisa de cor pra dizer qual está aberta, o preenchimento já diz. */
 
-/* ───── CALENDÁRIO DOS DIAS DO ROMANEIRO (Line Haul) ─────
+/* ───── CALENDÁRIO DOS DIAS DO ROMANEIO (Line Haul) ─────
    Substituiu a fita horizontal de datas. O painel abre no fluxo normal, não
    flutuando: o corpo da tela rola com overflow, e um popup posicionado saía
    cortado pela borda dele. */
@@ -3593,7 +3593,7 @@ td.cad-nome { color: #e2e8f0; }
     padding-bottom: 4px;
 }
 /* Mesma caixa pra dia clicável e dia apagado: alturas diferentes fariam as
-   semanas dançarem conforme o mês tem ou não romaneiro.
+   semanas dançarem conforme o mês tem ou não romaneio.
 
    Altura FIXA, não aspect-ratio. Com aspect-ratio o item de grid pede largura
    a partir da altura da linha e, como min-width padrão é auto, a coluna cresce
@@ -3607,7 +3607,7 @@ td.cad-nome { color: #e2e8f0; }
     background: transparent; padding: 0;
 }
 .slh-cal-dia.vazio { visibility: hidden; }
-/* Dia sem romaneiro não é botão — só texto apagado. Clicar levaria a tela vazia. */
+/* Dia sem romaneio não é botão — só texto apagado. Clicar levaria a tela vazia. */
 .slh-cal-dia.sem { color: var(--text-dim); opacity: .45; }
 .slh-cal-dia.tem {
     color: var(--text); background: rgba(255,255,255,0.04);

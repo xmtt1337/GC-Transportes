@@ -285,7 +285,7 @@ function _savRenderizar() {
     }
 
     // Agrupado por dia, com o total do dia no cabeçalho — mesmo desenho do histórico do
-    // Romaneiro. Numa lista corrida não dá pra ver quanto de hoje já foi separado, que é a
+    // Romaneio. Numa lista corrida não dá pra ver quanto de hoje já foi separado, que é a
     // pergunta que se faz olhando esta tela.
     const porDia = new Map();
     for (const r of rows) {
