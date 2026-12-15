@@ -71,9 +71,9 @@ body {
     padding: 18px 0; min-height: 68px; flex-shrink: 0;
     border-bottom: 1px solid var(--border);
 }
-.logo-img { width: 34px; opacity: 0.85; transition: width 0.32s ease; }
-.sidebar.expanded .logo-img { width: 58px; }
-.logo-img:hover { opacity: 1; }
+/* No lugar do logo fica o seletor de base (empresa · cidade), js/bases.js. Ele é o dono da
+   lista que abre por cima do menu, por isso fica acima dele. */
+.sidebar-base { padding: 10px 8px; position: relative; z-index: 2; }
 
 .menu { flex: 1; padding: 6px 0; list-style: none; overflow-y: auto; overflow-x: hidden; }
 .menu::-webkit-scrollbar { width: 3px; }
@@ -206,35 +206,51 @@ body.sidebar-fixa .hamburger-btn .chevron-icon { transform: rotate(180deg); }
 .topbar h1 { font-size: 16px; font-weight: 600; color: #e2e8f0; letter-spacing: -0.2px; }
 .topbar h1:empty { display: none; }
 
-/* ── Seletor de base (empresa · cidade), js/bases.js ── */
-.xm-base { display: flex; align-items: center; min-width: 0; }
+/* ── Seletor de base (empresa · cidade), no alto da barra lateral. js/bases.js ── */
+/* Quem troca tem dois botões: o logo (Início) e o nome com a setinha (lista). Quem não troca,
+   um só (logo + nome, Início). O selo fica no mesmo lugar nos dois casos. */
+.xm-base { display: flex; align-items: center; gap: 2px; width: 100%; min-width: 0; }
 .xm-base[hidden] { display: none; }
-.xm-base:not([hidden]) ~ h1 { padding-left: 12px; border-left: 1px solid var(--border); }
-.xm-base-botao {
-    display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px 0 5px; min-width: 0;
-    background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm);
-    color: #e2e8f0; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
-    transition: border-color 0.15s;
+.xm-base-logo, .xm-base-botao {
+    display: flex; align-items: center; height: 48px; min-width: 0;
+    background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm);
+    color: #e2e8f0; font: inherit; text-align: left; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
 }
-.xm-base-botao:hover:not(:disabled) { border-color: rgba(58,134,255,0.35); }
-.xm-base-botao:disabled { cursor: default; border-color: transparent; padding-left: 0; opacity: 1; }
+.xm-base-logo { flex-shrink: 0; width: 48px; padding: 0; justify-content: center; }
+.xm-base-botao { flex: 1; gap: 10px; padding: 0 8px; }
+.xm-base-trocar { padding-left: 6px; }
+.xm-base-logo:hover, .xm-base-botao:hover, .xm-base.aberta .xm-base-trocar {
+    background: rgba(255,255,255,0.04); border-color: var(--border);
+}
+.xm-base-texto { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.3; }
 .xm-base-nome, .xm-base-cidade { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.xm-base-cidade { color: var(--text-muted); font-weight: 400; }
-.xm-base-nome + .xm-base-cidade::before { content: "· "; }
+.xm-base-nome { font-size: 13.5px; font-weight: 600; }
+.xm-base-cidade { font-size: 12px; color: var(--text-muted); }
 .xm-base-seta { flex-shrink: 0; color: var(--text-muted); transition: transform 0.15s; }
 .xm-base.aberta .xm-base-seta { transform: rotate(180deg); }
+/* Barra recolhida (58px): só o logo, centrado. */
+.sidebar:not(.expanded) .xm-base-texto,
+.sidebar:not(.expanded) .xm-base-trocar { display: none; }
+.sidebar:not(.expanded) .xm-base-botao,
+.sidebar:not(.expanded) .xm-base-logo { flex: 1; width: auto; justify-content: center; padding: 0; }
 .xm-base-selo {
-    width: 24px; height: 24px; border-radius: 4px; background: #1e293b; flex-shrink: 0; overflow: hidden;
+    width: 30px; height: 30px; border-radius: 4px; background: #1e293b; flex-shrink: 0; overflow: hidden;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 700; color: #fff; letter-spacing: 0.02em;
+    font-size: 11px; font-weight: 700; color: #fff; letter-spacing: 0.02em;
 }
-.xm-base-selo img { width: 22px; height: auto; max-height: 22px; object-fit: contain; display: block; }
+.xm-base-selo img { width: 28px; height: auto; max-height: 28px; object-fit: contain; display: block; }
+.xm-base-item .xm-base-selo { width: 24px; height: 24px; font-size: 10px; }
+.xm-base-item .xm-base-selo img { width: 22px; max-height: 22px; }
+/* A lista abre logo abaixo do botão, por cima do menu, na largura da barra. Se a barra
+   fechar com ela aberta (mouse saiu, gaveta do celular fechou), ela some junto. */
 .xm-base-lista {
-    position: fixed; z-index: 99999; width: 280px; max-width: calc(100vw - 16px);
+    position: absolute; top: calc(100% - 6px); left: 8px; right: 8px; z-index: 5;
     background: #0d141f; border: 1px solid #243146; border-radius: 6px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.55); padding: 6px;
 }
-.xm-base-lista[hidden] { display: none; }
+.xm-base-lista[hidden],
+.sidebar:not(.expanded) .xm-base-lista { display: none; }
 .xm-base-busca {
     width: 100%; box-sizing: border-box; margin-bottom: 6px; padding: 7px 9px;
     background: transparent; border: 1px solid #2a3850; border-radius: 4px;
@@ -1560,11 +1576,6 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
         backdrop-filter: none; -webkit-backdrop-filter: none; background: #0a0f18;
     }
     .topbar h1 { font-size: 15px; }
-    /* Seletor de base no celular: o logo e a cidade; o nome da empresa sai pra caber o título. */
-    .xm-base-nome { display: none; }
-    .xm-base-nome + .xm-base-cidade::before { content: none; }
-    .xm-base-botao { gap: 6px; padding-right: 7px; }
-    .xm-base:not([hidden]) ~ h1 { padding-left: 10px; }
     .topbar-left { min-width: 0; gap: 10px; }
     .topbar h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     /* No celular some só o nome: avatar + setinha continuam, senão não haveria

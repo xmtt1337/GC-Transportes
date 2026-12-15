@@ -8,7 +8,7 @@ const _TELA_TITULOS = {
     "tela-fiscal-novo-cte":      "Novo CT-e",
     "tela-fiscal-certificado":   "Certificado Digital",
     "tela-fiscal-tributacao":    "Tributação IBS/CBS",
-    "tela-home":                 "", // a base de agora (js/bases.js) já fica ali
+    "tela-home":                 "", // sem título: a tela já diz "Olá, …" e a base fica no alto da barra lateral
     "tela-ent-performance":      "Performance por dia",
     "tela-pod-semanal":          "POD Shopee — Semanal",
     "tela-admin":                "Alimentar",

@@ -283,7 +283,7 @@ function xmEmpSalvarDados() {
     return _empGravar(async () => {
         await _empApi(`/admin/empresas/${_empSel}`, "PUT", _empLerForm());
         await _empCarregar();
-        if (typeof xmBasesCarregar === "function") xmBasesCarregar(); // nome/sigla na barra de cima
+        if (typeof xmBasesCarregar === "function") xmBasesCarregar(); // nome/sigla no alto da barra lateral
     });
 }
 

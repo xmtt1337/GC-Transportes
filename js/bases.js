@@ -1,7 +1,9 @@
-// ───── SELETOR DE BASES (barra de cima) ─────
-// A base de agora (empresa · cidade) fica no alto da tela. Quem pode trocar vê a setinha e a
-// lista: o dev troca entre as cidades da empresa dele; a conta "de todas as bases" troca
-// também de empresa. Quem não troca vê só o logo, a empresa e a cidade.
+// ───── SELETOR DE BASES (alto da barra lateral) ─────
+// A base de agora (logo da empresa, empresa e cidade) fica no lugar do logo, no alto da barra
+// lateral. O logo segue levando pro Início, como o logo fixo fazia. Quem pode trocar clica no
+// nome (com a setinha) e abre a lista: o diretor troca entre as cidades da empresa dele; o dev
+// troca também de empresa. Com a barra recolhida, só o logo. Até o GET /bases responder (ou
+// se ele falhar) fica o selo da XMTT do index.html, que também leva pro Início.
 // Quem decide a lista é o servidor (GET /bases); aqui só se desenha e se pede a troca.
 
 let _xmBases = null; // { atual, bases, todas_bases } de GET /bases
@@ -90,15 +92,22 @@ function _xmBaseSelo(b) {
     return xmLogoSeloHtml("xm-base-selo", b.empresa, b.logo_em, b.sigla || b.nome);
 }
 
-/** O botão da barra de cima. */
+/**
+ * O alto da barra lateral: o logo, a empresa em cima e a cidade embaixo. Quem não troca tem
+ * um botão só, que volta pro Início. Quem troca tem dois: o logo (Início) e o nome com a
+ * setinha (abre a lista).
+ */
 function xmBaseBotaoHtml(dados) {
     const a = dados.atual;
-    const troca = xmBaseTroca(dados);
+    const rotulo = _xmBaseEsc(xmBaseRotulo(a));
     const cidade = a.cidade_label ? `<span class="xm-base-cidade">${_xmBaseEsc(a.cidade_label)}</span>` : "";
-    return `<button type="button" class="xm-base-botao" id="xm-base-botao" title="${_xmBaseEsc(xmBaseRotulo(a))}"
-                ${troca ? `onclick="xmBaseAlternar(event)" aria-haspopup="listbox" aria-expanded="false"` : "disabled"}>
-            ${_xmBaseSelo(a)}<span class="xm-base-nome">${_xmBaseEsc(a.nome)}</span>${cidade}${troca ? _XM_BASE_SETA : ""}
-        </button>`;
+    const texto = `<span class="xm-base-texto"><span class="xm-base-nome">${_xmBaseEsc(a.nome)}</span>${cidade}</span>`;
+    if (!xmBaseTroca(dados)) {
+        return `<button type="button" class="xm-base-botao" onclick="irParaHome()" title="${rotulo} · Início">${_xmBaseSelo(a)}${texto}</button>`;
+    }
+    return `<button type="button" class="xm-base-logo" onclick="irParaHome()" title="Início" aria-label="Início">${_xmBaseSelo(a)}</button>`
+        + `<button type="button" class="xm-base-botao xm-base-trocar" id="xm-base-botao" onclick="xmBaseAlternar(event)"
+                title="Trocar de base (agora: ${rotulo})" aria-haspopup="listbox" aria-expanded="false">${texto}${_XM_BASE_SETA}</button>`;
 }
 
 /** As linhas da lista; o índice é o da lista completa, pra o clique achar a base certa. */
@@ -131,14 +140,16 @@ function xmBasesCarregar() {
             }
             const el = document.getElementById("xm-base");
             if (!el) return;
+            xmBaseFechar(); // a lista mora dentro do #xm-base: redesenhar sem fechar deixaria os ouvintes
             el.innerHTML = xmBaseBotaoHtml(dados);
             el.hidden = false;
         })
         .catch(() => { /* sem o seletor a tela segue igual */ });
 }
 
-// A lista vai pro <body>, como o card do perfil: dentro da barra de cima ela ficaria presa
-// atrás do conteúdo da tela.
+// A lista fica dentro da barra lateral, logo abaixo do botão (style.css a põe por cima do
+// menu). Fora dela, o mouse indo pra lista contaria como sair da barra, e a barra aberta só
+// pelo clique se fecharia no meio da escolha.
 function _xmBaseLista() {
     let lista = document.getElementById("xm-base-lista");
     if (!lista) {
@@ -147,7 +158,7 @@ function _xmBaseLista() {
         lista.className = "xm-base-lista";
         lista.hidden = true;
         lista.onclick = ev => ev.stopPropagation();
-        document.body.appendChild(lista);
+        (document.getElementById("xm-base") || document.body).appendChild(lista);
     }
     return lista;
 }
@@ -158,6 +169,17 @@ function xmBaseAlternar(ev) {
     if (lista.hidden) _xmBaseAbrir(); else xmBaseFechar();
 }
 
+// A barra se fechou com a lista aberta (o mouse saiu da barra aberta só pelo clique, a gaveta
+// do celular fechou): a lista fecha junto. Sem isso ela ficava "aberta" escondida, com a
+// setinha virada e os ouvintes ligados, e reaparecia sozinha na próxima vez que a barra abrisse.
+function _xmBaseVigiarBarra() {
+    const barra = document.getElementById("sidebar");
+    if (!barra || typeof MutationObserver !== "function") return;
+    new MutationObserver(() => {
+        if (!barra.classList.contains("expanded")) xmBaseFechar();
+    }).observe(barra, { attributes: true, attributeFilter: ["class"] });
+}
+
 function _xmBaseAbrir() {
     if (!xmBaseTroca(_xmBases)) return;
     const lista = _xmBaseLista();
@@ -166,12 +188,7 @@ function _xmBaseAbrir() {
     lista.innerHTML = `
         ${comBusca ? `<input type="text" class="xm-base-busca" id="xm-base-busca" placeholder="Buscar base…" autocomplete="off" oninput="_xmBaseListar(this.value)">` : ""}
         <div class="xm-base-itens" id="xm-base-itens" role="listbox">${xmBaseItensHtml(_xmBases, "")}</div>`;
-    if (botao) {
-        const r = botao.getBoundingClientRect();
-        lista.style.top = (r.bottom + 8) + "px";
-        lista.style.left = Math.max(8, r.left) + "px";
-        botao.setAttribute("aria-expanded", "true");
-    }
+    if (botao) botao.setAttribute("aria-expanded", "true");
     lista.hidden = false;
     document.getElementById("xm-base")?.classList.add("aberta");
     document.addEventListener("click", xmBaseFechar);
@@ -221,4 +238,7 @@ function xmBaseEscolher(indice) {
     });
 }
 
-if (typeof document !== "undefined" && document.getElementById && document.getElementById("xm-base")) xmBasesCarregar();
+if (typeof document !== "undefined" && document.getElementById && document.getElementById("xm-base")) {
+    _xmBaseVigiarBarra();
+    xmBasesCarregar();
+}

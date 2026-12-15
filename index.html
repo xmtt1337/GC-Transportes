@@ -76,7 +76,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261215a">
+<link rel="stylesheet" href="style.css?v=20261215b">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -135,8 +135,13 @@ if (_BASE) {
 <!-- SIDEBAR -->
 <nav class="sidebar" id="sidebar">
 
-    <div class="logo" onclick="irParaHome()" style="cursor:pointer" title="Início">
-        <img src="img/branca completa.png" alt="Logo GC" class="logo-img">
+    <!-- No lugar do logo: a base de agora (logo da empresa · empresa · cidade). O logo leva
+         pro Início; quem pode trocar abre a lista pelo nome. js/bases.js redesenha isto quando
+         o GET /bases responde; até lá (ou se ele falhar) fica o selo da XMTT, também pro Início. -->
+    <div class="logo sidebar-base">
+        <div id="xm-base" class="xm-base">
+            <button type="button" class="xm-base-botao" onclick="irParaHome()" title="Início" aria-label="Início"><span class="xm-base-selo"><img src="img/favicon-xm-branco.png" alt=""></span></button>
+        </div>
     </div>
 
     <ul class="menu">
@@ -647,8 +652,6 @@ if (_BASE) {
                     <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
                 </svg>
             </button>
-            <!-- Base de agora (empresa · cidade); quem pode trocar abre a lista. js/bases.js -->
-            <div id="xm-base" class="xm-base" hidden></div>
             <h1 id="titulo-pagina"></h1>
         </div>
         <div class="user-area">
@@ -5090,10 +5093,10 @@ if (_BASE) {
 <script src="js/col-filtro.js?v=20261016c"></script>
 <script src="js/router.js?v=20261214b"></script>
 <script src="js/sidebar.js?v=20261210a"></script>
-<script src="js/nav.js?v=20261215a"></script>
-<script src="js/bases.js?v=20261214a"></script>
+<script src="js/nav.js?v=20261215b"></script>
+<script src="js/bases.js?v=20261215a"></script>
 <script src="js/modulos.js?v=20261214a"></script>
-<script src="js/empresas.js?v=20261214a"></script>
+<script src="js/empresas.js?v=20261215a"></script>
 <script src="js/atendimento.js?v=20261215a"></script>
 <script src="js/atendimento-admin.js?v=20261215a"></script>
 <script src="js/fechamentos.js?v=20261104b"></script>

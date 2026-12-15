@@ -1,8 +1,11 @@
 /**
- * Testes do seletor de bases da barra de cima (js/bases.js) e dos cargos que a tela de
- * Usuários oferece (js/usuarios-gc.js).
+ * Testes do seletor de bases do alto da barra lateral (js/bases.js) e dos cargos que a tela
+ * de Usuários oferece (js/usuarios-gc.js).
  *
- * O que se protege: quem não troca não ganha setinha nem lista; a busca ignora acento; o
+ * O que se protege: o seletor ocupa o lugar do logo na barra lateral e não existe mais na
+ * barra de cima; até o GET /bases responder fica o selo da XMTT; o logo leva pro Início pra
+ * todo mundo (quem troca abre a lista pelo nome); quem não troca não ganha setinha nem lista;
+ * a barra fechando fecha a lista; a busca ignora acento; o
  * clique acha a base certa mesmo com a lista filtrada; a troca guarda o token novo antes de
  * recarregar; e o seletor de cargo não oferece o que a pessoa não pode dar (dev só pro dev,
  * diretor só pro topo). Ver todas as bases é do cargo dev: não há mais o que liberar.
@@ -71,18 +74,21 @@ test("base atual: mesma empresa e mesma cidade (sem cidade conta como igual)", (
     assert.strictEqual(ctx.xmBaseEhAtual(BASES[2], null), false);
 });
 
-test("botão: quem não troca vê a base sem setinha e sem clique", () => {
+test("botão: quem não troca vê a base sem setinha, e o clique volta pro Início", () => {
     const { ctx } = carregar();
     const so = ctx.xmBaseBotaoHtml({ atual: ATUAL, bases: [] });
-    assert.match(so, /disabled/);
-    assert.doesNotMatch(so, /xm-base-seta|onclick/);
-    assert.match(so, /Empresa Teste/);
-    assert.match(so, /Caçador/);
+    assert.match(so, /onclick="irParaHome\(\)"/);
+    assert.match(so, /title="Empresa Teste · Caçador · Início"/);
+    assert.doesNotMatch(so, /xm-base-seta|xmBaseAlternar|aria-haspopup|xm-base-logo/);
+    assert.strictEqual((so.match(/<button/g) || []).length, 1, "quem não troca tem um botão só");
+    assert.match(so, /<span class="xm-base-nome">Empresa Teste<\/span><span class="xm-base-cidade">Caçador<\/span>/);
 
     const troca = ctx.xmBaseBotaoHtml({ atual: ATUAL, bases: BASES });
     assert.match(troca, /xm-base-seta/);
-    assert.match(troca, /onclick="xmBaseAlternar\(event\)"/);
-    assert.doesNotMatch(troca, /disabled/);
+    // O logo segue levando pro Início; quem abre a lista é o nome com a setinha.
+    assert.match(troca, /^<button type="button" class="xm-base-logo" onclick="irParaHome\(\)"[^>]*>[\s\S]*?xm-base-selo[\s\S]*?<\/button>/);
+    assert.match(troca, /class="xm-base-botao xm-base-trocar" id="xm-base-botao" onclick="xmBaseAlternar\(event\)"[^>]*>[\s\S]*Empresa Teste[\s\S]*xm-base-seta/);
+    assert.strictEqual((troca.match(/irParaHome/g) || []).length, 1);
 });
 
 test("botão: empresa sem logo mostra a sigla, escapada", () => {
@@ -143,6 +149,91 @@ test("trocar de cidade: sem token novo, só recarrega; recusa mostra o erro e n�
     await new Promise((r) => setImmediate(r));
     assert.strictEqual(ctx.location.recarregou, 1);
     assert.match(itens.innerHTML, /não tem acesso/);
+});
+
+function classes(iniciais = []) {
+    const c = new Set(iniciais);
+    return { contains: (x) => c.has(x), add: (x) => c.add(x), remove: (x) => c.delete(x), tem: c };
+}
+
+function comBarra(extra = {}) {
+    const filhos = [];
+    const vigias = [];
+    const { ctx, elementos } = carregar({
+        MutationObserver: class {
+            constructor(fn) { this.fn = fn; vigias.push(this); }
+            observe(alvo, op) { this.alvo = alvo; this.op = op; }
+        },
+        ...extra,
+    });
+    elementos.sidebar = { classList: classes(["expanded"]) };
+    elementos["xm-base"] = { classList: classes(), innerHTML: "", appendChild: (el) => { filhos.push(el); elementos[el.id] = el; } };
+    const atributos = {};
+    elementos["xm-base-botao"] = { setAttribute: (k, v) => { atributos[k] = v; } };
+    vm.runInContext(`_xmBases = ${JSON.stringify({ atual: ATUAL, bases: BASES })}`, ctx);
+    return { ctx, elementos, filhos, atributos, vigias };
+}
+
+test("o clique no nome abre e fecha a lista, que nasce dentro do seletor", () => {
+    const { ctx, elementos, filhos, atributos } = comBarra();
+    ctx.xmBaseAlternar({ stopPropagation() {} });
+    assert.strictEqual(filhos.length, 1, "a lista precisa nascer dentro do seletor, não no <body>");
+    assert.strictEqual(filhos[0].hidden, false);
+    assert.match(filhos[0].innerHTML, /xmBaseEscolher\(2\)/);
+    assert.ok(elementos["xm-base"].classList.contains("aberta"));
+    assert.strictEqual(atributos["aria-expanded"], "true");
+    ctx.xmBaseAlternar({ stopPropagation() {} });
+    assert.strictEqual(filhos[0].hidden, true);
+    assert.ok(!elementos["xm-base"].classList.contains("aberta"));
+    assert.strictEqual(atributos["aria-expanded"], "false");
+});
+
+test("a barra se fechou com a lista aberta: a lista fecha junto", () => {
+    const { ctx, elementos, filhos, vigias } = comBarra();
+    vm.runInContext("_xmBaseVigiarBarra()", ctx);
+    assert.strictEqual(vigias.length, 1);
+    assert.strictEqual(vigias[0].alvo, elementos.sidebar);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(vigias[0].op.attributeFilter)), ["class"]);
+
+    ctx.xmBaseAlternar({ stopPropagation() {} });
+    vigias[0].fn(); // mudou outra classe, a barra segue aberta
+    assert.strictEqual(filhos[0].hidden, false);
+
+    elementos.sidebar.classList.remove("expanded");
+    vigias[0].fn();
+    assert.strictEqual(filhos[0].hidden, true);
+    assert.ok(!elementos["xm-base"].classList.contains("aberta"));
+});
+
+test("redesenhar o seletor (empresa salva) fecha a lista antes", async () => {
+    const { ctx, elementos, filhos } = comBarra({
+        fetch: async () => ({ ok: true, json: async () => ({ atual: ATUAL, bases: BASES }) }),
+    });
+    ctx.xmBaseAlternar({ stopPropagation() {} });
+    assert.strictEqual(filhos[0].hidden, false);
+    await ctx.xmBasesCarregar();
+    assert.strictEqual(filhos[0].hidden, true);
+    assert.match(elementos["xm-base"].innerHTML, /xm-base-trocar/);
+});
+
+test("index.html: o seletor ocupa o lugar do logo na barra lateral e saiu da barra de cima", () => {
+    const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+    const barra = html.slice(html.indexOf('<nav class="sidebar"'), html.indexOf("</nav>"));
+    const topo = html.slice(html.indexOf('<div class="topbar">'), html.indexOf('<div class="main">'));
+    assert.ok(barra.length > 0 && topo.length > 0);
+    assert.strictEqual((html.match(/id="xm-base"/g) || []).length, 1);
+    assert.ok(barra.indexOf('id="xm-base"') !== -1, "o seletor não está na barra lateral");
+    assert.ok(barra.indexOf('id="xm-base"') < barra.indexOf('<ul class="menu">'), "o seletor tem de vir antes do menu");
+    assert.ok(!topo.includes("xm-base"), "sobrou o seletor na barra de cima");
+    assert.ok(!/logo-img|Logo GC|branca completa/.test(barra), "sobrou o logo fixo na barra lateral");
+    // Até o GET /bases responder (ou se falhar): visível, com o selo da XMTT, levando pro Início.
+    const seletor = barra.slice(barra.indexOf('id="xm-base"'), barra.indexOf('<ul class="menu">'));
+    assert.match(seletor, /^id="xm-base" class="xm-base">/, "o seletor não pode nascer escondido");
+    assert.match(seletor, /onclick="irParaHome\(\)"[^>]*>\s*<span class="xm-base-selo"><img src="img\/favicon-xm-branco\.png"/);
+
+    const css = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
+    assert.ok(!/\.xm-base[^{]*~\s*h1/.test(css), "sobrou regra do seletor ao lado do título");
+    assert.match(css, /\.sidebar:not\(\.expanded\) \.xm-base-lista \{ display: none; \}/);
 });
 
 test("escolher a base atual só fecha a lista, sem pedir nada", () => {
