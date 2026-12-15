@@ -336,7 +336,7 @@ function _rgSalvarPolos(btn) {
 
 // ── Ticketlog ──
 function _rgHtmlTicketlog(t) {
-    const ehDev = window._gcUser && window._gcUser.role === "dev";
+    const ehDev = !!window._gcUser && ["dev", "diretor"].includes(window._gcUser.role);
     return `<div class="cft-regras">
         <div class="cft-pend-titulo" style="color:#e2e8f0">Ticketlog</div>
         <div class="cft-barra" style="margin:0;flex-wrap:wrap;align-items:center">

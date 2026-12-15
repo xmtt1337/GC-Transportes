@@ -15,8 +15,8 @@ let _cnpImportArquivo = null; // { nome, pares } lido e aguardando confirmação
 function abrirNomesPadrao(event) {
     if (event) event.preventDefault();
     const role = window._gcUser && window._gcUser.role;
-    if (role !== "dev") {
-        gcAlert("Só dev edita a Conversão de nomes.");
+    if (role !== "dev" && role !== "diretor") {
+        gcAlert("Só o diretor edita a Conversão de nomes.");
         return;
     }
     // Mora na aba "Usuário → Entregador" de Fechamento › Conversões (desde 29/10/2026).

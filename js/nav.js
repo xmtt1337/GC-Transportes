@@ -443,7 +443,7 @@ function abrirPerfilCard(e) {
     Promise.all([
         json("/meus-dados"),
         role === "user" ? json("/meu-perfil") : null,
-        role === "dev" ? gcPoloCarregar(true) : null,
+        role === "dev" || role === "diretor" ? gcPoloCarregar(true) : null,
         // Dados de pagamento (dados-pagamento.js): só o entregador. Falhar não derruba o card.
         role === "entregador" && typeof dpgCarregar === "function" ? dpgCarregar().catch(() => null) : null,
     ])
@@ -463,7 +463,7 @@ function _pcClickFora(e) {
     if (card && !card.contains(e.target) && !(trigger && trigger.contains(e.target))) fecharPerfilCard();
 }
 
-const _PC_ROLE_LABELS = { user: "Usuário", admin: "Administrador", dev: "Dev", finance: "Financeiro", sac: "SAC", entregador: "Entregador", motorista: "Motorista" };
+const _PC_ROLE_LABELS = { user: "Usuário", admin: "Administrador", dev: "Dev", diretor: "Diretor", finance: "Financeiro", sac: "SAC", entregador: "Entregador", motorista: "Motorista" };
 
 const _PC_SVG = {
     key:  `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
@@ -606,7 +606,7 @@ function _renderPerfilCard(card, { conta, desempenho, polo, pagamento }) {
     card.innerHTML = `
         ${_pcCabecalho(u, conta.foto)}
         ${desempenho ? _pcSecaoDesempenho(desempenho) : ""}
-        ${u.role === "dev" ? _pcSecaoPoloDev(polo) : ""}
+        ${u.role === "dev" || u.role === "diretor" ? _pcSecaoPoloDev(polo) : ""}
         ${conta.pode_solicitar_polo ? _pcSecaoPoloPedido(conta) : ""}
         ${pagamento && typeof dpgSecaoPerfil === "function" ? dpgSecaoPerfil(pagamento) : ""}
         ${_pcSecaoConta(conta)}

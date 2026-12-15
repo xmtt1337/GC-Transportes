@@ -48,10 +48,12 @@ test("todo cargo que não é dev vê o balão", async () => {
   }
 });
 
-test("dev não vê o balão nem consulta de minuto em minuto", async () => {
-  const r = await iniciar("dev");
-  assert.strictEqual(r.balao, false);
-  assert.strictEqual(r.relogios, 0);
+test("o topo (dev e diretor) não vê o balão nem consulta de minuto em minuto", async () => {
+  for (const role of ["dev", "diretor"]) {
+    const r = await iniciar(role);
+    assert.strictEqual(r.balao, false, role);
+    assert.strictEqual(r.relogios, 0, role);
+  }
 });
 
 test("a conta do suporte vê o menu, não o balão — mesmo sendo dev", async () => {

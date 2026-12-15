@@ -27,7 +27,7 @@ function _prHeaders(json) {
     if (json) h["Content-Type"] = "application/json";
     return h;
 }
-function _prDev() { return !!(window._gcUser && window._gcUser.role === "dev"); }
+function _prDev() { return !!(window._gcUser && ["dev", "diretor"].includes(window._gcUser.role)); }
 function _prMoeda(n) {
     return n === null || n === undefined || n === "" ? "—" : Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }

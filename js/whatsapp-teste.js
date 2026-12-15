@@ -3,8 +3,8 @@
 // Nada de automação aqui ainda — é só um formulário manual pra validar a integração.
 // Formulário de disparo é um só, pra todo mundo. O que muda por cargo: só quem faz
 // acareação define prazo — os demais mandam a mesma mensagem, sem vencimento correndo.
-const WA_ROLES_COM_PRAZO = ["sac", "dev"];
-const WA_ROLES_ATIVOS = ["sac", "dev", "admin"];
+const WA_ROLES_COM_PRAZO = ["sac", "dev", "diretor"];
+const WA_ROLES_ATIVOS = ["sac", "dev", "diretor", "admin"];
 
 function abrirWhatsappTeste(event) {
     if (event) event.preventDefault();
@@ -20,16 +20,16 @@ function abrirWhatsappTeste(event) {
 
     const mostrar = (id, sim) => { const el = document.getElementById(id); if (el) el.style.display = sim ? "" : "none"; };
     mostrar("wa-secao-acareacao", true);
-    mostrar("wa-secao-status", role === "dev"); // diagnóstico do número: só dev
+    mostrar("wa-secao-status", role === "dev"); // diagnóstico do número: só o dev do sistema
     _waAplicarModo();
 
     if (role === "dev") _waCarregarStatus();
     _waRecRenderCampos();
 }
 
-// Dev faz acareação como o SAC, mas também dispara outros ativos — então escolhe o modo
-// em vez de herdar a trava do SAC. "massa" nunca é acareação: vai sem prazo.
-const WA_ROLES_ESCOLHEM_MODO = ["dev"];
+// O topo (dev/diretor) faz acareação como o SAC, mas também dispara outros ativos — então
+// escolhe o modo em vez de herdar a trava do SAC. "massa" nunca é acareação: vai sem prazo.
+const WA_ROLES_ESCOLHEM_MODO = ["dev", "diretor"];
 let _waModo = "unitario";
 
 // Pra onde vai o disparo unitário do dev: a aba das Conversas sai do CARGO de quem dispara,

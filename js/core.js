@@ -338,10 +338,12 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
         show("bip-sync-btn");
         _showSistema("menu-macros"); // só a seção Colador aparece pra admin (macros.js filtra o resto)
         _showSoConsultaNfs();
-        // sem: financeiro, fechamento (só dev e finance)
+        // sem: financeiro, fechamento (só o topo e finance)
     }
 
-    if (role === "finance" || role === "dev") {
+    // Topo: dev (dono do sistema) e diretor (topo da empresa) veem o mesmo dentro da empresa.
+    const topo = role === "dev" || role === "diretor";
+    if (role === "finance" || topo) {
         _showOperacional();
         _showFechamentosAdmin();
         _showPlanejamento();
@@ -351,17 +353,17 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
         _showTorreControle();
         show("bip-sync-btn");
         _showSistema("menu-item-agency-router");
-        if (role === "dev" || role === "finance") {
-            show("btn-add-entregador"); // dev/finance criam entregador e motorista
+        if (topo || role === "finance") {
+            show("btn-add-entregador"); // topo/finance criam entregador e motorista
             show("btn-add-motorista");
         }
         if (role === "finance") {
         }
-        if (role === "dev") {
-            show("menu-item-anotacoes-relatorio"); // relatório consolidado de Anotações de Quantidade — só dev
-            show("menu-macros"); // liga/desliga e configura tarefas automáticas — só dev
-            show("menu-item-ticketlog"); // cartões Ticketlog e valor de cada um — só dev
-            show("menu-item-log-valores"); // log das mudanças de valor dos entregadores — só dev
+        if (topo) {
+            show("menu-item-anotacoes-relatorio"); // relatório consolidado de Anotações de Quantidade — só o topo
+            show("menu-macros"); // liga/desliga e configura tarefas automáticas — só o topo
+            show("menu-item-ticketlog"); // cartões Ticketlog e valor de cada um — só o topo
+            show("menu-item-log-valores"); // log das mudanças de valor dos entregadores — só o topo
         }
     }
 
@@ -388,11 +390,11 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
     }
 
     // Cadastros > Dados entregadores (dados-entregadores.js): quem paga a quinzena.
-    if (["admin", "finance", "dev"].includes(role)) show("menu-item-dados-entregadores");
+    if (["admin", "finance", "dev", "diretor"].includes(role)) show("menu-item-dados-entregadores");
 
-    // Ativos (disparo e conversas): sac e dev fazem acareação, com prazo e funil;
+    // Ativos (disparo e conversas): sac e o topo fazem acareação, com prazo e funil;
     // admin vê só os demais ativos. A própria tela decide o que mostrar por cargo.
-    if (["sac", "dev", "admin"].includes(role)) {
+    if (["sac", "dev", "diretor", "admin"].includes(role)) {
         show("menu-ativos");
         show("submenu-ativos");
     }
@@ -413,11 +415,11 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
     if (typeof xmModulosAplicar === "function") xmModulosAplicar(data.modulos);
 
     const badgeLabels = {
-        dev: "Dev", admin: "Administrador", finance: "Financeiro",
+        dev: "Dev", diretor: "Diretor", admin: "Administrador", finance: "Financeiro",
         user: "Usuário", entregador: "Entregador", sac: "SAC", motorista: "Motorista"
     };
     const badgeColors = {
-        dev: "#a78bfa", admin: "#fb923c", finance: "#34d399",
+        dev: "#a78bfa", diretor: "#818cf8", admin: "#fb923c", finance: "#34d399",
         user: "#3a86ff", entregador: "#22c55e", sac: "#06b6d4", "ADM Videira": "#e879f9", motorista: "#f59e0b"
     };
     const badge = document.getElementById("home-role-badge");

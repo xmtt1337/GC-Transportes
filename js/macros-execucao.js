@@ -45,7 +45,7 @@ let _mexRelogio = null;
 let _mexErro = null;
 let _mexAvisos = [];         // avisos de rota (rodam no servidor): [{ chave, nome, ativo, resumo }]
 
-const _mexEhDev = () => !!(window._gcUser && window._gcUser.role === "dev");
+const _mexEhDev = () => !!(window._gcUser && ["dev", "diretor"].includes(window._gcUser.role));
 const _mexMacrosVisiveis = () => _mexEhDev() ? _MEX_ORDEM : _MEX_ORDEM.filter(m => _MEX_MACROS[m].tipo === "colador");
 
 function _mexEsc(txt) {
@@ -55,8 +55,8 @@ function _mexEsc(txt) {
 function abrirMacrosExecucao(event) {
     if (event) event.preventDefault();
     const role = window._gcUser && window._gcUser.role;
-    if (role !== "dev" && role !== "admin") {
-        gcAlert("Só dev e admin acessam os Macros.");
+    if (!["dev", "diretor", "admin"].includes(role)) {
+        gcAlert("Só diretor e admin acessam os Macros.");
         return;
     }
     mostrarTela("tela-macros-execucao");

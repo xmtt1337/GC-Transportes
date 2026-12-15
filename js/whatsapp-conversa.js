@@ -53,7 +53,7 @@ function _wacPaginacaoHTML(chave, pagina, totalPaginas) {
 }
 
 // Cargos cujo disparo entra no funil de acareação. Os demais caem em "Outros ativos".
-const WA_ROLES_ACAREACAO = ["sac", "dev"];
+const WA_ROLES_ACAREACAO = ["sac", "dev", "diretor"];
 
 // Avatar padrão do sistema — igual pra todo mundo, sem emoji e sem imitar outro app.
 const WA_AVATAR_SVG = `<svg viewBox="0 0 212 212" width="100%" height="100%" aria-hidden="true">

@@ -232,9 +232,9 @@ function _shrEhMeu(r) {
     return r.meu === true;
 }
 
-// Só dev remove: é correção de erro, não parte da operação. Quem bipa avisa.
+// Só o topo (dev/diretor) remove: é correção de erro, não parte da operação. Quem bipa avisa.
 function _shrPodeRemover() {
-    return (window._gcUser && window._gcUser.role) === "dev";
+    return ["dev", "diretor"].includes((window._gcUser && window._gcUser.role) || "");
 }
 
 function _shrRenderizar() {

@@ -22,13 +22,13 @@ function _carregarUsuarios() {
         }
         empty.style.display = "none";
         res.style.display = "";
-        const podeFaltante = ["admin", "dev", "sac"].includes((window._gcUser && window._gcUser.role) || "");
-        const podeNF       = ["admin", "dev", "finance"].includes((window._gcUser && window._gcUser.role) || "");
+        const podeFaltante = ["admin", "dev", "diretor", "sac"].includes((window._gcUser && window._gcUser.role) || "");
+        const podeNF       = ["admin", "dev", "diretor", "finance"].includes((window._gcUser && window._gcUser.role) || "");
         // Mesma alçada de quem cria motorista: quem não pode cadastrar um não deveria poder
         // transformar um entregador em um por outra porta.
-        const podeMotorista = ["admin", "dev", "finance"].includes((window._gcUser && window._gcUser.role) || "");
-        // Anotações de Quantidade é o entregador quem preenche e configura — só dev ativa.
-        const podeAnotar = (window._gcUser && window._gcUser.role) === "dev";
+        const podeMotorista = ["admin", "dev", "diretor", "finance"].includes((window._gcUser && window._gcUser.role) || "");
+        // Anotações de Quantidade é o entregador quem preenche e configura — só o topo ativa.
+        const podeAnotar = ["dev", "diretor"].includes((window._gcUser && window._gcUser.role) || "");
         // Na rua hoje (performance do dia na home do entregador) é exclusividade — só dev ativa.
         const podeNaRua = podeAnotar;
         // Antecipação fora da data limite fura uma regra que vale pra todos — só dev libera.
@@ -107,8 +107,8 @@ function _cadAcessoHtml(u) {
     const seg = u.segundos_desde_acesso;
     const classe = seg == null ? "nunca" : Number(seg) <= _CAD_ONLINE_SEGUNDOS ? "online" : "";
     const texto = `<span class="cad-acesso ${classe}">${_cadTextoAcesso(seg)}</span>`;
-    // Dev abre o histórico de acessos da conta (IP e cidade de cada login — só dev vê).
-    if ((window._gcUser && window._gcUser.role) !== "dev") return texto;
+    // O topo abre o histórico de acessos da conta (IP e cidade de cada login — só ele vê).
+    if (!["dev", "diretor"].includes((window._gcUser && window._gcUser.role) || "")) return texto;
     return `<button type="button" class="cad-acesso-link" title="Ver histórico de acessos"
         data-nome="${_cadEsc(u.name || u.username)}" onclick="_cadAbrirAcessos(${u.id}, this.dataset.nome)">${texto}</button>`;
 }

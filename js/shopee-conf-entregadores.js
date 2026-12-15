@@ -4,7 +4,7 @@
 // registro é do que ELE recebeu, e mexer de fora esvaziaria o sentido dele. A exceção é
 // reabrir uma encerrada (admin e dev): quem volta a bipar continua sendo ele.
 
-const SCE_ROLES_REABREM = ["admin", "dev"];
+const SCE_ROLES_REABREM = ["admin", "dev", "diretor"];
 
 const SCE_RESULTADOS = {
     ok:          { rotulo: "Confere",        cor: "#22c55e" },

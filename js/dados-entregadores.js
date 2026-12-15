@@ -12,8 +12,8 @@ let _deLinhas = [];
 function abrirDadosEntregadores(event) {
     if (event) event.preventDefault();
     const role = window._gcUser && window._gcUser.role;
-    if (!["admin", "finance", "dev"].includes(role)) {
-        gcAlert("Só admin, financeiro e dev veem os dados dos entregadores.");
+    if (!["admin", "finance", "dev", "diretor"].includes(role)) {
+        gcAlert("Só admin, financeiro e diretor veem os dados dos entregadores.");
         return;
     }
     mostrarTela("tela-dados-entregadores");

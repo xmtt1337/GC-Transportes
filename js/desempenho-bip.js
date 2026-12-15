@@ -54,7 +54,7 @@ function _desempPintarTipo() {
 function _desempPoloParam(selId) {
     const role = window._gcUser && window._gcUser.role;
     const sel = document.getElementById(selId);
-    if (!sel || role !== 'dev') return '';
+    if (!sel || (role !== 'dev' && role !== 'diretor')) return '';
     sel.style.display = '';
     return sel.dataset.escolhido ? sel.value : '';
 }

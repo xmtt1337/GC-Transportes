@@ -59,8 +59,9 @@ function gcPoloGarantir(onPronto) {
         .catch(() => null);
 }
 
-// Dev atende os dois polos e troca sozinho, pelo card do perfil. O servidor confere de novo.
-const GC_ROLES_TROCAM_POLO = ["dev"];
+// O topo (dev e diretor) atende os dois polos e troca sozinho, pelo card do perfil. O
+// servidor confere de novo.
+const GC_ROLES_TROCAM_POLO = ["dev", "diretor"];
 const _gcPoloPodeTrocar = () => {
     const u = typeof window !== "undefined" ? window._gcUser : null;
     return GC_ROLES_TROCAM_POLO.includes(u && u.role);

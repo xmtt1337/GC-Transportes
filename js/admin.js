@@ -160,7 +160,7 @@ function renderHomeActions(role) {
             fn: "abrirExtraviosDash(event)"
         });
     }
-    if (role === "dev" || role === "finance") {
+    if (role === "dev" || role === "diretor" || role === "finance") {
         defs.push({
             color: "#14b8a6", ibg: "rgba(20,184,166,0.12)",
             icon: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/>`,
@@ -244,7 +244,7 @@ function renderHomeActions(role) {
 
     if (role === "entregador")    carregarHomeNFStatus();
     if (role === "finance")       _carregarHomeAdmin("admin");
-    if (role === "dev")           _carregarHomeAdmin("admin");
+    if (role === "dev" || role === "diretor") _carregarHomeAdmin("admin");
     if (role === "admin")         _carregarHomeAdmin("admin");
     if (role === "user")          _carregarHomeUser();
     if (role === "ADM Videira")   _carregarHomeVideira();

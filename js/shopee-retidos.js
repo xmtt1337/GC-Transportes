@@ -231,10 +231,10 @@ function _savCarregarHistorico() {
 
 function _savBuscar() { _savRenderizar(); }
 
-// Só dev remove: soltar um pacote de volta pra conferência é correção de erro, não parte
-// da operação. Quem bipou errado avisa.
+// Só o topo (dev/diretor) remove: soltar um pacote de volta pra conferência é correção de
+// erro, não parte da operação. Quem bipou errado avisa.
 function _savPodeRemover() {
-    return (window._gcUser && window._gcUser.role) === "dev";
+    return ["dev", "diretor"].includes((window._gcUser && window._gcUser.role) || "");
 }
 
 // "Hoje" e "Ontem" por extenso: são os dois dias que se procura de fato aqui, e achá-los

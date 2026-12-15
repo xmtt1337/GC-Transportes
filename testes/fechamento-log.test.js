@@ -52,11 +52,12 @@ test("todos os campos + filtro de entregador; desconto subir é vermelho", () =>
     assert.doesNotMatch(h, /Beltrano/);
 });
 
-test("menu escondido e liberado só no bloco do dev", () => {
+test("menu escondido e liberado só no bloco do topo (dev e diretor)", () => {
     assert.match(html, /<li id="menu-item-log-valores" style="display:none">/);
     const i = core.indexOf('show("menu-item-log-valores")');
     assert.ok(i > 0);
-    assert.ok(core.lastIndexOf('if (role === "dev") {', i) > core.lastIndexOf('if (role === "finance") {', i), "dentro do if do dev");
+    assert.ok(core.lastIndexOf('if (topo) {', i) > core.lastIndexOf('if (role === "finance") {', i), "dentro do if do topo");
+    assert.match(core, /const topo = role === "dev" \|\| role === "diretor";/);
 });
 
 test("aba Extravios: entrou/saiu/mudou com código, valores e detalhe; nome escapado; filtro de entregador", () => {

@@ -1,10 +1,11 @@
 /**
- * Testes do seletor de bases da barra de cima (js/bases.js) e da opção "todas as bases" da
- * tela de Usuários (js/usuarios-gc.js).
+ * Testes do seletor de bases da barra de cima (js/bases.js) e dos cargos que a tela de
+ * Usuários oferece (js/usuarios-gc.js).
  *
  * O que se protege: quem não troca não ganha setinha nem lista; a busca ignora acento; o
  * clique acha a base certa mesmo com a lista filtrada; a troca guarda o token novo antes de
- * recarregar; e a opção de liberar só aparece pra quem o servidor deixa, em conta de dev.
+ * recarregar; e o seletor de cargo não oferece o que a pessoa não pode dar (dev só pro dev,
+ * diretor só pro topo). Ver todas as bases é do cargo dev: não há mais o que liberar.
  * Empresas e pessoas inventadas.
  */
 
@@ -152,17 +153,35 @@ test("escolher a base atual só fecha a lista, sem pedir nada", () => {
     assert.strictEqual(pediu, false);
 });
 
-test("Usuários: liberar só em conta de dev e só pra quem o servidor deixa; tirar aparece na marcada", () => {
+test("Usuários: o seletor de cargo só oferece o que a pessoa pode dar", () => {
     const fonte = fs.readFileSync(path.join(__dirname, "..", "js", "usuarios-gc.js"), "utf8");
     const ctx = { console, window: {} };
     vm.createContext(ctx);
     vm.runInContext(fonte, ctx);
-    const pode = { ids: [5], pode_gerenciar: true };
-    assert.deepStrictEqual({ ...ctx.gcUsrTodasBases(pode, { id: 5, role: "dev" }) }, { marcada: true, pode: true });
-    assert.deepStrictEqual({ ...ctx.gcUsrTodasBases(pode, { id: 6, role: "dev" }) }, { marcada: false, pode: true });
-    assert.deepStrictEqual({ ...ctx.gcUsrTodasBases(pode, { id: 7, role: "admin" }) }, { marcada: false, pode: false });
-    // Marcada e depois perdeu o cargo de dev: ainda dá pra tirar.
-    assert.deepStrictEqual({ ...ctx.gcUsrTodasBases({ ids: [7], pode_gerenciar: true }, { id: 7, role: "admin" }) }, { marcada: true, pode: true });
-    assert.deepStrictEqual({ ...ctx.gcUsrTodasBases({ ids: [5], pode_gerenciar: false }, { id: 5, role: "dev" }) }, { marcada: true, pode: false });
-    assert.deepStrictEqual({ ...ctx.gcUsrTodasBases(null, { id: 5, role: "dev" }) }, { marcada: false, pode: false });
+    const cargos = (role) => JSON.parse(JSON.stringify(ctx.gcUsrCargosQueDa(role)));
+    assert.deepStrictEqual(cargos("dev"), ["user", "admin", "diretor", "dev"]);
+    assert.deepStrictEqual(cargos("diretor"), ["user", "admin", "diretor"]);
+    assert.deepStrictEqual(cargos("admin"), ["user", "admin"]);
+    assert.deepStrictEqual(cargos("finance"), ["user", "admin"]);
+    assert.deepStrictEqual(cargos("user"), ["user"]);
+    assert.deepStrictEqual(cargos("sac"), []);
+    assert.deepStrictEqual(cargos(undefined), []);
+    // A opção "todas as bases" saiu: o dev vê todas sozinho.
+    assert.ok(!/todas as bases/i.test(fonte.replace(/\/\/.*$/gm, "")), "sobrou a opção de liberar todas as bases");
+});
+
+test("Usuários: ao abrir os modais, os cargos que a pessoa não dá somem do seletor", () => {
+    const fonte = fs.readFileSync(path.join(__dirname, "..", "js", "usuarios-gc.js"), "utf8");
+    const opcoes = ["user", "admin", "diretor", "dev"].map(value => ({ value, hidden: false, disabled: false }));
+    const els = { "ngc-role": { options: opcoes, value: "" } };
+    const ctx = {
+        console,
+        window: { _gcUser: { role: "diretor" } },
+        document: { getElementById: (id) => els[id] || null },
+    };
+    vm.createContext(ctx);
+    vm.runInContext(fonte, ctx);
+    ctx._gcCargosNoSeletor("ngc-role");
+    const escondidas = opcoes.filter(o => o.hidden && o.disabled).map(o => o.value);
+    assert.deepStrictEqual(escondidas, ["dev"]);
 });

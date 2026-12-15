@@ -615,7 +615,7 @@ function _shlExportar(btn, filtro, nome, { avisar = gcAlert, aoBaixar = () => {}
 // Só admin e dev removem. Apagar linhas de romaneio muda o "faltam" da conferência de
 // LineHaul: é conserto de envio repetido, não parte do dia a dia de quem alimenta.
 function _shlPodeRemover() {
-    return ["admin", "dev"].includes((window._gcUser && window._gcUser.role) || "");
+    return ["admin", "dev", "diretor"].includes((window._gcUser && window._gcUser.role) || "");
 }
 
 // Remove o envio inteiro — as linhas daquele arquivo saem do romaneio junto.

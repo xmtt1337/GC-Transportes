@@ -34,8 +34,8 @@ let _macColadorEditando = null; // copia de trabalho da config aberta no modal d
 function abrirMacros(event) {
     if (event) event.preventDefault();
     const role = window._gcUser && window._gcUser.role;
-    if (role !== "dev" && role !== "admin") {
-        gcAlert("Só dev e admin acessam os Macros.");
+    if (!["dev", "diretor", "admin"].includes(role)) {
+        gcAlert("Só diretor e admin acessam os Macros.");
         return;
     }
     mostrarTela("tela-macros");
@@ -177,7 +177,7 @@ const _MAC_AVISOS = [
 ];
 const _macNomeSpx = qual => (_MAC_SPX.find(x => x.qual === qual) || {}).nome || qual;
 
-const _macEhDev = () => !!(window._gcUser && window._gcUser.role === "dev");
+const _macEhDev = () => !!(window._gcUser && ["dev", "diretor"].includes(window._gcUser.role));
 const _macDadoSpx = qual => _macLista.find(m => m.qual === qual) || null;
 const _macMesmoChrome = (a, maquina, xpt) => _macMesmoPc(a.maquina, maquina) && (a.xpt || null) === (xpt || null);
 

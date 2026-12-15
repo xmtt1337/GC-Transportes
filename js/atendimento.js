@@ -15,15 +15,15 @@
 // minuto é folgado pro ritmo de um suporte interno e não faz a aba esquecida
 // aberta martelar o servidor o dia inteiro.
 // ─────────────────────────────────────────────────────────────────────────────
-// Quem NÃO tem balãozinho. Dev é quem responde (ou senta do lado de quem
-// responde) — pra ele o botão só ocuparia o canto da tela.
+// Quem NÃO tem balãozinho. O topo (dev e diretor) é quem responde (ou senta do
+// lado de quem responde) — pra ele o botão só ocuparia o canto da tela.
 //
 // O balão chegou a ficar desligado pra todo mundo (set/2026) como suspeito do
 // "glitch" no Chrome do celular. A causa real apareceu em 28/09: overlays de
 // tela inteira com backdrop-filter vivos mesmo fechados (ver o teste
 // gpu-camadas-fechadas). O balão não tem nada disso — é um botão de 54px sem
 // blur, e o painel só existe na pintura (display) quando está aberto.
-const _ATD_SEM_BALAO_ROLES = ["dev"];
+const _ATD_SEM_BALAO_ROLES = ["dev", "diretor"];
 // ─────────────────────────────────────────────────────────────────────────────
 
 const _ATD_INTERVALO_BADGE = 60000;

@@ -13,7 +13,7 @@ const _ATDA_INTERVALO_CHAT  = 12000;
 // Mesmas cores do crachá de cargo da home — o cargo de quem escreveu muda o que
 // a resposta vai ser (entregador pergunta de fechamento, operação de bipagem).
 const _ATDA_CORES_ROLE = {
-    dev: "#a78bfa", admin: "#fb923c", finance: "#34d399", user: "#3a86ff",
+    dev: "#a78bfa", diretor: "#818cf8", admin: "#fb923c", finance: "#34d399", user: "#3a86ff",
     entregador: "#22c55e", sac: "#06b6d4", motorista: "#f59e0b", "ADM Videira": "#e879f9",
 };
 

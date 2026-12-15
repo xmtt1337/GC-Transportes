@@ -128,8 +128,8 @@ test("a barra de abas saiu", () => {
 
 test("o core.js aplica o limite por cargo", () => {
     assert.match(core, /#sidebar \[data-roles\]/);
-    assert.match(grupo("torre", "shopee"), /<li data-roles="dev"><a[^>]*>POD</);
-    assert.match(grupo("torre", "anjun"), /<li data-roles="sac dev admin"><a[^>]*>Ativos</);
+    assert.match(grupo("torre", "shopee"), /<li data-roles="dev diretor"><a[^>]*>POD</);
+    assert.match(grupo("torre", "anjun"), /<li data-roles="sac dev diretor admin"><a[^>]*>Ativos</);
 });
 
 test("o fechamento antigo continua no menu", () => {

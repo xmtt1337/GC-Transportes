@@ -14,8 +14,8 @@ let _etfBuscaTimeout = null;
 function abrirEntregadorTelefone(event) {
     if (event) event.preventDefault();
     const role = window._gcUser && window._gcUser.role;
-    if (role !== "dev") {
-        gcAlert("Só dev vê os telefones dos entregadores.");
+    if (role !== "dev" && role !== "diretor") {
+        gcAlert("Só o diretor vê os telefones dos entregadores.");
         return;
     }
     mostrarTela("tela-entregador-telefone");
