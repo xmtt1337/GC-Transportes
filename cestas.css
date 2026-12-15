@@ -42,6 +42,13 @@ main { flex: 1; width: 100%; max-width: 1480px; margin: 0 auto; padding: 16px 20
 .cst-foto-previa { width: 140px; height: 140px; object-fit: cover; border: 1px solid #d5d8dc; display: block; margin-bottom: 8px; background: #f4f5f6; }
 
 /* ───── Resumo ───── */
+.cst-cidades { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 14px; }
+.cst-cidades button { display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 12px; border: 1px solid #c9cdd2; background: #fff; color: #1c1f23; font: inherit; font-size: 14px; cursor: pointer; }
+.cst-cidades button:hover { background: #f3f4f6; }
+.cst-cidades button .n { font-size: 12px; color: #b45309; }
+.cst-cidades button .n.ok { color: #15803d; }
+.cst-cidades button.on { background: #1c1f23; border-color: #1c1f23; color: #fff; }
+.cst-cidades button.on .n { color: #e5e7eb; }
 .cst-resumo { display: flex; align-items: baseline; gap: 28px; flex-wrap: wrap; padding: 4px 0 10px; }
 .cst-num { font-size: 22px; font-weight: 600; }
 .cst-num-rot { font-size: 12px; color: #5f6670; margin-left: 6px; text-transform: uppercase; letter-spacing: .4px; }
@@ -208,6 +215,10 @@ table.cst-previa { width: 100%; border-collapse: collapse; font-size: 12px; }
     main { padding: 10px 12px 120px; }
 
     .cst-motorista { padding: 0 0 10px; gap: 10px; }
+    /* Celular: 3 colunas iguais, "faltam" embaixo do nome — 4 cidades + Todas em 2 linhas. */
+    .cst-cidades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 0 10px; }
+    .cst-cidades button { flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 7px 9px; font-size: 14px; line-height: 1.25; text-align: left; }
+    .cst-cidades button .n { font-size: 11.5px; }
     .cst-motorista img { width: 44px; height: 44px; }
     .cst-motorista b { font-size: 15px; }
     .cst-resumo { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0; padding: 2px 0 8px; }

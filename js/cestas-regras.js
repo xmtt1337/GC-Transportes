@@ -257,7 +257,7 @@ function cstLinhasRelatorio(estado) {
 
     const cabecalho = ["Nº"].concat(colunas || camposUsados.map((c) => c.rotulo), [
         "Situação", "Data da baixa", "Hora", "Recebedor", "Documento do recebedor",
-        "O que é da pessoa", "Motorista da baixa", "Latitude", "Longitude", "Precisão (m)", "Localização",
+        "O que é da pessoa", "Motorista da baixa", "Local da baixa (pelo GPS)", "Latitude", "Longitude", "Precisão (m)", "Localização",
     ]);
     const linhas = estado.entregas.map((e, i) => {
         const b = e.baixa_id ? baixaPorId[e.baixa_id] : null;
@@ -272,6 +272,7 @@ function cstLinhasRelatorio(estado) {
             b ? b.recebedor_documento : "",
             b ? b.parentesco : "",
             b ? (b.motorista || "") : "",
+            temPonto ? (b.local_endereco || "") : "",
             temPonto ? b.lat : "",
             temPonto ? b.lng : "",
             temPonto && b.precisao_m !== null && b.precisao_m !== undefined ? b.precisao_m : "",
@@ -279,4 +280,112 @@ function cstLinhasRelatorio(estado) {
         ]);
     });
     return [cabecalho].concat(linhas);
+}
+
+// ───── Cidades ─────
+
+// "SANTA CECÍLIA" → "Santa Cecília" pra mostrar (botões de cidade e PDF). Já escrito com
+// minúsculas fica como está.
+function cstNomeCidade(v) {
+    const s = cstTexto(v);
+    if (!s || /[a-zà-ÿ]/.test(s)) return s;
+    const minusculas = ["de", "da", "do", "das", "dos", "e"];
+    return s.toLowerCase().split(" ").map((p, i) =>
+        i > 0 && minusculas.includes(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)).join(" ");
+}
+
+// Números do topo (total, entregues, pendentes, porcentagem) de um conjunto de entregas.
+function cstResumo(entregas) {
+    const total = entregas.length;
+    const ok = entregas.filter((e) => e.baixa_id).length;
+    return { total, ok, pend: total - ok, pct: cstPorcentagem(ok, total) };
+}
+
+// Botões de cidade: uma por valor da coluna cidade, com quanto falta em cada. Menos de duas
+// cidades → lista vazia (não tem o que escolher).
+function cstCidades(entregas) {
+    const valores = cstValores(entregas, "cidade");
+    if (valores.length < 2) return [];
+    return valores.map((valor) => {
+        const r = cstResumo(entregas.filter((e) => cstTexto((e.campos || {}).cidade) === valor));
+        return { valor, nome: cstNomeCidade(valor), total: r.total, ok: r.ok, pend: r.pend, pct: r.pct };
+    });
+}
+
+// ───── PDF ─────
+
+// A fonte padrão do PDF só tem os caracteres do Latin-1 (os acentos do português estão lá).
+// Aspas curvas, travessão etc. viram o equivalente simples; o resto que não cabe vira "?".
+function cstPdfTexto(v) {
+    return cstTexto(v)
+        .replace(/[\u2018\u2019\u201A\u2032]/g, "'")
+        .replace(/[\u201C\u201D\u201E\u2033]/g, '"')
+        .replace(/[\u2013\u2014\u2212]/g, "-")
+        .replace(/\u2026/g, "...")
+        .replace(/[\u2022\u25CF]/g, "\u00B7")
+        .replace(/[^\u0000-\u00FF]/gu, "?");
+}
+
+function cstTemPonto(b) {
+    return !!b && b.lat !== null && b.lat !== undefined && b.lng !== null && b.lng !== undefined;
+}
+
+// Tudo o que o PDF mostra, já em texto. cidade = "" é a lista inteira.
+//   entregues: por cidade, cada uma na ordem em que foi baixada (o caminho do dia);
+//   pendentes: por cidade, na ordem da planilha.
+function cstDadosPdf(estado, cidade) {
+    const baixaPorId = {};
+    for (const b of estado.baixas || []) baixaPorId[b.id] = b;
+    const todas = estado.entregas || [];
+    const entregas = cidade ? todas.filter((e) => cstTexto((e.campos || {}).cidade) === cidade) : todas;
+    const valores = cstValores(entregas, "cidade");
+    const porCidade = (lista) => {
+        const grupos = valores.map((v) => ({ cidade: cstNomeCidade(v), valor: v, linhas: [] }));
+        const sem = { cidade: "Sem cidade", valor: "", linhas: [] };
+        for (const l of lista) (grupos.find((g) => g.valor === l.cidadeValor) || sem).linhas.push(l);
+        return grupos.concat(sem).filter((g) => g.linhas.length);
+    };
+    const endereco = (c) => [cstEndereco(c), cstTexto(c.bairro)].filter(Boolean).join(" - ");
+
+    const feitas = entregas.filter((e) => e.baixa_id && baixaPorId[e.baixa_id]).map((e) => {
+        const c = e.campos || {};
+        const b = baixaPorId[e.baixa_id];
+        const dh = cstDataHora(b.baixada_em);
+        const ponto = cstTemPonto(b);
+        return {
+            cidadeValor: cstTexto(c.cidade),
+            quando: new Date(b.baixada_em).getTime() || 0,
+            num: e.ordem,
+            destinatario: cstTexto(c.nome),
+            endereco: endereco(c),
+            recebedor: cstTexto(b.recebedor_nome),
+            documento: cstTexto(b.recebedor_documento),
+            parentesco: cstTexto(b.parentesco),
+            data: dh.data,
+            hora: dh.hora,
+            motorista: cstTexto(b.motorista),
+            local: ponto ? (cstTexto(b.local_endereco) || "Endereço ainda não encontrado") : "Sem localização",
+            coordenadas: ponto ? `${Number(b.lat).toFixed(5)}, ${Number(b.lng).toFixed(5)}` +
+                (b.precisao_m !== null && b.precisao_m !== undefined ? ` · precisão ${b.precisao_m} m` : "") : "",
+            link: ponto ? cstLinkPonto(b.lat, b.lng) : "",
+            semLocal: !ponto,
+        };
+    }).sort((a, b) => a.quando - b.quando || a.num - b.num);
+
+    const faltam = entregas.filter((e) => !e.baixa_id).map((e) => {
+        const c = e.campos || {};
+        const cep = cstTexto(c.cep);
+        return { cidadeValor: cstTexto(c.cidade), num: e.ordem, destinatario: cstTexto(c.nome), endereco: endereco(c), cep: /^\d{8}$/.test(cep) ? cep.slice(0, 5) + "-" + cep.slice(5) : cep };
+    }).sort((a, b) => a.num - b.num);
+
+    return {
+        titulo: cstTexto(estado.nome) || "Entregas",
+        cidade: cidade ? cstNomeCidade(cidade) : "",
+        motorista: cstTexto((estado.motorista || {}).nome),
+        resumo: cstResumo(entregas),
+        cidades: valores.length > 1 ? cstCidades(entregas) : [],
+        entregues: porCidade(feitas),
+        pendentes: porCidade(faltam),
+        semLocal: feitas.filter((l) => l.semLocal).length,
+    };
 }

@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="img/favicon-xm.svg?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-xm-32.png?v=3">
-<link rel="stylesheet" href="cestas.css?v=20261214c">
+<link rel="stylesheet" href="cestas.css?v=20261214f">
 </head>
 <body>
 
@@ -61,6 +61,8 @@
             <img id="cst-motorista-foto" alt="" hidden>
             <div><span class="cst-num-rot">Motorista</span><b id="cst-motorista-nome"></b></div>
         </div>
+        <!-- Cidade (uma aba da planilha cada): escolhe e a grade, o mapa, os números e o PDF ficam só dela. -->
+        <div class="cst-cidades" id="cst-cidades" hidden></div>
         <div class="cst-resumo">
             <span><span class="cst-num" id="cst-n-total">0</span><span class="cst-num-rot">cestas</span></span>
             <span><span class="cst-num ok" id="cst-n-ok">0</span><span class="cst-num-rot">entregues</span></span>
@@ -87,10 +89,10 @@
                     <option value="todas">Todas</option>
                 </select>
                 <select id="cst-f-motorista" hidden></select>
-                <select id="cst-f-cidade" hidden></select>
             </div>
             <div class="cst-acoes">
-                <button type="button" class="cst-link" id="cst-relatorio">Baixar relatório</button>
+                <button type="button" class="cst-link" id="cst-pdf">Baixar PDF</button>
+                <button type="button" class="cst-link" id="cst-relatorio">Baixar planilha</button>
                 <button type="button" class="cst-link" id="cst-copiar-motorista" hidden>Copiar link do motorista</button>
                 <button type="button" class="cst-link" id="cst-importar" hidden>Importar planilha</button>
                 <button type="button" class="cst-link" id="cst-motorista-editar" hidden>Motorista da lista</button>
@@ -141,7 +143,7 @@
     <span>XMTT Systems</span>
 </footer>
 
-<script src="js/cestas-regras.js?v=20261214d"></script>
-<script src="js/cestas.js?v=20261214e"></script>
+<script src="js/cestas-regras.js?v=20261214f"></script>
+<script src="js/cestas.js?v=20261214f"></script>
 </body>
 </html>

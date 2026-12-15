@@ -11,6 +11,8 @@ const CST_PULSO_OCULTA_MS = 20000;
 const CST_MAX_LINHAS = 1500;
 const CST_LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
 const CST_XLSX = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+const CST_JSPDF = "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js";
+const CST_AUTOTABLE = "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js";
 const CST_CENTRO = [-26.775, -51.015]; // sem nenhum ponto ainda: Caçador
 
 const _cstCodigo = new URLSearchParams(location.search).get("l") || "";
@@ -307,6 +309,7 @@ function _cstAplicar(d) {
 
     if (primeira) {
         _cstFiltro.motorista = localStorage.getItem("cestas_f_motorista") || "";
+        _cstFiltro.cidade = localStorage.getItem(_cstChaveCidade()) || "";
         // Gestão acompanha tudo; motorista quer ver o que falta.
         _cstFiltro.situacao = gestao ? "todas" : "pendentes";
         _cstEl("cst-f-situacao").value = _cstFiltro.situacao;
@@ -316,16 +319,13 @@ function _cstAplicar(d) {
     _cstRender();
 }
 
-// Motorista e cidade só aparecem quando a planilha tem mais de um valor, e só na aba Entregas.
+// Motorista só aparece quando a planilha tem mais de um, e só na aba Entregas. A cidade é
+// escolhida nos botões do topo (_cstCidadesTopo).
 function _cstFiltros() {
     _cstPreencherFiltro("cst-f-motorista", cstValores(_cst.entregas, "motorista"), "motorista", "Todos os motoristas");
-    _cstPreencherFiltro("cst-f-cidade", cstValores(_cst.entregas, "cidade"), "cidade", "Todas as cidades");
-    if (_cstAba !== "entregas") {
-        _cstEl("cst-f-motorista").hidden = true;
-        _cstEl("cst-f-cidade").hidden = true;
-    }
+    if (_cstAba !== "entregas") _cstEl("cst-f-motorista").hidden = true;
     // Celular: "Filtros (n)" diz quantos filtros estão ligados enquanto o bloco está fechado.
-    const ligados = (_cstFiltro.situacao !== "todas" ? 1 : 0) + (_cstFiltro.motorista ? 1 : 0) + (_cstFiltro.cidade ? 1 : 0);
+    const ligados = (_cstFiltro.situacao !== "todas" ? 1 : 0) + (_cstFiltro.motorista ? 1 : 0);
     const t = _cstEl("cst-t-filtros");
     t.textContent = ligados ? `Filtros (${ligados})` : "Filtros";
     t.hidden = _cstAba !== "entregas";
@@ -353,15 +353,52 @@ function _cstPreencherFiltro(idSelect, valores, chave, rotuloTodos) {
     sel.hidden = false;
 }
 
+// ───── Cidade (botões do topo) ─────
+
+const _cstChaveCidade = () => "cestas_cidade_" + _cstCodigo;
+const _cstDaCidade = (e) => !_cstFiltro.cidade || cstTexto((e.campos || {}).cidade) === _cstFiltro.cidade;
+
+function _cstCidadesTopo() {
+    const caixa = _cstEl("cst-cidades");
+    const cidades = cstCidades(_cst.entregas);
+    if (!cidades.length) {
+        caixa.hidden = true;
+        _cstFiltro.cidade = "";
+        return;
+    }
+    if (_cstFiltro.cidade && !cidades.some((c) => c.valor === _cstFiltro.cidade)) _cstFiltro.cidade = "";
+    const geral = cstResumo(_cst.entregas);
+    const falta = (n, todas) => n
+        ? `<span class="n">${n === 1 ? "falta 1" : `faltam ${n}`}</span>`
+        : `<span class="n ok">${todas ? "tudo entregue" : "concluída"}</span>`;
+    const nome = (c) => c.valor ? _cstEsc(c.nome) : 'Todas<span class="cst-so-pc"> as cidades</span>';
+    caixa.innerHTML = [{ valor: "", pend: geral.pend }].concat(cidades).map((c) =>
+        `<button type="button" data-cidade="${_cstEsc(c.valor)}" class="${c.valor === _cstFiltro.cidade ? "on" : ""}"><span>${nome(c)}</span>${falta(c.pend, !c.valor)}</button>`).join("");
+    caixa.hidden = false;
+}
+
+function _cstEscolherCidade(valor) {
+    if (valor === _cstFiltro.cidade) return;
+    _cstFiltro.cidade = valor;
+    if (valor) localStorage.setItem(_cstChaveCidade(), valor);
+    else localStorage.removeItem(_cstChaveCidade());
+    // Selecionada de outra cidade sairia da tela e entraria na baixa sem ninguém ver.
+    for (const id of [..._cstSel]) if (_cstPorId[id] && !_cstDaCidade(_cstPorId[id])) _cstSel.delete(id);
+    _cstMapaGAjustado = false;
+    _cstFiltros();
+    _cstRender();
+}
+
 function _cstRender() {
     if (!_cst) return;
-    const total = _cst.entregas.length;
-    const ok = _cst.entregas.filter((e) => e.baixa_id).length;
-    _cstEl("cst-n-total").textContent = total.toLocaleString("pt-BR");
-    _cstEl("cst-n-ok").textContent = ok.toLocaleString("pt-BR");
-    _cstEl("cst-n-pend").textContent = (total - ok).toLocaleString("pt-BR");
-    _cstEl("cst-n-pct").textContent = cstPorcentagem(ok, total);
-    _cstEl("cst-barra").style.width = total ? (ok * 100 / total) + "%" : "0";
+    _cstCidadesTopo();
+    // Os números do topo são da cidade escolhida.
+    const r = cstResumo(_cst.entregas.filter(_cstDaCidade));
+    _cstEl("cst-n-total").textContent = r.total.toLocaleString("pt-BR");
+    _cstEl("cst-n-ok").textContent = r.ok.toLocaleString("pt-BR");
+    _cstEl("cst-n-pend").textContent = r.pend.toLocaleString("pt-BR");
+    _cstEl("cst-n-pct").textContent = r.pct;
+    _cstEl("cst-barra").style.width = r.total ? (r.ok * 100 / r.total) + "%" : "0";
     _cstRenderGrade();
     _cstSelbar();
     if (_cstAba === "mapa") _cstMapaGeral();
@@ -370,6 +407,7 @@ function _cstRender() {
 function _cstRenderGrade() {
     const tem = {};
     for (const k of ["bairro", "cidade", "motorista"]) tem[k] = _cst.entregas.some((e) => (e.campos || {})[k]);
+    if (_cstFiltro.cidade) tem.cidade = false;
 
     _cstEl("cst-grade-cab").innerHTML = "<tr>" +
         '<th class="c-sel"></th><th class="c-num">Nº</th><th class="c-dest">Destinatário</th><th class="c-end">Endereço</th>' +
@@ -409,7 +447,7 @@ function _cstLinha(e, tem) {
     const urlTel = c.telefone ? "tel:" + _cstEsc(String(c.telefone).replace(/[^0-9+]/g, "")) : "";
     const tel = c.telefone ? `<div class="cst-mut cst-so-pc"><a href="${urlTel}">${_cstEsc(c.telefone)}</a></div>` : "";
     const obs = c.observacao ? `<div class="cst-mut">${_cstEsc(c.observacao)}</div>` : "";
-    const lugar = [c.bairro, c.cidade].filter(Boolean).map(_cstEsc).join(" · ");
+    const lugar = [c.bairro, cstNomeCidade(c.cidade)].filter(Boolean).map(_cstEsc).join(" · ");
     const grupo = noEndereco ? `<div class="cst-mut cst-so-pc">${noEndereco} no mesmo endereço</div>` : "";
     // No celular: endereço numa linha e Mapa / Ligar como botões grandes embaixo.
     const acoesCel = [
@@ -436,7 +474,7 @@ function _cstLinha(e, tem) {
         `<td class="c-dest"><b>${_cstEsc(c.nome || "—")}</b>${qtd}${celular}${grupo}${tel}${obs}</td>` +
         `<td class="c-end">${_cstEsc(end)}${linkEnd}</td>` +
         (tem.bairro ? `<td class="c-bairro">${_cstEsc(c.bairro || "")}</td>` : "") +
-        (tem.cidade ? `<td class="c-cidade">${_cstEsc(c.cidade || "")}</td>` : "") +
+        (tem.cidade ? `<td class="c-cidade">${_cstEsc(cstNomeCidade(c.cidade))}</td>` : "") +
         (tem.motorista ? `<td class="c-mot">${_cstEsc(c.motorista || "")}</td>` : "") +
         `<td class="c-sit">${sit}</td><td class="c-rec">${rec}</td></tr>`;
 }
@@ -683,8 +721,9 @@ function _cstAbrirDetalhe(e) {
                 ["Documento", _cstEsc(b.recebedor_documento)],
                 ["O que é da pessoa", _cstEsc(b.parentesco)],
                 ["Motorista", _cstEsc(b.motorista || "")],
-                ["Localização", temPonto
-                    ? `${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}${b.precisao_m != null ? ` · precisão de ${b.precisao_m} m` : ""} · <a href="${_cstEsc(cstLinkPonto(b.lat, b.lng))}" target="_blank" rel="noopener">abrir no mapa</a>`
+                ["Local da baixa", temPonto
+                    ? (b.local_endereco ? `${_cstEsc(b.local_endereco)}<br>` : '<span class="cst-mut">Procurando o endereço…</span><br>') +
+                      `<span class="cst-mut">${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}${b.precisao_m != null ? ` · precisão de ${b.precisao_m} m` : ""}</span> · <a href="${_cstEsc(cstLinkPonto(b.lat, b.lng))}" target="_blank" rel="noopener">abrir no mapa</a>`
                     : '<span class="cst-alerta">Sem localização</span>'],
             ].concat(juntas.length ? [["Na mesma baixa", juntas.map((x) => _cstEsc((x.campos || {}).nome || "—")).join("<br>")]] : []))}
             ${temPonto ? '<div class="cst-mapa" id="cst-d-mapa" style="margin-top:12px"></div>' : ""}
@@ -808,8 +847,9 @@ function _cstAbrirMotorista() {
 // ───── Mapa geral ─────
 
 async function _cstMapaGeral() {
-    const pontos = _cst.baixas.filter((b) => b.lat !== null && b.lat !== undefined && b.lng !== null && b.lng !== undefined);
-    const semPonto = _cst.baixas.length - pontos.length;
+    const baixas = _cst.baixas.filter((b) => (_cstEntregasDaBaixa[b.id] || []).some(_cstDaCidade));
+    const pontos = baixas.filter((b) => b.lat !== null && b.lat !== undefined && b.lng !== null && b.lng !== undefined);
+    const semPonto = baixas.length - pontos.length;
     _cstEl("cst-mapa-geral-info").textContent =
         `${_cstPlural(pontos.length, "baixa com localização", "baixas com localização")}` +
         (semPonto ? ` · ${_cstPlural(semPonto, "sem localização", "sem localização")}` : "") +
@@ -829,6 +869,7 @@ async function _cstMapaGeral() {
         const html = `<b>${ents.map((e) => _cstEsc((e.campos || {}).nome || "—")).join("<br>")}</b>` +
             `<br>${_cstEsc(ents[0] ? cstEndereco(ents[0].campos) : "")}` +
             `<br>Recebeu: ${_cstEsc(b.recebedor_nome)} (${_cstEsc(b.parentesco)})` +
+            (b.local_endereco ? `<br>Baixa em: ${_cstEsc(b.local_endereco)}` : "") +
             `<br>${_cstEsc(dh.data)} ${_cstEsc(dh.hora)} · ${_cstEsc(b.motorista || "")}`;
         _cstPonto(L, [b.lat, b.lng]).bindPopup(html).addTo(_cstCamadaG);
     }
@@ -1017,6 +1058,250 @@ async function _cstRelatorio() {
     }
 }
 
+// ───── PDF ─────
+
+function _cstScript(src) {
+    return new Promise((ok, falha) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = ok;
+        s.onerror = () => falha(new Error("Não deu pra carregar o gerador de PDF. Confira a internet e tente de novo."));
+        document.head.appendChild(s);
+    });
+}
+
+let _cstPdfPromessa = null;
+function _cstPdfLib() {
+    const pronto = () => window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable;
+    if (pronto()) return Promise.resolve(window.jspdf.jsPDF);
+    if (!_cstPdfPromessa) {
+        _cstPdfPromessa = (async () => {
+            if (!(window.jspdf && window.jspdf.jsPDF)) await _cstScript(CST_JSPDF);
+            if (!pronto()) await _cstScript(CST_AUTOTABLE);
+            if (!pronto()) throw new Error("Não deu pra carregar o gerador de PDF.");
+            return window.jspdf.jsPDF;
+        })().catch((e) => { _cstPdfPromessa = null; throw e; });
+    }
+    return _cstPdfPromessa;
+}
+
+// Foto do motorista como JPEG quadrado (o PDF não aceita WebP). Sem foto ou sem rede → null.
+async function _cstFotoParaPdf() {
+    const v = _cst.motorista && _cst.motorista.foto_v;
+    if (!v) return null;
+    try {
+        const r = await fetch(_cstFotoUrl(v));
+        if (!r.ok) return null;
+        const url = URL.createObjectURL(await r.blob());
+        try {
+            const img = await new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = url; });
+            const lado = 240, menor = Math.min(img.width, img.height);
+            const tela = document.createElement("canvas");
+            tela.width = lado; tela.height = lado;
+            tela.getContext("2d").drawImage(img, (img.width - menor) / 2, (img.height - menor) / 2, menor, menor, 0, 0, lado, lado);
+            return tela.toDataURL("image/jpeg", 0.9);
+        } finally { URL.revokeObjectURL(url); }
+    } catch { return null; }
+}
+
+// Monta o PDF (A4 deitado). Separado do download pra dar pra conferir sem baixar.
+function _cstMontarPdf(JsPDF, d, foto, geradoEm) {
+    const T = cstPdfTexto;
+    const doc = new JsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 12;
+    const TINTA = [28, 31, 35], CINZA = [95, 102, 112], CLARO = [150, 156, 164], LINHA = [214, 217, 221];
+    const VERDE = [21, 128, 61], AMBAR = [180, 83, 9], AZUL = [29, 78, 216];
+    const cor = (c) => doc.setTextColor(c[0], c[1], c[2]);
+    const fonte = (tam, peso) => { doc.setFont("helvetica", peso || "normal"); doc.setFontSize(tam); };
+    const titulo = d.titulo + (d.cidade ? " · " + d.cidade : "");
+    doc.setProperties({ title: T(titulo), subject: "Relatório de entregas", author: "GC Transportes", creator: "XMTT Systems" });
+
+    // Cabeçalho: empresa e lista à esquerda; motorista (foto) e data à direita.
+    let y = M;
+    fonte(17, "bold"); cor(TINTA); doc.text("GC Transportes", M, y + 6);
+    fonte(7.5); cor(CINZA); doc.text("RELATÓRIO DE ENTREGAS", M, y + 11.5, { charSpace: 0.6 });
+    fonte(12, "bold"); cor(TINTA); doc.text(T(titulo), M, y + 18);
+    let xd = W - M;
+    if (foto) {
+        doc.addImage(foto, "JPEG", W - M - 18, y, 18, 18);
+        doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.setLineWidth(0.2); doc.rect(W - M - 18, y, 18, 18);
+        xd = W - M - 22;
+    }
+    if (d.motorista) {
+        // Com espaçamento entre letras o align: "right" erra a largura: alinha na mão.
+        fonte(6.5); cor(CINZA); doc.text("MOTORISTA", xd - doc.getTextWidth("MOTORISTA") - 0.5 * 9, y + 4, { charSpace: 0.5 });
+        fonte(11, "bold"); cor(TINTA); doc.text(T(d.motorista), xd, y + 9.5, { align: "right" });
+    }
+    fonte(7.5); cor(CINZA); doc.text(`Gerado em ${geradoEm.data} às ${geradoEm.hora}`, xd, y + (d.motorista ? 15 : 6), { align: "right" });
+    y += 23;
+    doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.setLineWidth(0.3); doc.line(M, y, W - M, y);
+
+    // Números grandes + barra do concluído.
+    y += 4;
+    let x = M;
+    for (const [valor, rot, c] of [
+        [d.resumo.total.toLocaleString("pt-BR"), "CESTAS", TINTA],
+        [d.resumo.ok.toLocaleString("pt-BR"), "ENTREGUES", VERDE],
+        [d.resumo.pend.toLocaleString("pt-BR"), "PENDENTES", AMBAR],
+        [d.resumo.pct, "CONCLUÍDO", TINTA],
+    ]) {
+        fonte(20, "bold"); cor(c); doc.text(valor, x, y + 8);
+        const larg = doc.getTextWidth(valor);
+        fonte(6.5); cor(CINZA); doc.text(rot, x, y + 12.5, { charSpace: 0.5 });
+        x += Math.max(larg + 14, 40);
+    }
+    y += 16;
+    doc.setFillColor(233, 235, 238); doc.rect(M, y, W - 2 * M, 1.4, "F");
+    if (d.resumo.total) { doc.setFillColor(VERDE[0], VERDE[1], VERDE[2]); doc.rect(M, y, (W - 2 * M) * d.resumo.ok / d.resumo.total, 1.4, "F"); }
+    y += 6;
+
+    const base = {
+        theme: "plain",
+        margin: { left: M, right: M, top: 18, bottom: 16 },
+        styles: { font: "helvetica", fontSize: 7.5, textColor: TINTA, cellPadding: { top: 1.9, bottom: 1.9, left: 1.6, right: 1.6 }, lineColor: [226, 229, 233], lineWidth: { bottom: 0.15 }, valign: "top", overflow: "linebreak" },
+        headStyles: { fillColor: [243, 244, 246], textColor: [61, 67, 74], fontStyle: "bold", fontSize: 6.8, lineColor: [201, 205, 210], lineWidth: { bottom: 0.3 } },
+        showHead: "everyPage",
+        rowPageBreak: "avoid",
+    };
+    const linhaCidade = (nome, n, cols, rotulo) => [{
+        content: T(nome) + "   " + n + " " + rotulo, colSpan: cols, tipo: "cidade",
+        // halign/textColor explícitos: a célula juntada herdaria os da coluna Nº (direita, cinza).
+        styles: { fontStyle: "bold", fontSize: 8.2, halign: "left", textColor: TINTA, fillColor: [249, 250, 251], cellPadding: { top: 2.6, bottom: 2.2, left: 1.6, right: 1.6 }, lineWidth: { bottom: 0.3 }, lineColor: LINHA },
+    }];
+    const secao = (texto, n) => {
+        if (y > H - 45) { doc.addPage(); y = 20; }
+        fonte(11, "bold"); cor(TINTA); doc.text(texto, M, y + 4);
+        const larg = doc.getTextWidth(texto);
+        fonte(9); cor(CINZA); doc.text(String(n), M + larg + 3, y + 4);
+        y += 7;
+    };
+
+    // Por cidade (só com mais de uma).
+    if (d.cidades.length) {
+        doc.autoTable(Object.assign({}, base, {
+            startY: y,
+            tableWidth: 150,
+            head: [["Cidade", "Cestas", "Entregues", "Pendentes", "Concluído"]],
+            body: d.cidades.map((c) => [T(c.nome), c.total, { content: c.ok, s: "ok" }, { content: c.pend, s: "pend" }, c.pct]),
+            columnStyles: { 0: { cellWidth: 54, fontStyle: "bold" }, 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" }, 4: { halign: "right" } },
+            didParseCell: (h) => {
+                if (h.section === "head" && h.column.index > 0) h.cell.styles.halign = "right";
+                if (h.section === "body" && h.cell.raw && h.cell.raw.s === "ok" && h.cell.raw.content) h.cell.styles.textColor = VERDE;
+                if (h.section === "body" && h.cell.raw && h.cell.raw.s === "pend" && h.cell.raw.content) h.cell.styles.textColor = AMBAR;
+            },
+        }));
+        y = doc.lastAutoTable.finalY + 9;
+    }
+
+    // Entregas feitas.
+    const nFeitas = d.entregues.reduce((n, g) => n + g.linhas.length, 0);
+    secao("Entregas realizadas", nFeitas);
+    if (!nFeitas) {
+        fonte(9); cor(CINZA); doc.text("Nenhuma entrega baixada ainda.", M, y + 4);
+        y += 12;
+    } else {
+        const corpo = [];
+        for (const g of d.entregues) {
+            if (d.entregues.length > 1 || !d.cidade) corpo.push(linhaCidade(g.cidade, g.linhas.length, 9, g.linhas.length === 1 ? "entregue" : "entregues"));
+            for (const l of g.linhas) {
+                corpo.push([
+                    l.num, T(l.destinatario), T(l.endereco), T(l.recebedor), T(l.documento), T(l.parentesco),
+                    l.data + "\n" + l.hora, T(l.motorista),
+                    { content: T(l.local) + (l.coordenadas ? "\n" + T(l.coordenadas) : ""), tipo: "local", l },
+                ]);
+            }
+        }
+        doc.autoTable(Object.assign({}, base, {
+            startY: y,
+            head: [["Nº", "Destinatário", "Endereço da entrega", "Recebido por", "Documento", "Parentesco", "Data", "Entregador", "Local da baixa (GPS)"]],
+            body: corpo,
+            columnStyles: {
+                0: { cellWidth: 9, halign: "right", textColor: CLARO }, 1: { cellWidth: 35, fontStyle: "bold" }, 2: { cellWidth: 47 },
+                3: { cellWidth: 30 }, 4: { cellWidth: 23 }, 5: { cellWidth: 20 }, 6: { cellWidth: 16 }, 7: { cellWidth: 24 }, 8: { cellWidth: "auto" },
+            },
+            didParseCell: (h) => { if (h.section === "head" && h.column.index === 0) h.cell.styles.halign = "right"; },
+            // Local da baixa: endereço em preto e, embaixo, as coordenadas em azul com link pro mapa.
+            willDrawCell: (h) => { if (h.section === "body" && h.cell.raw && h.cell.raw.tipo === "local") h.cell.text = [""]; },
+            didDrawCell: (h) => {
+                if (h.section !== "body" || !h.cell.raw || h.cell.raw.tipo !== "local") return;
+                const l = h.cell.raw.l, c = h.cell;
+                const xx = c.x + c.padding("left"), larg = c.width - c.padding("left") - c.padding("right");
+                let yy = c.y + c.padding("top");
+                fonte(7.5); cor(l.semLocal ? AMBAR : (l.local.startsWith("Endereço ainda") ? CLARO : TINTA));
+                const linhas = doc.splitTextToSize(T(l.local), larg);
+                doc.text(linhas, xx, yy, { baseline: "top", lineHeightFactor: 1.15 });
+                yy += linhas.length * 7.5 * 1.15 / doc.internal.scaleFactor;
+                if (l.coordenadas) {
+                    fonte(6.6); cor(AZUL);
+                    doc.text(T(l.coordenadas), xx, yy + 0.3, { baseline: "top" });
+                    doc.link(c.x, c.y, c.width, c.height, { url: l.link });
+                }
+                cor(TINTA);
+            },
+        }));
+        y = doc.lastAutoTable.finalY + 4;
+        fonte(6.8); cor(CINZA);
+        doc.text("Local da baixa: endereço aproximado a partir do GPS do celular na hora da baixa (OpenStreetMap). Clique nas coordenadas para abrir no mapa." +
+            (d.semLocal ? ` ${d.semLocal} ${d.semLocal === 1 ? "baixa saiu" : "baixas saíram"} sem localização (GPS desligado ou sem sinal).` : ""), M, y + 2.5);
+        y += 10;
+    }
+
+    // O que falta.
+    const nFaltam = d.pendentes.reduce((n, g) => n + g.linhas.length, 0);
+    if (nFaltam) {
+        secao("Ainda não entregues", nFaltam);
+        const corpo = [];
+        for (const g of d.pendentes) {
+            if (d.pendentes.length > 1 || !d.cidade) corpo.push(linhaCidade(g.cidade, g.linhas.length, 4, g.linhas.length === 1 ? "pendente" : "pendentes"));
+            for (const l of g.linhas) corpo.push([l.num, T(l.destinatario), T(l.endereco), T(l.cep)]);
+        }
+        doc.autoTable(Object.assign({}, base, {
+            startY: y,
+            head: [["Nº", "Destinatário", "Endereço da entrega", "CEP"]],
+            body: corpo,
+            columnStyles: { 0: { cellWidth: 9, halign: "right", textColor: CLARO }, 1: { cellWidth: 70, fontStyle: "bold" }, 2: { cellWidth: "auto" }, 3: { cellWidth: 24 } },
+            didParseCell: (h) => { if (h.section === "head" && h.column.index === 0) h.cell.styles.halign = "right"; },
+        }));
+    }
+
+    // Rodapé (e cabeçalho curto da 2ª página em diante).
+    const total = doc.getNumberOfPages();
+    for (let i = 1; i <= total; i++) {
+        doc.setPage(i);
+        if (i > 1) {
+            fonte(8, "bold"); cor(TINTA); doc.text("GC Transportes", M, 11);
+            const larg = doc.getTextWidth("GC Transportes");
+            fonte(8); cor(CINZA); doc.text(T(titulo), M + larg + 3, 11);
+        }
+        doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.setLineWidth(0.2); doc.line(M, H - 10, W - M, H - 10);
+        fonte(7); cor(CINZA);
+        doc.text(T(`GC Transportes · ${titulo} · gerado em ${geradoEm.data} às ${geradoEm.hora}`), M, H - 6);
+        doc.text(`Página ${i} de ${total}`, W - M, H - 6, { align: "right" });
+        fonte(6.5); cor(CLARO); doc.text("XMTT Systems", W / 2, H - 6, { align: "center" });
+    }
+    return doc;
+}
+
+async function _cstPdf() {
+    const btn = _cstEl("cst-pdf");
+    btn.disabled = true;
+    const texto = btn.textContent;
+    btn.textContent = "Gerando PDF…";
+    try {
+        const [JsPDF, foto] = await Promise.all([_cstPdfLib(), _cstFotoParaPdf()]);
+        const dados = cstDadosPdf(_cst, _cstFiltro.cidade);
+        const doc = _cstMontarPdf(JsPDF, dados, foto, cstDataHora(new Date().toISOString()));
+        const hoje = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+        const nome = (dados.titulo + (dados.cidade ? " - " + dados.cidade : "")).replace(/[\\/:*?"<>|]/g, "-");
+        doc.save(`${nome} - ${hoje}.pdf`);
+    } catch (e) {
+        _cstAviso(e.message || "Não deu pra gerar o PDF.", { erro: true });
+    } finally {
+        btn.disabled = false;
+        btn.textContent = texto;
+    }
+}
+
 // ───── Copiar ─────
 
 async function _cstCopiar(texto) {
@@ -1114,7 +1399,10 @@ function _cstIniciar() {
         _cstFiltros();
         _cstRenderGrade();
     };
-    _cstEl("cst-f-cidade").onchange = (ev) => { _cstFiltro.cidade = ev.target.value; _cstFiltros(); _cstRenderGrade(); };
+    _cstEl("cst-cidades").addEventListener("click", (ev) => {
+        const b = ev.target.closest("button[data-cidade]");
+        if (b) _cstEscolherCidade(b.dataset.cidade);
+    });
     _cstEl("cst-t-filtros").onclick = () => _cstAlternar("ver-filtros", "cst-t-filtros");
     _cstEl("cst-t-mais").onclick = () => _cstAlternar("ver-mais", "cst-t-mais");
     for (const b of _cstEl("cst-abas").querySelectorAll("button")) b.onclick = () => _cstTrocarAba(b.dataset.aba);
@@ -1133,6 +1421,7 @@ function _cstIniciar() {
         } catch (e) { _cstAviso(e.message, { erro: true }); }
     };
     _cstEl("cst-relatorio").onclick = _cstRelatorio;
+    _cstEl("cst-pdf").onclick = _cstPdf;
     _cstEl("cst-importar").onclick = _cstAbrirImportar;
     _cstEl("cst-motorista-editar").onclick = _cstAbrirMotorista;
     _cstEl("cst-copiar-motorista").onclick = () => _cstCopiar(_cstEnderecoDoLink(_cst.codigo_motorista));

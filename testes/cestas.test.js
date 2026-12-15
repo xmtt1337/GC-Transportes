@@ -7,7 +7,10 @@
 //   - porcentagem com duas casas, que só dá 100,00% quando acabou mesmo;
 //   - o relatório leva a linha inteira da planilha + a baixa, e marca a baixa sem localização;
 //   - planilha com uma aba por cidade junta tudo, com o nome da aba numa coluna;
-//   - CEP que o Excel guardou como número volta com o zero da frente.
+//   - CEP que o Excel guardou como número volta com o zero da frente;
+//   - botões de cidade com quanto falta em cada; o PDF separa entregues (na ordem da baixa) e
+//     pendentes por cidade, com o endereço do lugar da baixa, e não leva caractere que a fonte
+//     do PDF não tem.
 //
 // Script carregado sozinho num contexto isolado. Pessoas e endereços inventados (TESTE).
 
@@ -36,6 +39,11 @@ const ACESSOR = `
   linkEndereco: cstLinkEndereco,
   guardarListaLocal: cstGuardarListaLocal,
   juntarAbas: cstJuntarAbas,
+  nomeCidade: cstNomeCidade,
+  resumo: cstResumo,
+  cidades: cstCidades,
+  pdfTexto: cstPdfTexto,
+  dadosPdf: cstDadosPdf,
 };`;
 
 function carregar() {
@@ -273,4 +281,85 @@ test("mapa: quadrinhos do OpenStreetMap vão com a origem como Referer (sem isso
   // A página continua sem Referer (o código do link não sai); só o mapa manda a origem.
   assert.match(html, /<meta name="referrer" content="no-referrer">/);
   assert.match(js, /tile\.openstreetmap\.org[\s\S]{0,200}referrerPolicy: "strict-origin"/);
+});
+
+const J = (x) => JSON.parse(JSON.stringify(x));
+
+test("cidade: nome bonito pra mostrar, sem mexer no que já tem minúscula", () => {
+  const c = carregar();
+  assert.strictEqual(c.nomeCidade("SANTA CECÍLIA"), "Santa Cecília");
+  assert.strictEqual(c.nomeCidade("SÃO JOSÉ DO CEDRO"), "São José do Cedro");
+  assert.strictEqual(c.nomeCidade("Caçador"), "Caçador");
+  assert.strictEqual(c.nomeCidade(""), "");
+});
+
+test("botões de cidade: uma por cidade com quanto falta; com uma cidade só não tem botão", () => {
+  const c = carregar();
+  const e = (id, cidade, baixa) => ({ id, campos: { nome: "X TESTE", cidade }, baixa_id: baixa || null });
+  const lista = [e(1, "CIDADE B"), e(2, "CIDADE A", 9), e(3, "CIDADE A"), e(4, "CIDADE B", 8)];
+  assert.deepStrictEqual(J(c.cidades(lista)), [
+    { valor: "CIDADE A", nome: "Cidade A", total: 2, ok: 1, pend: 1, pct: "50,00%" },
+    { valor: "CIDADE B", nome: "Cidade B", total: 2, ok: 1, pend: 1, pct: "50,00%" },
+  ]);
+  assert.deepStrictEqual(J(c.cidades([e(1, "CIDADE A"), e(2, "CIDADE A")])), []);
+  assert.deepStrictEqual(J(c.resumo(lista)), { total: 4, ok: 2, pend: 2, pct: "50,00%" });
+});
+
+test("texto do PDF: aspas curvas, travessão e reticências viram simples; acento fica; emoji vira ?", () => {
+  const c = carregar();
+  assert.strictEqual(c.pdfTexto("Rua \u201cA\u201d \u2013 São João\u2026 \u{1F600}"), 'Rua "A" - São João... ?');
+  assert.strictEqual(c.pdfTexto(null), "");
+});
+
+test("dados do PDF: entregues por cidade na ordem da baixa, com o lugar da baixa; pendentes na ordem da planilha", () => {
+  const c = carregar();
+  const estado = {
+    nome: "Cestas TESTE",
+    motorista: { nome: "Motorista TESTE" },
+    entregas: [
+      { id: 1, ordem: 1, campos: { nome: "Fulano TESTE", endereco: "Rua A", numero: "1", bairro: "Centro", cidade: "CIDADE A" }, baixa_id: 6 },
+      { id: 2, ordem: 2, campos: { nome: "Ciclana TESTE", endereco: "Rua B", numero: "2", cidade: "CIDADE A" }, baixa_id: 5 },
+      { id: 3, ordem: 3, campos: { nome: "Beltrano TESTE", complemento: "PORTARIA TESTE", cidade: "CIDADE B", cep: "01403010" }, baixa_id: null },
+      { id: 4, ordem: 4, campos: { nome: "Maria TESTE", endereco: "Rua C", numero: "3", cidade: "CIDADE B" }, baixa_id: 7 },
+    ],
+    baixas: [
+      { id: 5, recebedor_nome: "Rosa TESTE", recebedor_documento: "000", parentesco: "Cônjuge", motorista: "Motorista TESTE", lat: -26.7, lng: -51, precisao_m: 9, baixada_em: "2026-12-14T13:00:00Z", local_endereco: "Rua B, 2 - Centro, Cidade TESTE - SC" },
+      { id: 6, recebedor_nome: "Fulano TESTE", recebedor_documento: "111", parentesco: "Própria pessoa", motorista: "Motorista TESTE", lat: null, lng: null, precisao_m: null, baixada_em: "2026-12-14T14:00:00Z" },
+      { id: 7, recebedor_nome: "Porteiro TESTE", recebedor_documento: "222", parentesco: "Portaria", motorista: "Motorista TESTE", lat: -26.8, lng: -51.1, precisao_m: null, baixada_em: "2026-12-14T12:00:00Z", local_endereco: null },
+    ],
+  };
+  const d = J(c.dadosPdf(estado, ""));
+  assert.strictEqual(d.titulo, "Cestas TESTE");
+  assert.strictEqual(d.motorista, "Motorista TESTE");
+  assert.deepStrictEqual(d.resumo, { total: 4, ok: 3, pend: 1, pct: "75,00%" });
+  assert.deepStrictEqual(d.cidades.map((x) => x.nome), ["Cidade A", "Cidade B"]);
+  assert.deepStrictEqual(d.entregues.map((g) => [g.cidade, g.linhas.map((l) => l.num)]), [["Cidade A", [2, 1]], ["Cidade B", [4]]]);
+  const [l2, l1] = d.entregues[0].linhas;
+  assert.strictEqual(l2.local, "Rua B, 2 - Centro, Cidade TESTE - SC");
+  assert.strictEqual(l2.coordenadas, "-26.70000, -51.00000 · precisão 9 m");
+  assert.strictEqual(l2.link, "https://www.google.com/maps?q=-26.7,-51");
+  assert.strictEqual(l2.hora, "10:00");
+  assert.strictEqual(l1.local, "Sem localização");
+  assert.strictEqual(l1.semLocal, true);
+  assert.strictEqual(l1.endereco, "Rua A, 1 - Centro");
+  assert.strictEqual(d.entregues[1].linhas[0].local, "Endereço ainda não encontrado");
+  assert.strictEqual(d.semLocal, 1);
+  assert.deepStrictEqual(d.pendentes.map((g) => [g.cidade, g.linhas.map((l) => [l.num, l.endereco, l.cep])]), [["Cidade B", [[3, "PORTARIA TESTE", "01403-010"]]]]);
+
+  // Uma cidade só: título com a cidade, sem a tabela por cidade.
+  const so = J(c.dadosPdf(estado, "CIDADE A"));
+  assert.strictEqual(so.cidade, "Cidade A");
+  assert.deepStrictEqual(so.resumo, { total: 2, ok: 2, pend: 0, pct: "100,00%" });
+  assert.deepStrictEqual(so.cidades, []);
+  assert.deepStrictEqual(so.pendentes, []);
+});
+
+test("página: botões de cidade no topo (não mais escondidos em Filtros) e Baixar PDF", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "cestas.html"), "utf8");
+  const js = fs.readFileSync(path.join(__dirname, "..", "js", "cestas.js"), "utf8");
+  assert.match(html, /id="cst-cidades"/);
+  assert.doesNotMatch(html, /id="cst-f-cidade"/);
+  assert.match(html, /id="cst-pdf"[^>]*>Baixar PDF</);
+  // A cidade escolhida fica lembrada no aparelho, por lista.
+  assert.match(js, /"cestas_cidade_" \+ _cstCodigo/);
 });
