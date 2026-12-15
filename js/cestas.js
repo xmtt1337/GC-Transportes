@@ -140,8 +140,12 @@ function _cstXlsx() {
 function _cstMapaBase(L, div, centro, zoom) {
     const mapa = L.map(div, { zoomControl: true, attributionControl: true }).setView(centro, zoom);
     mapa.attributionControl.setPrefix(false);
+    // O OpenStreetMap recusa mapa pedido sem Referer ("Access blocked"), e a página inteira vai
+    // com no-referrer (o código do link não pode sair daqui). Nos quadrinhos do mapa vai só a
+    // origem (https://xmtt.com.br/), sem o ?l=.
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
+        referrerPolicy: "strict-origin",
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
     }).addTo(mapa);
     return mapa;

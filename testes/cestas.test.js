@@ -266,3 +266,11 @@ test("mesmo endereço: sem rua, entrega na portaria junta pelo ponto de referên
   // Rua tem preferência: o complemento não separa a mesma casa.
   assert.strictEqual(c.chaveEndereco({ endereco: "Rua A", numero: "1", complemento: "fundos" }), c.chaveEndereco({ endereco: "Rua A", numero: "1" }));
 });
+
+test("mapa: quadrinhos do OpenStreetMap vão com a origem como Referer (sem isso: Access blocked)", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "cestas.html"), "utf8");
+  const js = fs.readFileSync(path.join(__dirname, "..", "js", "cestas.js"), "utf8");
+  // A página continua sem Referer (o código do link não sai); só o mapa manda a origem.
+  assert.match(html, /<meta name="referrer" content="no-referrer">/);
+  assert.match(js, /tile\.openstreetmap\.org[\s\S]{0,200}referrerPolicy: "strict-origin"/);
+});
