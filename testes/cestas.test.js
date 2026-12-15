@@ -5,7 +5,9 @@
 //   - linha em branco ou de total não vira entrega;
 //   - "mesmo endereço" junta a casa com cestas de duas pessoas, e não junta ruas diferentes;
 //   - porcentagem com duas casas, que só dá 100,00% quando acabou mesmo;
-//   - o relatório leva a linha inteira da planilha + a baixa, e marca a baixa sem localização.
+//   - o relatório leva a linha inteira da planilha + a baixa, e marca a baixa sem localização;
+//   - planilha com uma aba por cidade junta tudo, com o nome da aba numa coluna;
+//   - CEP que o Excel guardou como número volta com o zero da frente.
 //
 // Script carregado sozinho num contexto isolado. Pessoas e endereços inventados (TESTE).
 
@@ -33,6 +35,7 @@ const ACESSOR = `
   relatorio: cstLinhasRelatorio,
   linkEndereco: cstLinkEndereco,
   guardarListaLocal: cstGuardarListaLocal,
+  juntarAbas: cstJuntarAbas,
 };`;
 
 function carregar() {
@@ -203,4 +206,46 @@ test("página: criar lista não pede login do sistema", () => {
   const js = fs.readFileSync(path.join(__dirname, "..", "js", "cestas.js"), "utf8");
   assert.doesNotMatch(html, /entre no sistema/i);
   assert.match(js, /"\/cestas\/nova"/);
+});
+
+test("juntar abas: uma aba por cidade vira uma tabela só, com a coluna Aba no fim", () => {
+  const c = carregar();
+  const aoa = c.juntarAbas([
+    { nome: "CIDADE A", aoa: [
+      ["Relação TESTE"], [],
+      ["Nome", "Endereço", "Número", "Ponto Referência"],
+      ["Fulano TESTE", "Rua A TESTE", "10", "Perto da praça"],
+      ["", "", "", ""],
+      ["Beltrano TESTE", "Rua B TESTE", "20", ""],
+    ] },
+    { nome: "VAZIA", aoa: [["", ""], []] },
+    // Colunas em outra ordem e uma a mais: casa pelo nome e a nova vai pro fim.
+    { nome: "CIDADE B", aoa: [
+      ["Endereço", "Nome", "Número", "CEP"],
+      ["Rua C TESTE", "Ciclano TESTE", "30", "1403010"],
+    ] },
+  ]);
+  assert.deepStrictEqual([...aoa[0]], ["Nome", "Endereço", "Número", "Ponto Referência", "CEP", "Aba"]);
+  assert.strictEqual(aoa.length, 4);
+  assert.deepStrictEqual([...aoa[1]], ["Fulano TESTE", "Rua A TESTE", "10", "Perto da praça", "", "CIDADE A"]);
+  assert.deepStrictEqual([...aoa[3]], ["Ciclano TESTE", "Rua C TESTE", "30", "", "1403010", "CIDADE B"]);
+
+  const mapa = { ...c.sugerir(c.colunas(aoa[0])), cidade: 5 };
+  assert.strictEqual(mapa.complemento, 3, "Ponto Referência vai pro complemento");
+  const { linhas } = c.montar(aoa, 0, mapa);
+  assert.strictEqual(linhas.length, 3);
+  assert.strictEqual(linhas[0].campos.cidade, "CIDADE A");
+  assert.strictEqual(linhas[0].campos.complemento, "Perto da praça");
+  assert.strictEqual(linhas[2].campos.cidade, "CIDADE B");
+  assert.strictEqual(linhas[2].campos.cep, "01403010", "CEP de 7 dígitos ganha o zero da frente");
+});
+
+test("página: motorista da lista (nome e foto) no topo, editável só pela gestão", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "cestas.html"), "utf8");
+  const js = fs.readFileSync(path.join(__dirname, "..", "js", "cestas.js"), "utf8");
+  assert.match(html, /id="cst-motorista-foto"/);
+  assert.match(html, /id="cst-motorista-editar"/);
+  assert.match(js, /_cstEl\("cst-motorista-editar"\)\.hidden = !gestao/);
+  // A foto mora no servidor, nunca no repositório público.
+  assert.match(js, /_cstLinkLista\("\/foto"\)/);
 });

@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="img/favicon-xm.svg?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-xm-32.png?v=3">
-<link rel="stylesheet" href="cestas.css?v=20261214b">
+<link rel="stylesheet" href="cestas.css?v=20261214c">
 </head>
 <body>
 
@@ -57,6 +57,10 @@
 
     <!-- Com código: a lista -->
     <section id="cst-lista" hidden>
+        <div class="cst-motorista" id="cst-motorista" hidden>
+            <img id="cst-motorista-foto" alt="" hidden>
+            <div><span class="cst-num-rot">Motorista</span><b id="cst-motorista-nome"></b></div>
+        </div>
         <div class="cst-resumo">
             <span><span class="cst-num" id="cst-n-total">0</span><span class="cst-num-rot">cestas</span></span>
             <span><span class="cst-num ok" id="cst-n-ok">0</span><span class="cst-num-rot">entregues</span></span>
@@ -89,6 +93,7 @@
                 <button type="button" class="cst-link" id="cst-relatorio">Baixar relatório</button>
                 <button type="button" class="cst-link" id="cst-copiar-motorista" hidden>Copiar link do motorista</button>
                 <button type="button" class="cst-link" id="cst-importar" hidden>Importar planilha</button>
+                <button type="button" class="cst-link" id="cst-motorista-editar" hidden>Motorista da lista</button>
                 <button type="button" class="cst-link" id="cst-renomear" hidden>Renomear</button>
             </div>
         </div>
@@ -136,7 +141,7 @@
     <span>XMTT Systems</span>
 </footer>
 
-<script src="js/cestas-regras.js?v=20261214b"></script>
-<script src="js/cestas.js?v=20261214b"></script>
+<script src="js/cestas-regras.js?v=20261214c"></script>
+<script src="js/cestas.js?v=20261214c"></script>
 </body>
 </html>

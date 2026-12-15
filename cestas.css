@@ -34,6 +34,13 @@ input, select, button, textarea { font: inherit; color: inherit; border-radius: 
 
 main { flex: 1; width: 100%; max-width: 1480px; margin: 0 auto; padding: 16px 20px 96px; }
 
+/* ───── Motorista da lista ───── */
+.cst-motorista { display: flex; align-items: center; gap: 12px; padding: 2px 0 14px; }
+.cst-motorista img { width: 52px; height: 52px; object-fit: cover; border: 1px solid #d5d8dc; background: #f4f5f6; }
+.cst-motorista .cst-num-rot { display: block; margin-left: 0; font-size: 11px; }
+.cst-motorista b { font-size: 16px; }
+.cst-foto-previa { width: 140px; height: 140px; object-fit: cover; border: 1px solid #d5d8dc; display: block; margin-bottom: 8px; background: #f4f5f6; }
+
 /* ───── Resumo ───── */
 .cst-resumo { display: flex; align-items: baseline; gap: 28px; flex-wrap: wrap; padding: 4px 0 10px; }
 .cst-num { font-size: 22px; font-weight: 600; }
@@ -200,6 +207,9 @@ table.cst-previa { width: 100%; border-collapse: collapse; font-size: 12px; }
     .cst-papel { font-size: 10px; padding: 1px 5px; }
     main { padding: 10px 12px 120px; }
 
+    .cst-motorista { padding: 0 0 10px; gap: 10px; }
+    .cst-motorista img { width: 44px; height: 44px; }
+    .cst-motorista b { font-size: 15px; }
     .cst-resumo { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0; padding: 2px 0 8px; }
     .cst-resumo > span { display: flex; flex-direction: column; }
     .cst-num { font-size: 20px; line-height: 1.2; }

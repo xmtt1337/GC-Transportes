@@ -8,7 +8,7 @@ const CST_CAMPOS = [
     { id: "nome",        rotulo: "Destinatário", chaves: ["destinatario", "nome", "colaborador", "funcionario", "beneficiario", "cliente", "favorecido", "nomecompleto"] },
     { id: "endereco",    rotulo: "Endereço",     chaves: ["endereco", "logradouro", "rua", "end", "enderecocompleto"] },
     { id: "numero",      rotulo: "Número",       chaves: ["numero", "n", "no", "num", "nro"] },
-    { id: "complemento", rotulo: "Complemento",  chaves: ["complemento", "compl", "comp"] },
+    { id: "complemento", rotulo: "Complemento",  chaves: ["complemento", "compl", "comp", "pontoreferencia", "pontodereferencia", "referencia"] },
     { id: "bairro",      rotulo: "Bairro",       chaves: ["bairro"] },
     { id: "cidade",      rotulo: "Cidade",       chaves: ["cidade", "municipio"] },
     { id: "cep",         rotulo: "CEP",          chaves: ["cep"] },
@@ -104,7 +104,9 @@ function cstMontarLinhas(aoa, idxCabecalho, mapa) {
         for (const campo of CST_CAMPOS) {
             const i = mapa[campo.id];
             if (i === undefined || i === null || i === "") continue;
-            const v = cstTexto(linha[Number(i)]);
+            let v = cstTexto(linha[Number(i)]);
+            // CEP guardado como número no Excel perde o zero da frente (São Paulo: 01403-010 vira 1403010).
+            if (campo.id === "cep" && /^\d{7}$/.test(v)) v = "0" + v;
             if (v) campos[campo.id] = v;
         }
         if (!campos.nome && !campos.endereco) continue;
@@ -113,6 +115,37 @@ function cstMontarLinhas(aoa, idxCabecalho, mapa) {
         linhas.push({ campos, dados });
     }
     return { colunas, linhas };
+}
+
+// Planilha com uma aba por cidade: junta todas numa tabela só. Cada aba acha a própria linha
+// dos títulos e as colunas casam pelo nome (aba com coluna a mais acrescenta no fim). A última
+// coluna, "Aba", leva o nome da aba — a tela usa ela como cidade (uma aba por cidade).
+function cstJuntarAbas(abas) {
+    const cabecalho = [];
+    const linhas = [];
+    for (const aba of abas) {
+        const aoa = aba.aoa || [];
+        if (!aoa.some((l) => (l || []).some((c) => cstTexto(c)))) continue;
+        const idx = cstAcharCabecalho(aoa);
+        const cols = cstColunas(aoa[idx]);
+        const destino = cols.map((col) => {
+            let i = cabecalho.indexOf(col);
+            if (i < 0) { cabecalho.push(col); i = cabecalho.length - 1; }
+            return i;
+        });
+        for (let r = idx + 1; r < aoa.length; r++) {
+            const linha = aoa[r] || [];
+            if (!linha.some((c) => cstTexto(c))) continue;
+            const nova = [];
+            destino.forEach((d, i) => { nova[d] = linha[i] == null ? "" : linha[i]; });
+            nova.aba = aba.nome;
+            linhas.push(nova);
+        }
+    }
+    const iAba = cabecalho.length;
+    const total = iAba + 1;
+    const fixa = (l) => { const o = []; for (let i = 0; i < total; i++) o[i] = l[i] == null ? "" : l[i]; o[iAba] = l.aba; return o; };
+    return [cabecalho.concat(["Aba"])].concat(linhas.map(fixa));
 }
 
 // "Rua A, 10 - Apto 2" (sem bairro e cidade, que têm coluna própria na grade).

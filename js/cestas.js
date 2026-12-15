@@ -294,6 +294,8 @@ function _cstAplicar(d) {
     _cstEl("cst-importar").hidden = !gestao;
     _cstEl("cst-renomear").hidden = !gestao;
     _cstEl("cst-copiar-motorista").hidden = !gestao || !d.codigo_motorista;
+    _cstEl("cst-motorista-editar").hidden = !gestao;
+    _cstMotoristaTopo();
     // Link da gestão aberto aqui: a lista passa a aparecer em "Listas deste aparelho".
     if (gestao && d.codigo_motorista) _cstLembrarLista({ nome: d.nome, codigo_gestao: _cstCodigo, codigo_motorista: d.codigo_motorista });
     _cstEl("cst-carregando").hidden = true;
@@ -488,7 +490,7 @@ function _cstAbrirBaixa() {
     const entregas = ids.map((id) => _cstPorId[id]).sort((a, b) => a.ordem - b.ordem);
     const nomes = [...new Set(entregas.map((e) => cstTexto((e.campos || {}).nome)).filter(Boolean))];
     const motoristas = cstValores(_cst.entregas, "motorista");
-    const motoristaSalvo = localStorage.getItem("cestas_motorista") || _cstFiltro.motorista || "";
+    const motoristaSalvo = localStorage.getItem("cestas_motorista") || _cstFiltro.motorista || (_cst.motorista && _cst.motorista.nome) || "";
 
     const itens = entregas.map((e) => {
         const c = e.campos || {};
@@ -700,6 +702,105 @@ function _cstAbrirDetalhe(e) {
     if (btn) btn.onclick = () => _cstDesfazer(b.id);
 }
 
+// ───── Motorista da lista (nome e foto no topo) ─────
+
+function _cstFotoUrl(v) {
+    return _cstUrl(_cstLinkLista("/foto")) + "&v=" + encodeURIComponent(v);
+}
+
+function _cstMotoristaTopo() {
+    const m = (_cst && _cst.motorista) || {};
+    const caixa = _cstEl("cst-motorista");
+    caixa.hidden = !m.nome && !m.foto_v;
+    _cstEl("cst-motorista-nome").textContent = m.nome || "";
+    const img = _cstEl("cst-motorista-foto");
+    if (m.foto_v) {
+        const url = _cstFotoUrl(m.foto_v);
+        if (img.getAttribute("src") !== url) img.src = url;
+        img.alt = m.nome || "Motorista";
+        img.hidden = false;
+    } else {
+        img.hidden = true;
+        img.removeAttribute("src");
+    }
+}
+
+// Reduz a foto no aparelho antes de mandar (o servidor aceita até 400 KB): quadrado de 320 px,
+// recortado no centro, em JPEG.
+function _cstReduzirFoto(arquivo) {
+    return new Promise((ok, falha) => {
+        const leitor = new FileReader();
+        leitor.onerror = () => falha(new Error("Não deu pra ler a foto."));
+        leitor.onload = () => {
+            const img = new Image();
+            img.onerror = () => falha(new Error("Este arquivo não é uma foto."));
+            img.onload = () => {
+                const lado = 320;
+                const menor = Math.min(img.width, img.height);
+                const tela = document.createElement("canvas");
+                tela.width = lado; tela.height = lado;
+                tela.getContext("2d").drawImage(img, (img.width - menor) / 2, (img.height - menor) / 2, menor, menor, 0, 0, lado, lado);
+                ok(tela.toDataURL("image/jpeg", 0.85));
+            };
+            img.src = leitor.result;
+        };
+        leitor.readAsDataURL(arquivo);
+    });
+}
+
+function _cstAbrirMotorista() {
+    const m = _cst.motorista || {};
+    let fotoNova; // undefined = mantém, "" = tira, data URL = troca
+    _cstPainel({
+        titulo: "Motorista da lista",
+        corpo: `
+            <p class="cst-texto">Aparece no topo da página, nos dois links, e já vem preenchido na baixa.</p>
+            <label class="cst-campo"><span>Nome</span><input id="cst-m-nome" maxlength="80" autocomplete="off" value="${_cstEsc(m.nome || "")}"></label>
+            <div class="cst-secao">Foto</div>
+            <img class="cst-foto-previa" id="cst-m-previa" alt=""${m.foto_v ? ` src="${_cstEsc(_cstFotoUrl(m.foto_v))}"` : " hidden"}>
+            <div class="cst-mapa-info">
+                <label class="cst-link">Escolher foto<input type="file" id="cst-m-arquivo" accept="image/*" hidden></label>
+                <button type="button" class="cst-link perigo" id="cst-m-tirar"${m.foto_v ? "" : " hidden"}>Remover foto</button>
+            </div>
+            <div class="cst-erro" id="cst-m-erro"></div>`,
+        pe: '<button type="button" class="cst-btn" id="cst-m-salvar">Salvar</button><button type="button" class="cst-btn neutro" id="cst-m-cancelar">Cancelar</button>',
+    });
+    const previa = _cstEl("cst-m-previa");
+    _cstEl("cst-m-cancelar").onclick = _cstFecharPainel;
+    _cstEl("cst-m-arquivo").onchange = async (ev) => {
+        const arq = ev.target.files && ev.target.files[0];
+        if (!arq) return;
+        try {
+            fotoNova = await _cstReduzirFoto(arq);
+            previa.src = fotoNova;
+            previa.hidden = false;
+            _cstEl("cst-m-tirar").hidden = false;
+            _cstEl("cst-m-erro").textContent = "";
+        } catch (e) { _cstEl("cst-m-erro").textContent = e.message; }
+    };
+    _cstEl("cst-m-tirar").onclick = () => {
+        fotoNova = "";
+        previa.hidden = true;
+        previa.removeAttribute("src");
+        _cstEl("cst-m-tirar").hidden = true;
+    };
+    _cstEl("cst-m-salvar").onclick = async () => {
+        const btn = _cstEl("cst-m-salvar");
+        btn.disabled = true;
+        try {
+            const corpo = { nome: _cstEl("cst-m-nome").value.trim() };
+            if (fotoNova !== undefined) corpo.foto = fotoNova;
+            await _cstPedir("POST", _cstLinkLista("/motorista"), corpo);
+            _cstFecharPainel();
+            _cstAviso("Motorista da lista salvo.");
+            await _cstCarregar();
+        } catch (e) {
+            btn.disabled = false;
+            _cstEl("cst-m-erro").textContent = e.message;
+        }
+    };
+}
+
 // ───── Mapa geral ─────
 
 async function _cstMapaGeral() {
@@ -763,6 +864,7 @@ function _cstAbrirImportar() {
     _cstEl("cst-i-cancelar").onclick = _cstFecharPainel;
 
     const erro = (t) => { _cstEl("cst-i-erro").textContent = t || ""; };
+    // aba = -1: todas as abas juntas (cada aba uma cidade), com a coluna "Aba" no fim.
     let estado = { aba: 0, cab: 0, mapa: {} };
 
     function linhasAtuais() {
@@ -775,10 +877,10 @@ function _cstAbrirImportar() {
         const opcoesColuna = (campo) => `<option value="">— não tem —</option>` +
             colunas.map((col, i) => `<option value="${i}"${String(estado.mapa[campo]) === String(i) ? " selected" : ""}>${_cstEsc(col)}</option>`).join("");
         const abas = livro.SheetNames.length > 1
-            ? `<label class="cst-campo"><span>Aba</span><select id="cst-i-aba">${livro.SheetNames.map((n, i) => `<option value="${i}"${i === estado.aba ? " selected" : ""}>${_cstEsc(n)}</option>`).join("")}</select></label>`
+            ? `<label class="cst-campo"><span>Aba</span><select id="cst-i-aba"><option value="-1"${estado.aba === -1 ? " selected" : ""}>Todas as abas (${livro.SheetNames.length})</option>${livro.SheetNames.map((n, i) => `<option value="${i}"${i === estado.aba ? " selected" : ""}>${_cstEsc(n)}</option>`).join("")}</select></label>`
             : "";
         const maxCab = Math.min(aoa.length, 15);
-        const cabSel = `<label class="cst-campo"><span>Linha dos títulos</span><select id="cst-i-cab">${Array.from({ length: maxCab }, (_, i) =>
+        const cabSel = estado.aba === -1 ? "" : `<label class="cst-campo"><span>Linha dos títulos</span><select id="cst-i-cab">${Array.from({ length: maxCab }, (_, i) =>
             `<option value="${i}"${i === estado.cab ? " selected" : ""}>Linha ${i + 1}: ${_cstEsc((aoa[i] || []).filter((x) => cstTexto(x)).slice(0, 4).join(" | ").slice(0, 70))}</option>`).join("")}</select></label>`;
         const previa = montado.linhas.slice(0, 6);
         const colsPrevia = CST_CAMPOS.filter((f) => estado.mapa[f.id] !== undefined && estado.mapa[f.id] !== "").slice(0, 7);
@@ -795,7 +897,7 @@ function _cstAbrirImportar() {
 
         const abaSel = _cstEl("cst-i-aba");
         if (abaSel) abaSel.onchange = () => { lerAba(Number(abaSel.value)); };
-        _cstEl("cst-i-cab").onchange = (ev) => {
+        if (_cstEl("cst-i-cab")) _cstEl("cst-i-cab").onchange = (ev) => {
             estado.cab = Number(ev.target.value);
             estado.mapa = cstSugerirMapeamento(cstColunas(aoa[estado.cab]));
             desenhar();
@@ -814,11 +916,22 @@ function _cstAbrirImportar() {
 
     function lerAba(i) {
         const XLSX = window.XLSX;
+        const ler = (nome) => XLSX.utils.sheet_to_json(livro.Sheets[nome], { header: 1, raw: false, defval: "" });
         estado.aba = i;
-        aoa = XLSX.utils.sheet_to_json(livro.Sheets[livro.SheetNames[i]], { header: 1, raw: false, defval: "" });
-        if (!aoa.length) { _cstEl("cst-i-ajuste").innerHTML = ""; erro("Esta aba está vazia."); return; }
-        estado.cab = cstAcharCabecalho(aoa);
-        estado.mapa = cstSugerirMapeamento(cstColunas(aoa[estado.cab]));
+        if (i === -1) {
+            aoa = cstJuntarAbas(livro.SheetNames.map((nome) => ({ nome, aoa: ler(nome) })));
+            if (aoa.length < 2) { _cstEl("cst-i-ajuste").innerHTML = ""; erro("As abas estão vazias."); return; }
+            estado.cab = 0;
+            const colunas = cstColunas(aoa[0]);
+            estado.mapa = cstSugerirMapeamento(colunas);
+            // Uma aba por cidade: o nome da aba vale mais que a coluna Cidade digitada à mão.
+            estado.mapa.cidade = colunas.length - 1;
+        } else {
+            aoa = ler(livro.SheetNames[i]);
+            if (!aoa.length) { _cstEl("cst-i-ajuste").innerHTML = ""; erro("Esta aba está vazia."); return; }
+            estado.cab = cstAcharCabecalho(aoa);
+            estado.mapa = cstSugerirMapeamento(cstColunas(aoa[estado.cab]));
+        }
         desenhar();
     }
 
@@ -840,7 +953,7 @@ function _cstAbrirImportar() {
                 livro = XLSX.read(buf, { type: "array" });
             }
             _cstEl("cst-i-zona").firstChild.textContent = "Trocar a planilha";
-            lerAba(0);
+            lerAba(livro.SheetNames.length > 1 ? -1 : 0);
         } catch (e) {
             erro("Não deu pra ler esta planilha. " + (e.message || ""));
         }
@@ -1017,6 +1130,7 @@ function _cstIniciar() {
     };
     _cstEl("cst-relatorio").onclick = _cstRelatorio;
     _cstEl("cst-importar").onclick = _cstAbrirImportar;
+    _cstEl("cst-motorista-editar").onclick = _cstAbrirMotorista;
     _cstEl("cst-copiar-motorista").onclick = () => _cstCopiar(_cstEnderecoDoLink(_cst.codigo_motorista));
     _cstEl("cst-renomear").onclick = async () => {
         const nome = prompt("Nome da lista:", _cst.nome);
