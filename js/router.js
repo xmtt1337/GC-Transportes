@@ -25,6 +25,7 @@ const _ROTAS = {
     "Performance/PorDia":            () => abrirEntPerformance(),
     "PODShopee/Semanal":             () => abrirPodSemanal(),
     "TorreControle/Shopee/POD":      () => abrirPodSemanal(null, "TorreControle/Shopee/POD"),
+    "TorreControle/Shopee/Conferidos": () => abrirTorreConferidosShopee(),
     "CriarAT":                       () => abrirSolicitarAT(),
     // Rota de quando era Atribuições → Solicitar AT: mantida pra link salvo não quebrar.
     "Atribuicoes/SolicitarAT":       () => abrirSolicitarAT(),
@@ -248,6 +249,7 @@ const _TELA_ROTAS = {
     "tela-torre-na-rua":            "TorreControle/NaRua",
     "tela-torre-pacotes-faltantes": "TorreControle/PacotesFaltantes",
     "tela-torre-transferencias":    "TorreControle/Transferencias",
+    "tela-torre-conferidos-shopee": "TorreControle/Shopee/Conferidos",
     "tela-transferencia-nova":      "Transferencias/Nova",
     "tela-transferencia-historico": "Transferencias/Historico",
     "tela-motorista-buscar":        "DevolucoesMotorista/Buscar",

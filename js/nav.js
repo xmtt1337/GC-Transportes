@@ -41,6 +41,7 @@ const _TELA_TITULOS = {
     // Sem entrada aqui o cabeçalho fica com o nome da tela anterior (abrir a Conferência dos
     // entregadores depois de Atribuições mostrava "Shopee — Atribuições").
     "tela-shopee-conf-entregadores": "Conferência dos entregadores",
+    "tela-torre-conferidos-shopee": "Shopee — Conferidos x Shopee",
     "tela-macros":               "Macros",
     "tela-empresas":             "Empresas",
     "tela-bipagens":             "Separação",

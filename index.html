@@ -399,6 +399,7 @@ if (_BASE) {
                 </li>
                 <ul class="sub-sub-submenu" id="grupo-torre-shopee">
                     <li><a href="#" data-rota="TorreControle/NaRua/Shopee" onclick="abrirTorreNaRua(event,'shopee')">Na Rua</a></li>
+                    <li><a href="#" data-rota="TorreControle/Shopee/Conferidos" onclick="abrirTorreConferidosShopee(event)">Conferidos x Shopee</a></li>
                     <li><a href="#" data-rota="Shopee/Stuck" onclick="abrirShopeeStuck(event)">Stuck — Planilha Andre</a></li>
                     <li><a href="#" data-rota="Shopee/Stuck/Backlog" onclick="abrirShopeeStuckBacklog(event)">Stuck — Backlog</a></li>
                     <li data-roles="dev diretor"><a href="#" data-rota="TorreControle/Shopee/POD" onclick="abrirPodSemanal(event,'TorreControle/Shopee/POD')">POD</a></li>
@@ -4748,6 +4749,19 @@ if (_BASE) {
             </div>
         </div><!-- /tela-torre-transferencias -->
 
+        <!-- TELA TORRE DE CONTROLE › SHOPEE › CONFERIDOS X SHOPEE (15/12/2026): o que o entregador conferiu
+             no app e o último disparo da Shopee (webhook) de cada pacote — sem movimentação, em rota sem
+             baixa, insucesso, entregue. js/torre-conferidos-shopee.js -->
+        <div id="tela-torre-conferidos-shopee" class="view tela-full">
+            <div class="fech-header">
+                <div style="font-size:15px;font-weight:700;color:#e2e8f0">Conferidos x Shopee</div>
+            </div>
+            <div class="fech-body">
+                <div class="cft-barra" id="tcs-barra" style="margin:0 0 14px"></div>
+                <div id="tcs-resultado"></div>
+            </div>
+        </div>
+
         <!-- TELA TORRE DE CONTROLE — NA RUA -->
         <!-- Hierarquia: um número que lidera, o apoio ao lado, os gráficos e só então a
              tabela. Antes eram quatro cards de peso igual — nenhum liderava, e a tela não
@@ -5091,9 +5105,9 @@ if (_BASE) {
 
 <script src="js/core.js?v=20261215a"></script>
 <script src="js/col-filtro.js?v=20261016c"></script>
-<script src="js/router.js?v=20261214b"></script>
+<script src="js/router.js?v=20261215a"></script>
 <script src="js/sidebar.js?v=20261210a"></script>
-<script src="js/nav.js?v=20261215b"></script>
+<script src="js/nav.js?v=20261215c"></script>
 <script src="js/bases.js?v=20261215a"></script>
 <script src="js/modulos.js?v=20261214a"></script>
 <script src="js/empresas.js?v=20261215a"></script>
@@ -5193,6 +5207,7 @@ if (_BASE) {
 <script src="js/planejamento-enquete.js?v=20261104c"></script>
 <script src="js/torre.js?v=30260812d"></script>
 <script src="js/torre-na-rua.js?v=20261102c"></script>
+<script src="js/torre-conferidos-shopee.js?v=20261215a"></script>
 <script src="js/shopee-na-rua.js?v=20261104c"></script>
 <script src="js/entregador-na-rua.js?v=20261104c"></script>
 <script src="js/entregador-performance.js?v=20261104c"></script>
