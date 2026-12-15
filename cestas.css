@@ -55,6 +55,11 @@ main { flex: 1; width: 100%; max-width: 1480px; margin: 0 auto; padding: 16px 20
 .cst-abas button + button { border-left: 1px solid #c9cdd2; }
 .cst-abas button.on { background: #1c1f23; color: #fff; }
 .cst-acoes { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
+/* No computador os filtros ficam soltos na mesma linha; no celular viram um bloco recolhido. */
+.cst-filtros { display: contents; }
+.cst-so-cel { display: none; }
+.cst-toggles { gap: 18px; justify-content: flex-end; }
+.cst-toggles .cst-link.on { color: #1c1f23; font-weight: 600; }
 
 /* Botão de ação = texto. O único cheio é o de confirmar a baixa. */
 .cst-link { background: none; border: 0; color: #1d4ed8; cursor: pointer; padding: 0; white-space: nowrap; }
@@ -184,29 +189,72 @@ table.cst-previa { width: 100%; border-collapse: collapse; font-size: 12px; }
 .leaflet-popup-content-wrapper { box-shadow: 0 1px 4px rgba(0,0,0,.25); }
 .leaflet-popup-content { margin: 10px 12px; font: 13px/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 
-/* ───── Celular ───── */
+/* ───── Celular ─────
+   O motorista quer ver as entregas logo: topo curto, filtros e opções recolhidos, Mapa e
+   Ligar como botões na própria linha. Campo com fonte 16 px: abaixo disso o iPhone dá zoom
+   ao tocar e a tela fica torta. */
 @media (max-width: 760px) {
-    .cst-topo { padding: 0 12px; gap: 10px; }
+    .cst-topo { padding: 0 12px; gap: 10px; height: 48px; }
     .cst-sep, .cst-titulo { display: none; }
-    .cst-topo-dir { gap: 10px; }
-    main { padding: 12px 12px 110px; }
-    .cst-resumo { gap: 18px; }
-    .cst-num { font-size: 19px; }
-    .cst-ferr input[type=search] { width: 100%; height: 40px; }
-    .cst-ferr select { flex: 1; height: 40px; }
-    .cst-acoes { margin-left: 0; width: 100%; gap: 20px; }
+    .cst-topo-dir { gap: 10px; font-size: 12px; }
+    .cst-papel { font-size: 10px; padding: 1px 5px; }
+    main { padding: 10px 12px 120px; }
+
+    .cst-resumo { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0; padding: 2px 0 8px; }
+    .cst-resumo > span { display: flex; flex-direction: column; }
+    .cst-num { font-size: 20px; line-height: 1.2; }
+    .cst-num-rot { margin-left: 0; font-size: 10px; }
+    .cst-barra { margin-bottom: 12px; }
+
+    .cst-ferr { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+    .cst-so-cel { display: flex; }
+    .cst-toggles .cst-link { font-size: 15px; padding: 6px 0; }
+    .cst-ferr input[type=search] { grid-column: 1 / -1; width: 100%; height: 44px; font-size: 16px; }
+    .cst-filtros { display: none; grid-column: 1 / -1; grid-template-columns: 1fr; gap: 8px; }
+    .cst-ferr.ver-filtros .cst-filtros { display: grid; }
+    .cst-filtros select { width: 100%; height: 44px; font-size: 16px; min-width: 0; }
+    .cst-acoes { display: none; grid-column: 1 / -1; margin-left: 0; flex-direction: column; align-items: flex-start; gap: 0; border-top: 1px solid #eceef0; border-bottom: 1px solid #eceef0; }
+    .cst-ferr.ver-mais .cst-acoes { display: flex; }
+    .cst-acoes .cst-link { font-size: 15px; padding: 10px 0; width: 100%; text-align: left; }
+    .cst-acoes .cst-link + .cst-link { border-top: 1px solid #eceef0; }
+
     .cst-grade .c-num, .cst-grade .c-end, .cst-grade .c-bairro, .cst-grade .c-cidade,
     .cst-grade .c-mot, .cst-grade .c-rec { display: none; }
     .cst-grade thead { display: none; }
-    .cst-grade td { padding: 10px 8px; }
-    .cst-cel { display: block; font-size: 13px; color: #3d434a; margin-top: 2px; }
+    .cst-grade td { padding: 12px 8px; }
+    .cst-grade td.c-sel { padding-left: 10px; }
+    .cst-grade td.c-dest b { font-size: 15px; }
+    .cst-cel { display: block; font-size: 14px; color: #3d434a; margin-top: 2px; }
+    .cst-so-pc { display: none; }
+    .cst-cel-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-top: 2px; }
+    .cst-cel-acoes a { font-size: 15px; padding: 6px 0 2px; }
     .cst-grade td.c-sit { text-align: right; white-space: nowrap; }
     .cst-grade input[type=checkbox] { width: 24px; height: 24px; }
     .cst-grade input[type=checkbox]:checked::after { left: 7px; top: 2px; width: 6px; height: 12px; }
-    .cst-selbar { padding: 10px 12px; gap: 14px; flex-wrap: wrap; }
-    .cst-selbar .cst-btn { flex: 1 0 100%; height: 46px; order: 9; }
+
+    .cst-selbar { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 18px; align-items: center; padding: 10px 12px; }
+    .cst-selbar .cst-link { font-size: 15px; padding: 4px 0; }
+    #cst-sel-endereco { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+    .cst-selbar .cst-btn { grid-column: 1 / -1; grid-row: 3; margin: 4px 0 0; height: 48px; font-size: 16px; }
+
     .cst-painel, .cst-painel.largo { width: 100%; border-left: 0; }
+    .cst-painel-corpo { padding: 14px 14px 20px; }
+    .cst-painel-pe { padding: 10px 14px; }
+    .cst-painel-pe .cst-btn { height: 48px; font-size: 16px; }
+    .cst-campo input, .cst-campo select { height: 46px; font-size: 16px; }
     .cst-mapeamento { grid-template-columns: 1fr; }
-    dl.cst-ficha { grid-template-columns: 120px 1fr; }
-    .cst-mapa-geral { height: calc(100dvh - 300px); }
+    dl.cst-ficha { grid-template-columns: 110px 1fr; }
+    .cst-mapa-geral { height: calc(100dvh - 260px); min-height: 300px; }
+    .cst-aviso { bottom: 130px; }
+
+    /* Listas viram blocos: nome em cima, o resto em linhas com rótulo. */
+    .cst-nova { flex-direction: column; }
+    .cst-nova input { width: 100%; height: 46px; font-size: 16px; }
+    .cst-nova .cst-btn { height: 48px; font-size: 16px; }
+    table.cst-cartoes tr { display: block; padding: 10px 12px; border-bottom: 1px solid #eceef0; }
+    table.cst-cartoes td { display: block; border: 0; padding: 3px 0; }
+    table.cst-cartoes td:first-child { font-size: 15px; padding-bottom: 6px; }
+    table.cst-cartoes td[data-rot]::before { content: attr(data-rot) " "; color: #5f6670; display: inline-block; min-width: 130px; }
+    table.cst-cartoes .cst-link, table.cst-cartoes a { font-size: 15px; padding: 4px 0; }
+    .cst-rodape { padding: 10px 12px; }
 }

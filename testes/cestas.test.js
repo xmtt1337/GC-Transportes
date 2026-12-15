@@ -32,6 +32,7 @@ const ACESSOR = `
   valores: cstValores,
   relatorio: cstLinhasRelatorio,
   linkEndereco: cstLinkEndereco,
+  guardarListaLocal: cstGuardarListaLocal,
 };`;
 
 function carregar() {
@@ -182,4 +183,24 @@ test("css: nada de canto arredondado (o do Leaflet é zerado)", () => {
   const css = fs.readFileSync(path.join(__dirname, "..", "cestas.css"), "utf8");
   const raios = css.match(/border-radius:\s*[^;]+/g) || [];
   for (const r of raios) assert.match(r, /border-radius:\s*0/);
+});
+
+test("listas deste aparelho: a aberta vai pro topo, sem repetir, e guarda a data da 1ª vez", () => {
+  const c = carregar();
+  let l = c.guardarListaLocal([], { nome: "Lista A TESTE", codigo_gestao: "gA", codigo_motorista: "mA", criada_em: "2026-12-10T12:00:00Z" });
+  l = c.guardarListaLocal(l, { nome: "Lista B TESTE", codigo_gestao: "gB", codigo_motorista: "mB" });
+  l = c.guardarListaLocal(l, { nome: "Lista A renomeada TESTE", codigo_gestao: "gA", codigo_motorista: "mA" });
+  assert.strictEqual(l.length, 2);
+  assert.strictEqual(l[0].codigo_gestao, "gA");
+  assert.strictEqual(l[0].nome, "Lista A renomeada TESTE");
+  assert.strictEqual(l[0].em, "2026-12-10T12:00:00Z");
+  // Sem código da gestão não entra.
+  assert.strictEqual(c.guardarListaLocal(l, { nome: "x" }).length, 2);
+});
+
+test("página: criar lista não pede login do sistema", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "cestas.html"), "utf8");
+  const js = fs.readFileSync(path.join(__dirname, "..", "js", "cestas.js"), "utf8");
+  assert.doesNotMatch(html, /entre no sistema/i);
+  assert.match(js, /"\/cestas\/nova"/);
 });

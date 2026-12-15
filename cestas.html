@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="img/favicon-xm.svg?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-xm-32.png?v=3">
-<link rel="stylesheet" href="cestas.css?v=20261214a">
+<link rel="stylesheet" href="cestas.css?v=20261214b">
 </head>
 <body>
 
@@ -35,27 +35,22 @@
 </header>
 
 <main>
-    <!-- Sem código no endereço: listas (com o login do sistema neste navegador) -->
+    <!-- Sem código no endereço: criar lista (sem login) e as listas deste aparelho -->
     <section id="cst-listas" hidden>
         <div class="cst-listas-caixa">
-            <div id="cst-listas-sem-login" hidden>
-                <p class="cst-texto">Abra o link que você recebeu para ver as entregas.</p>
-                <p class="cst-texto">Para criar uma lista nova, <a href="login.html">entre no sistema</a> neste navegador e volte a este endereço.</p>
-            </div>
-            <div id="cst-listas-com-login" hidden>
-                <div class="cst-secao">Nova lista</div>
-                <form class="cst-nova" id="cst-nova">
-                    <input type="text" id="cst-nova-nome" maxlength="80" placeholder="Ex.: Cestas Guararapes dezembro" required>
-                    <button type="submit" class="cst-btn">Criar</button>
-                </form>
-                <div class="cst-erro" id="cst-nova-erro"></div>
-                <div class="cst-secao">Listas</div>
-                <div class="cst-grade-caixa">
-                    <table class="cst-grade">
-                        <thead><tr><th>Lista</th><th>Entregues</th><th>Criada em</th><th>Link do motorista</th><th>Link da gestão</th></tr></thead>
-                        <tbody id="cst-listas-corpo"></tbody>
-                    </table>
-                </div>
+            <div class="cst-secao">Nova lista</div>
+            <form class="cst-nova" id="cst-nova">
+                <input type="text" id="cst-nova-nome" maxlength="80" placeholder="Ex.: Cestas Guararapes dezembro" required>
+                <button type="submit" class="cst-btn">Criar</button>
+            </form>
+            <div class="cst-erro" id="cst-nova-erro"></div>
+            <div class="cst-secao" id="cst-listas-titulo">Listas deste aparelho</div>
+            <p class="cst-texto" id="cst-listas-dica">As listas criadas ou abertas neste aparelho ficam aqui. Em outro aparelho, abra pelo link.</p>
+            <div class="cst-grade-caixa">
+                <table class="cst-grade cst-cartoes">
+                    <thead id="cst-listas-cab"></thead>
+                    <tbody id="cst-listas-corpo"></tbody>
+                </table>
             </div>
         </div>
     </section>
@@ -70,19 +65,26 @@
         </div>
         <div class="cst-barra"><div id="cst-barra"></div></div>
 
-        <div class="cst-ferr">
+        <!-- No celular, filtros e opções ficam recolhidos atrás de "Filtros" e "Mais". -->
+        <div class="cst-ferr" id="cst-ferr">
             <div class="cst-abas" id="cst-abas">
                 <button type="button" data-aba="entregas" class="on">Entregas</button>
                 <button type="button" data-aba="mapa">Mapa</button>
             </div>
+            <div class="cst-so-cel cst-toggles">
+                <button type="button" class="cst-link" id="cst-t-filtros">Filtros</button>
+                <button type="button" class="cst-link" id="cst-t-mais">Mais</button>
+            </div>
             <input type="search" id="cst-busca" placeholder="Buscar nome, endereço, documento" autocomplete="off">
-            <select id="cst-f-situacao">
-                <option value="pendentes">Pendentes</option>
-                <option value="entregues">Entregues</option>
-                <option value="todas">Todas</option>
-            </select>
-            <select id="cst-f-motorista" hidden></select>
-            <select id="cst-f-cidade" hidden></select>
+            <div class="cst-filtros">
+                <select id="cst-f-situacao">
+                    <option value="pendentes">Pendentes</option>
+                    <option value="entregues">Entregues</option>
+                    <option value="todas">Todas</option>
+                </select>
+                <select id="cst-f-motorista" hidden></select>
+                <select id="cst-f-cidade" hidden></select>
+            </div>
             <div class="cst-acoes">
                 <button type="button" class="cst-link" id="cst-relatorio">Baixar relatório</button>
                 <button type="button" class="cst-link" id="cst-copiar-motorista" hidden>Copiar link do motorista</button>
@@ -134,7 +136,7 @@
     <span>XMTT Systems</span>
 </footer>
 
-<script src="js/cestas-regras.js?v=20261214a"></script>
-<script src="js/cestas.js?v=20261214a"></script>
+<script src="js/cestas-regras.js?v=20261214b"></script>
+<script src="js/cestas.js?v=20261214b"></script>
 </body>
 </html>

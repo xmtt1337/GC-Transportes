@@ -194,7 +194,9 @@ function _cstVivo(ok) {
     if (ok) {
         _cstUltimaOk = new Date();
         el.className = "cst-vivo ok";
-        el.textContent = "Ao vivo · " + _cstUltimaOk.toLocaleTimeString("pt-BR");
+        // No celular sem os segundos: o topo é estreito.
+        const estreito = window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
+        el.textContent = "Ao vivo · " + _cstUltimaOk.toLocaleTimeString("pt-BR", estreito ? { hour: "2-digit", minute: "2-digit" } : {});
     } else {
         el.className = "cst-vivo erro";
         el.textContent = "Sem conexão · tentando de novo";
@@ -292,6 +294,8 @@ function _cstAplicar(d) {
     _cstEl("cst-importar").hidden = !gestao;
     _cstEl("cst-renomear").hidden = !gestao;
     _cstEl("cst-copiar-motorista").hidden = !gestao || !d.codigo_motorista;
+    // Link da gestão aberto aqui: a lista passa a aparecer em "Listas deste aparelho".
+    if (gestao && d.codigo_motorista) _cstLembrarLista({ nome: d.nome, codigo_gestao: _cstCodigo, codigo_motorista: d.codigo_motorista });
     _cstEl("cst-carregando").hidden = true;
     _cstEl("cst-lista").hidden = false;
 
@@ -314,6 +318,20 @@ function _cstFiltros() {
         _cstEl("cst-f-motorista").hidden = true;
         _cstEl("cst-f-cidade").hidden = true;
     }
+    // Celular: "Filtros (n)" diz quantos filtros estão ligados enquanto o bloco está fechado.
+    const ligados = (_cstFiltro.situacao !== "todas" ? 1 : 0) + (_cstFiltro.motorista ? 1 : 0) + (_cstFiltro.cidade ? 1 : 0);
+    const t = _cstEl("cst-t-filtros");
+    t.textContent = ligados ? `Filtros (${ligados})` : "Filtros";
+    t.hidden = _cstAba !== "entregas";
+}
+
+function _cstAlternar(classe, botao) {
+    const ferr = _cstEl("cst-ferr");
+    const abrir = !ferr.classList.contains(classe);
+    ferr.classList.remove("ver-filtros", "ver-mais");
+    _cstEl("cst-t-filtros").classList.remove("on");
+    _cstEl("cst-t-mais").classList.remove("on");
+    if (abrir) { ferr.classList.add(classe); _cstEl(botao).classList.add("on"); }
 }
 
 function _cstPreencherFiltro(idSelect, valores, chave, rotuloTodos) {
@@ -379,13 +397,22 @@ function _cstLinha(e, tem) {
     const end = cstEndereco(c);
     const k = cstChaveEndereco(c);
     const noEndereco = k && _cstGrupos[k] ? _cstGrupos[k].length : 0;
-    const linkEnd = end ? ` <a href="${_cstEsc(cstLinkEndereco(c))}" target="_blank" rel="noopener">mapa</a>` : "";
+    const urlMapa = end ? _cstEsc(cstLinkEndereco(c)) : "";
+    const linkEnd = end ? ` <a href="${urlMapa}" target="_blank" rel="noopener">mapa</a>` : "";
     const qtd = c.quantidade && cstNormalizar(c.quantidade) !== "1" ? ` <span class="cst-mut">(${_cstEsc(c.quantidade)})</span>` : "";
-    const tel = c.telefone ? `<div class="cst-mut"><a href="tel:${_cstEsc(String(c.telefone).replace(/[^0-9+]/g, ""))}">${_cstEsc(c.telefone)}</a></div>` : "";
+    const urlTel = c.telefone ? "tel:" + _cstEsc(String(c.telefone).replace(/[^0-9+]/g, "")) : "";
+    const tel = c.telefone ? `<div class="cst-mut cst-so-pc"><a href="${urlTel}">${_cstEsc(c.telefone)}</a></div>` : "";
     const obs = c.observacao ? `<div class="cst-mut">${_cstEsc(c.observacao)}</div>` : "";
     const lugar = [c.bairro, c.cidade].filter(Boolean).map(_cstEsc).join(" · ");
-    const celular = `<div class="cst-cel">${_cstEsc(end)}${lugar ? (end ? " · " : "") + lugar : ""}${linkEnd}</div>`;
-    const grupo = noEndereco ? `<div class="cst-mut">${noEndereco} no mesmo endereço</div>` : "";
+    const grupo = noEndereco ? `<div class="cst-mut cst-so-pc">${noEndereco} no mesmo endereço</div>` : "";
+    // No celular: endereço numa linha e Mapa / Ligar como botões grandes embaixo.
+    const acoesCel = [
+        end ? `<a href="${urlMapa}" target="_blank" rel="noopener">Mapa</a>` : "",
+        c.telefone ? `<a href="${urlTel}">Ligar</a>` : "",
+        noEndereco ? `<span class="cst-mut">${noEndereco} no mesmo endereço</span>` : "",
+    ].filter(Boolean).join("");
+    const celular = `<div class="cst-cel">${_cstEsc(end)}${lugar ? (end ? " · " : "") + lugar : ""}</div>` +
+        (acoesCel ? `<div class="cst-cel cst-cel-acoes">${acoesCel}</div>` : "");
 
     let sit = '<span class="cst-pend">Pendente</span>';
     let rec = "";
@@ -712,6 +739,7 @@ function _cstTrocarAba(aba) {
     _cstEl("cst-aba-entregas").hidden = aba !== "entregas";
     _cstEl("cst-aba-mapa").hidden = aba !== "mapa";
     for (const id of ["cst-busca", "cst-f-situacao"]) _cstEl(id).hidden = aba !== "entregas";
+    if (aba !== "entregas" && _cstEl("cst-ferr").classList.contains("ver-filtros")) _cstAlternar("ver-filtros", "cst-t-filtros");
     _cstFiltros();
     _cstSelbar();
     if (aba === "mapa") _cstMapaGeral();
@@ -887,47 +915,65 @@ function _cstEnderecoDoLink(codigo) {
     return `${location.origin}${location.pathname}?l=${encodeURIComponent(codigo)}`;
 }
 
-// ───── Sem código: as listas (precisa do login do sistema neste navegador) ─────
+// ───── Sem código: criar lista e as listas deste aparelho ─────
+// Ninguém precisa de conta (pedido do usuário). A página lembra, neste aparelho, as listas que
+// foram criadas ou abertas pelo link da gestão. Quem está logado no sistema neste navegador vê
+// todas as listas, com quantas já foram entregues.
+
+function _cstListasLocais() {
+    try { return JSON.parse(localStorage.getItem("cestas_listas") || "[]"); } catch { return []; }
+}
+
+function _cstLembrarLista(lista) {
+    try { localStorage.setItem("cestas_listas", JSON.stringify(cstGuardarListaLocal(_cstListasLocais(), lista))); } catch {}
+}
 
 async function _cstAbrirListas() {
     _cstEl("cst-carregando").hidden = true;
     _cstEl("cst-listas").hidden = false;
-    const token = localStorage.getItem("token");
-    const semLogin = () => { _cstEl("cst-listas-sem-login").hidden = false; _cstEl("cst-listas-com-login").hidden = true; };
-    if (!token) return semLogin();
-    let listas;
-    try {
-        listas = await _cstPedir("GET", "/cestas/listas", null, token);
-    } catch (e) {
-        if (e.status === 401 || e.status === 403) return semLogin();
-        _cstEl("cst-erro-geral").textContent = e.message;
-        _cstEl("cst-erro-geral").hidden = false;
-        return;
-    }
-    _cstEl("cst-listas-com-login").hidden = false;
-    const corpo = _cstEl("cst-listas-corpo");
-    corpo.innerHTML = listas.length ? listas.map((l) => {
-        const dh = cstDataHora(l.criada_em);
-        const linkM = _cstEnderecoDoLink(l.codigo_motorista), linkG = _cstEnderecoDoLink(l.codigo_gestao);
-        return `<tr><td><b>${_cstEsc(l.nome)}</b></td>` +
-            `<td>${l.entregues} de ${l.total} <span class="cst-mut">${cstPorcentagem(l.entregues, l.total)}</span></td>` +
-            `<td>${_cstEsc(dh.data)}</td>` +
-            `<td><button type="button" class="cst-link" data-copiar="${_cstEsc(linkM)}">Copiar</button></td>` +
-            `<td><a href="${_cstEsc(linkG)}">Abrir</a> · <button type="button" class="cst-link" data-copiar="${_cstEsc(linkG)}">Copiar</button></td></tr>`;
-    }).join("") : '<tr><td colspan="5" class="cst-vazio">Nenhuma lista ainda.</td></tr>';
-    corpo.onclick = (ev) => {
-        const b = ev.target.closest("[data-copiar]");
-        if (b) _cstCopiar(b.dataset.copiar);
-    };
+
     _cstEl("cst-nova").onsubmit = async (ev) => {
         ev.preventDefault();
         _cstEl("cst-nova-erro").textContent = "";
+        const btn = ev.target.querySelector("button");
+        btn.disabled = true;
         try {
-            const nova = await _cstPedir("POST", "/cestas/listas", { nome: _cstEl("cst-nova-nome").value }, token);
+            const nova = await _cstPedir("POST", "/cestas/nova", { nome: _cstEl("cst-nova-nome").value });
+            _cstLembrarLista(nova);
             location.href = _cstEnderecoDoLink(nova.codigo_gestao);
         } catch (e) {
+            btn.disabled = false;
             _cstEl("cst-nova-erro").textContent = e.message;
         }
+    };
+
+    let listas = _cstListasLocais(), doSistema = false;
+    const token = localStorage.getItem("token");
+    if (token) {
+        try {
+            listas = await _cstPedir("GET", "/cestas/listas", null, token);
+            doSistema = true;
+        } catch {}
+    }
+    _cstEl("cst-listas-titulo").textContent = doSistema ? "Todas as listas" : "Listas deste aparelho";
+    _cstEl("cst-listas-dica").hidden = doSistema;
+    _cstEl("cst-listas-cab").innerHTML = "<tr><th>Lista</th>" + (doSistema ? "<th>Entregues</th>" : "") +
+        "<th>Data</th><th>Link do motorista</th><th>Link da gestão</th></tr>";
+
+    const corpo = _cstEl("cst-listas-corpo");
+    corpo.innerHTML = listas.length ? listas.map((l) => {
+        const dh = cstDataHora(l.criada_em || l.em);
+        const linkM = l.codigo_motorista ? _cstEnderecoDoLink(l.codigo_motorista) : "";
+        const linkG = _cstEnderecoDoLink(l.codigo_gestao);
+        return `<tr><td><b>${_cstEsc(l.nome)}</b></td>` +
+            (doSistema ? `<td data-rot="Entregues">${l.entregues} de ${l.total} <span class="cst-mut">${cstPorcentagem(l.entregues, l.total)}</span></td>` : "") +
+            `<td data-rot="Data">${_cstEsc(dh.data)}</td>` +
+            `<td data-rot="Link do motorista">${linkM ? `<button type="button" class="cst-link" data-copiar="${_cstEsc(linkM)}">Copiar</button>` : "—"}</td>` +
+            `<td data-rot="Link da gestão"><a href="${_cstEsc(linkG)}">Abrir</a> · <button type="button" class="cst-link" data-copiar="${_cstEsc(linkG)}">Copiar</button></td></tr>`;
+    }).join("") : `<tr><td colspan="5" class="cst-vazio">Nenhuma lista ${doSistema ? "ainda" : "neste aparelho"}.</td></tr>`;
+    corpo.onclick = (ev) => {
+        const b = ev.target.closest("[data-copiar]");
+        if (b) _cstCopiar(b.dataset.copiar);
     };
 }
 
@@ -944,13 +990,16 @@ function _cstIniciar() {
         clearTimeout(espera);
         espera = setTimeout(() => { _cstFiltro.busca = ev.target.value; _cstRenderGrade(); }, 150);
     });
-    _cstEl("cst-f-situacao").onchange = (ev) => { _cstFiltro.situacao = ev.target.value; _cstRenderGrade(); };
+    _cstEl("cst-f-situacao").onchange = (ev) => { _cstFiltro.situacao = ev.target.value; _cstFiltros(); _cstRenderGrade(); };
     _cstEl("cst-f-motorista").onchange = (ev) => {
         _cstFiltro.motorista = ev.target.value;
         localStorage.setItem("cestas_f_motorista", ev.target.value);
+        _cstFiltros();
         _cstRenderGrade();
     };
-    _cstEl("cst-f-cidade").onchange = (ev) => { _cstFiltro.cidade = ev.target.value; _cstRenderGrade(); };
+    _cstEl("cst-f-cidade").onchange = (ev) => { _cstFiltro.cidade = ev.target.value; _cstFiltros(); _cstRenderGrade(); };
+    _cstEl("cst-t-filtros").onclick = () => _cstAlternar("ver-filtros", "cst-t-filtros");
+    _cstEl("cst-t-mais").onclick = () => _cstAlternar("ver-mais", "cst-t-mais");
     for (const b of _cstEl("cst-abas").querySelectorAll("button")) b.onclick = () => _cstTrocarAba(b.dataset.aba);
 
     _cstEl("cst-sel-limpar").onclick = () => { _cstSel.clear(); _cstRenderGrade(); _cstSelbar(); };

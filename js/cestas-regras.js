@@ -199,6 +199,20 @@ function cstValores(entregas, campo) {
     return [...s].sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
 
+// "Listas deste aparelho": a lista criada ou aberta pelo link da gestão vai pro topo, sem
+// repetir (o código da gestão é a chave), guardando a data da primeira vez. No máximo 30.
+function cstGuardarListaLocal(listas, nova) {
+    if (!nova || !nova.codigo_gestao) return listas || [];
+    const antes = (listas || []).find((l) => l.codigo_gestao === nova.codigo_gestao);
+    const item = {
+        nome: cstTexto(nova.nome) || (antes && antes.nome) || "Lista",
+        codigo_gestao: nova.codigo_gestao,
+        codigo_motorista: nova.codigo_motorista || (antes && antes.codigo_motorista) || "",
+        em: (antes && antes.em) || nova.criada_em || Date.now(),
+    };
+    return [item].concat((listas || []).filter((l) => l.codigo_gestao !== nova.codigo_gestao)).slice(0, 30);
+}
+
 // Relatório: a linha inteira da planilha + a baixa. Lista sem colunas guardadas usa os campos.
 function cstLinhasRelatorio(estado) {
     const colunas = (estado.colunas && estado.colunas.length) ? estado.colunas : null;
