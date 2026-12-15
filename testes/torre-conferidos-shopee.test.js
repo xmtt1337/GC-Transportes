@@ -178,6 +178,102 @@ test("Visualizar do entregador mostra só os pacotes dele, com as abas do que el
     assert.ok(!janela.includes('data-chip="sem_movimento"'), "aba sem pacote não aparece");
 });
 
+// ── Todos os dias · sem movimentação (dia=todos) ──
+const TODOS = {
+    modo: "todos", dia: "todos", hoje: "2026-12-15", polo: null, ve_tudo: true,
+    dias: [{ dia: "2026-12-15", entregadores: 2 }],
+    desde: "2026-12-02", fora: ["2026-12-10"], fora_da_conta: 3, indice: { completo: true },
+    contagem: { total: 3, sem_movimento: 3 },
+    entregadores: [
+        { nome: "Entregador Um", base: "Caçador", total: 2, sem_movimento: 2, dias: 2, mais_antigo: "2026-12-05", mais_recente: "2026-12-15" },
+        { nome: "Entregador Dois", base: "Videira", total: 1, sem_movimento: 1, dias: 1, mais_antigo: "2026-12-12", mais_recente: "2026-12-12" },
+    ],
+    por_dia: [
+        { dia: "2026-12-15", total: 1, disparos: 400 },
+        { dia: "2026-12-12", total: 1, disparos: 380 },
+        { dia: "2026-12-05", total: 1, disparos: 350 },
+    ],
+    pacotes: [
+        { codigo: "BRTESTE0000011", entregador: "Entregador Um", base: "Caçador", dia: "2026-12-15", cluster: "CTB", grupo: "sem_movimento", conferido_em: "2026-12-15T11:00:00.000Z" },
+        { codigo: "BRTESTE0000012", entregador: "Entregador Dois", base: "Videira", dia: "2026-12-12", cluster: "VDA", grupo: "sem_movimento", conferido_em: "2026-12-12T11:00:00.000Z" },
+        { codigo: "BRTESTE0000013", entregador: "Entregador Um", base: "Caçador", dia: "2026-12-05", cluster: "CTB", grupo: "sem_movimento", conferido_em: "2026-12-05T11:00:00.000Z",
+            status_antes: "OnHold", disparo_antes: "2026-12-04T18:00:00.000Z" },
+    ],
+    cortado: false,
+    webhook: { disparos: 400, ultimo_em: new Date().toISOString() },
+    lido_em: "2026-12-15T16:00:00.000Z",
+};
+
+test("todos os dias: opção no seletor, números, dias fora da conta e há quantos dias está parado", () => {
+    const { ctx, els } = carregar();
+    ctx._tcs.dados = TODOS;
+    ctx._tcs.aba = "entregador";
+    ctx._tcsPintar();
+    assert.match(els["tcs-barra"].innerHTML, /<option value="todos" selected>Todos os dias · sem movimentação<\/option>/);
+    const html = els["tcs-resultado"].innerHTML;
+    assert.match(html, /Sem movimentação desde 02\/12\/2026/);
+    assert.match(html, /parado há 10 dias/, "o mais antigo é de 05/12");
+    assert.match(html, /Ficaram de fora .*10\/12.*São 3 pacote/);
+    assert.ok(!/não mandou nenhum disparo de entrega para este dia/.test(html), "o aviso de dia sem disparo é do modo de um dia só");
+    assert.match(html, /data-aba="dia">Por dia/);
+    assert.match(html, /data-aba="pacotes">Pacotes<em>3<\/em>/);
+    const tabela = els["tcs-conteudo"].innerHTML;
+    assert.match(tabela, /<th>Polo<\/th>/, "todos os polos: com a coluna do polo");
+    assert.ok(tabela.indexOf("Entregador Um") < tabela.indexOf("Entregador Dois"));
+    assert.match(tabela, /05\/12 <span class="tcs-t-sub">· 10 dias<\/span>/);
+
+    ctx._tcs.aba = "dia";
+    ctx._tcsPintar();
+    assert.match(els["tcs-conteudo"].innerHTML, /15\/12\/2026 \(hoje\)/);
+    assert.match(els["tcs-conteudo"].innerHTML, /<td class="tcs-num">380<\/td>/, "quantos disparos a Shopee mandou no dia");
+});
+
+test("todos os dias: aba Pacotes com o disparo de antes da conferência, Copiar e Visualizar do dia", async () => {
+    const { ctx, els, copiados } = carregar();
+    ctx._tcs.dados = TODOS;
+    ctx._tcs.aba = "pacotes";
+    ctx._tcs.busca = "";
+    ctx._tcsPintar();
+    const tabela = els["tcs-conteudo"].innerHTML;
+    assert.match(tabela, /BRTESTE0000013/);
+    assert.match(tabela, /OnHold · 04\/12 15:00/);
+    assert.match(tabela, /<td class="tcs-t-sub">hoje<\/td>/, "conferido hoje ainda pode subir: sem vermelho");
+    assert.match(tabela, /<td class="tcs-t-erro">10 dias<\/td>/);
+    ctx._tcsCopiar(ctx._tcsListaDaAba(), { querySelector: () => null });
+    await new Promise(r => setTimeout(r, 0));
+    assert.deepStrictEqual(copiados, ["BRTESTE0000011\nBRTESTE0000012\nBRTESTE0000013"]);
+
+    // busca pelo dia da conferência
+    ctx._tcs.busca = "12/12";
+    assert.deepStrictEqual(ctx._tcsListaDaAba().map(p => p.codigo), ["BRTESTE0000012"]);
+    ctx._tcs.busca = "";
+
+    ctx._tcsAbrirJanela("dia", "2026-12-05");
+    const janela = els["tcs-fundo"].innerHTML;
+    assert.match(janela, /<h3>Conferidos em 05\/12\/2026<\/h3>/);
+    assert.match(janela, /BRTESTE0000013/);
+    assert.ok(!janela.includes("BRTESTE0000011"));
+    assert.ok(!janela.includes("data-chip"), "tudo é sem movimentação: sem abas de grupo");
+});
+
+test("todos os dias: índice ainda organizando, webhook parado e sem disparo suficiente", () => {
+    const { ctx, els } = carregar();
+    ctx._tcs.dados = { ...TODOS, fora: [], indice: { completo: false }, webhook: { disparos: 0, ultimo_em: "2026-12-01T10:00:00.000Z" } };
+    ctx._tcsPintar();
+    const html = els["tcs-resultado"].innerHTML;
+    assert.match(html, /Ainda organizando os disparos antigos/);
+    assert.match(html, /mais de 2 horas/);
+    assert.ok(!html.includes("Ficaram de fora"));
+
+    ctx._tcs.dados = { ...TODOS, desde: null, contagem: { total: 0 }, pacotes: [], entregadores: [], por_dia: [] };
+    ctx._tcsPintar();
+    assert.match(els["tcs-resultado"].innerHTML, /ainda não mandou disparos de entrega suficientes/);
+
+    ctx._tcs.dados = { ...TODOS, contagem: { total: 0, sem_movimento: 0 }, pacotes: [], entregadores: [], por_dia: [] };
+    ctx._tcsPintar();
+    assert.match(els["tcs-resultado"].innerHTML, /Nenhum pacote conferido ficou sem movimentação/);
+});
+
 test("sem dado real no arquivo (o site é público)", () => {
     const js = ler("js/torre-conferidos-shopee.js");
     assert.ok(!/BR\d{10,}/.test(js), "nenhum código de pacote");
