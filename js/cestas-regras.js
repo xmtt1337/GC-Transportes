@@ -160,10 +160,12 @@ function cstEndereco(c) {
 }
 
 // Chave do endereço pra achar entregas no mesmo lugar (mesma casa, cestas de duas pessoas).
+// Sem rua, vale o complemento: entrega na portaria da empresa ("PORTARIA 02") junta todas de lá.
 function cstChaveEndereco(c) {
     c = c || {};
-    if (!cstNormalizar(c.endereco)) return null;
-    return [c.endereco, c.numero, c.cidade].map(cstNormalizar).join("|");
+    if (cstNormalizar(c.endereco)) return [c.endereco, c.numero, c.cidade].map(cstNormalizar).join("|");
+    if (cstNormalizar(c.complemento)) return ["", "ref:" + cstNormalizar(c.complemento), cstNormalizar(c.cidade)].join("|");
+    return null;
 }
 
 function cstLinkEndereco(c) {

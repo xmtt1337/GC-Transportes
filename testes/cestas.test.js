@@ -249,3 +249,20 @@ test("página: motorista da lista (nome e foto) no topo, editável só pela gest
   // A foto mora no servidor, nunca no repositório público.
   assert.match(js, /_cstLinkLista\("\/foto"\)/);
 });
+
+test("mesmo endereço: sem rua, entrega na portaria junta pelo ponto de referência e pela cidade", () => {
+  const c = carregar();
+  const e = (id, campos) => ({ id, campos });
+  const grupos = c.grupos([
+    e(1, { nome: "A TESTE", complemento: "PORTARIA 02 - TESTE", cidade: "CIDADE A" }),
+    e(2, { nome: "B TESTE", complemento: "Portaria 02 - teste", cidade: "CIDADE A" }),
+    e(3, { nome: "C TESTE", complemento: "PORTARIA 02 - TESTE", cidade: "CIDADE B" }),
+    e(4, { nome: "D TESTE", cidade: "CIDADE A" }),
+    e(5, { nome: "E TESTE", cidade: "CIDADE A" }),
+  ]);
+  const juntos = Object.values(grupos).map((g) => [...g]);
+  assert.deepStrictEqual(juntos, [[1, 2]]);
+  assert.strictEqual(c.chaveEndereco({ nome: "sem nada" }), null);
+  // Rua tem preferência: o complemento não separa a mesma casa.
+  assert.strictEqual(c.chaveEndereco({ endereco: "Rua A", numero: "1", complemento: "fundos" }), c.chaveEndereco({ endereco: "Rua A", numero: "1" }));
+});
