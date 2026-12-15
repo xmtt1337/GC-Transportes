@@ -3,6 +3,10 @@
 //
 // Tempo real: a cada 3 s a página pergunta só a versão da lista (o servidor responde da
 // memória, sem ir ao banco) e só baixa a lista de novo quando ela mudou.
+//
+// Sem internet: a última lista fica salva no aparelho (abre sem sinal; a página em si vem do
+// cestas-sw.js) e a baixa confirmada sem sinal entra numa fila no aparelho, que vai sozinha
+// quando a internet voltar — com a hora em que foi feita e um id que não deixa gravar duas vezes.
 
 const CST_API = "https://sistema-backend-i4uh.onrender.com";
 const CST_EMPRESA = "gc";
@@ -14,8 +18,14 @@ const CST_XLSX = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js
 const CST_JSPDF = "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js";
 const CST_AUTOTABLE = "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js";
 const CST_CENTRO = [-26.775, -51.015]; // sem nenhum ponto ainda: Caçador
+const CST_PRAZO_BAIXA_MS = 15000; // sinal fraco: depois disso a baixa vai pra fila do aparelho
+const CST_RETRATO_MAX = 1500000;  // caracteres da lista salva no aparelho
 
 const _cstCodigo = new URLSearchParams(location.search).get("l") || "";
+let _cstCru = null;       // a lista como veio do servidor; _cst = ela + as baixas guardadas no aparelho
+let _cstDoSalvo = false;  // aberta da lista salva no aparelho (sem internet na hora de abrir)
+let _cstSalvoEm = 0;
+let _cstEnviando = false;
 let _cst = null;
 let _cstPorId = {};
 let _cstBaixaPorId = {};
@@ -49,20 +59,27 @@ function _cstUrl(caminho) {
     return CST_API + caminho + (caminho.includes("?") ? "&" : "?") + "empresa=" + CST_EMPRESA;
 }
 
-async function _cstPedir(metodo, caminho, corpo, token) {
+// prazoMs: sinal fraco segura o pedido pendurado; passado o prazo conta como sem conexão.
+async function _cstPedir(metodo, caminho, corpo, token, prazoMs) {
     const headers = {};
     if (corpo) headers["Content-Type"] = "application/json";
     if (token) headers.Authorization = "Bearer " + token;
+    const ctrl = prazoMs && typeof AbortController !== "undefined" ? new AbortController() : null;
+    const relogio = ctrl ? setTimeout(() => ctrl.abort(), prazoMs) : null;
     let r;
-    try {
-        r = await fetch(_cstUrl(caminho), { method: metodo, headers, body: corpo ? JSON.stringify(corpo) : undefined, cache: "no-store" });
-    } catch {
-        const e = new Error("Sem conexão. Confira a internet e tente de novo.");
-        e.rede = true;
-        throw e;
-    }
     let dados = null;
-    try { dados = await r.json(); } catch {}
+    try {
+        try {
+            r = await fetch(_cstUrl(caminho), { method: metodo, headers, body: corpo ? JSON.stringify(corpo) : undefined, cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+        } catch {
+            const e = new Error("Sem conexão. Confira a internet e tente de novo.");
+            e.rede = true;
+            throw e;
+        }
+        try { dados = await r.json(); } catch {}
+    } finally {
+        clearTimeout(relogio);
+    }
     if (!r.ok) {
         const e = new Error((dados && dados.error) || `Erro ${r.status}. Tente de novo.`);
         e.status = r.status;
@@ -76,10 +93,14 @@ const _cstLinkLista = (sufixo) => `/cestas/l/${encodeURIComponent(_cstCodigo)}${
 
 // ───── Aparelho e baixas deste aparelho ─────
 
+function _cstNovoId() {
+    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
+}
+
 function _cstDispositivo() {
     let d = localStorage.getItem("cestas_dispositivo");
     if (!d) {
-        d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2));
+        d = _cstNovoId();
         localStorage.setItem("cestas_dispositivo", d);
     }
     return d;
@@ -95,12 +116,200 @@ function _cstGuardarMinha(id) {
     localStorage.setItem("cestas_minhas", JSON.stringify(lista.slice(-300)));
 }
 
-// Só pra mostrar o "Desfazer": quem decide é o servidor (aparelho + janela).
+// Só pra mostrar o "Desfazer": quem decide é o servidor (aparelho + janela). A feita sem
+// internet conta a janela de quando chegou ao sistema.
 function _cstPodeDesfazer(b) {
-    if (!_cst || !b) return false;
+    if (!_cst || !b || b.guardada) return false;
     if (_cst.papel === "gestao") return true;
     if (!_cstMinhas().some((x) => x.id === b.id)) return false;
-    return Date.now() - new Date(b.baixada_em).getTime() <= (_cst.janela_desfazer_min || 30) * 60000;
+    return Date.now() - new Date(b.enviada_em || b.baixada_em).getTime() <= (_cst.janela_desfazer_min || 30) * 60000;
+}
+
+// ───── Sem internet: lista salva e baixas guardadas no aparelho ─────
+
+const _cstChaveFila = () => "cestas_fila_" + _cstCodigo;
+const _cstChaveRecusadas = () => "cestas_recusadas_" + _cstCodigo;
+const _cstChaveRetrato = () => "cestas_retrato_" + _cstCodigo;
+
+function _cstLer(chave, padrao) {
+    try {
+        const v = JSON.parse(localStorage.getItem(chave) || "null");
+        return v === null ? padrao : v;
+    } catch { return padrao; }
+}
+
+function _cstGravarLista(chave, lista) {
+    try {
+        if (lista.length) localStorage.setItem(chave, JSON.stringify(lista));
+        else localStorage.removeItem(chave);
+        return true;
+    } catch { return false; }
+}
+
+function _cstFila() {
+    const f = _cstCodigo ? _cstLer(_cstChaveFila(), []) : [];
+    return Array.isArray(f) ? f : [];
+}
+
+function _cstRecusadas() {
+    const f = _cstCodigo ? _cstLer(_cstChaveRecusadas(), []) : [];
+    return Array.isArray(f) ? f : [];
+}
+
+// Aparelho sem espaço: a lista salva sai antes, a baixa guardada vale mais.
+function _cstPorNaFila(item) {
+    const nova = _cstFila().concat([item]);
+    if (_cstGravarLista(_cstChaveFila(), nova)) return true;
+    try { localStorage.removeItem(_cstChaveRetrato()); } catch {}
+    return _cstGravarLista(_cstChaveFila(), nova);
+}
+
+function _cstTirarDaFila(clienteId) {
+    _cstGravarLista(_cstChaveFila(), _cstFila().filter((i) => i.cliente_id !== clienteId));
+}
+
+// O sistema recusou (400): sai da fila e fica guardada pra mostrar em "Ver", pra ninguém
+// perder o que o motorista anotou.
+function _cstRecusar(item, erro) {
+    _cstGravarLista(_cstChaveRecusadas(), _cstRecusadas().concat([{ item, erro, em: Date.now() }]).slice(-50));
+    _cstTirarDaFila(item.cliente_id);
+}
+
+// A lista do último carregamento, pra abrir sem internet. Com limite: o espaço do aparelho é
+// dividido com o sistema (o login fica lá também).
+function _cstGuardarRetrato(d) {
+    try {
+        const s = JSON.stringify({ em: Date.now(), d });
+        if (s.length < CST_RETRATO_MAX) localStorage.setItem(_cstChaveRetrato(), s);
+        else localStorage.removeItem(_cstChaveRetrato());
+    } catch {}
+}
+
+function _cstRetratoSalvo() {
+    const r = _cstLer(_cstChaveRetrato(), null);
+    return r && r.d && Array.isArray(r.d.entregas) && Array.isArray(r.d.baixas) ? r : null;
+}
+
+// A lista do servidor + as baixas guardadas no aparelho, na tela.
+function _cstReaplicar() {
+    if (_cstCru) _cstAplicar(cstComFila(_cstCru, _cstFila()));
+}
+
+// Manda as baixas guardadas, da mais velha pra mais nova. Só roda quando o servidor respondeu
+// (pulso ou carregamento), então sem internet não fica tentando à toa.
+async function _cstEnviarFila(manual = false) {
+    if (_cstEnviando || _cstParado || !_cstCodigo || !_cstFila().length) return;
+    _cstEnviando = true;
+    _cstFaixaFila();
+    const t = { enviadas: 0, entregas: 0, jaTinham: 0, recusadas: 0, parou: false };
+    try {
+        for (const item of _cstFila()) {
+            let r;
+            try {
+                const corpo = Object.assign({}, item.corpo, { cliente_id: item.cliente_id, feita_em: item.feita_em, da_fila: true });
+                r = await _cstPedir("POST", _cstLinkLista("/baixar"), corpo, null, CST_PRAZO_BAIXA_MS);
+            } catch (e) {
+                if (e.status === 400) { _cstRecusar(item, e.message); t.recusadas++; continue; }
+                t.parou = true; // sem rede, servidor acordando ou fora: tenta de novo no próximo pulso
+                break;
+            }
+            _cstTirarDaFila(item.cliente_id);
+            if (r.baixa_id) _cstGuardarMinha(r.baixa_id);
+            t.enviadas++;
+            t.entregas += r.baixadas || 0;
+            t.jaTinham += (r.ja_baixadas || []).length + (r.fora_da_lista || []).length;
+        }
+    } finally {
+        _cstEnviando = false;
+    }
+    if (t.enviadas || t.recusadas) {
+        let txt = t.enviadas ? `${_cstPlural(t.enviadas, "baixa guardada foi enviada", "baixas guardadas foram enviadas")} (${_cstPlural(t.entregas, "entrega", "entregas")}).` : "";
+        if (t.jaTinham) txt += ` ${_cstPlural(t.jaTinham, "entrega já tinha sido baixada", "entregas já tinham sido baixadas")} por outra pessoa ou saiu da lista.`;
+        if (t.recusadas) txt += ` ${_cstPlural(t.recusadas, "baixa não foi aceita", "baixas não foram aceitas")} pelo sistema: toque em Ver, no topo.`;
+        _cstAviso(txt.trim(), { erro: t.recusadas > 0, ms: 12000 });
+        await _cstCarregar();
+    } else if (manual && t.parou) {
+        _cstAviso("Ainda sem internet. As baixas continuam guardadas neste aparelho.", { erro: true });
+    }
+    _cstFaixaFila();
+}
+
+// Faixa no topo da lista: quantas baixas estão guardadas e as que o sistema recusou.
+function _cstFaixaFila() {
+    const el = _cstEl("cst-fila");
+    if (!el || !_cstCodigo) return;
+    const fila = _cstFila();
+    const recusadas = _cstRecusadas();
+    if (!fila.length && !recusadas.length) { el.hidden = true; el.innerHTML = ""; return; }
+    let txt = "";
+    if (fila.length) {
+        const n = fila.reduce((s, i) => s + (((i.corpo || {}).ids) || []).length, 0);
+        txt += `<b>${_cstPlural(fila.length, "baixa guardada", "baixas guardadas")} neste aparelho</b> (${_cstPlural(n, "entrega", "entregas")}). ` +
+            (_cstEnviando ? "Enviando…" : "Vão para o sistema sozinhas quando a internet voltar, com esta página aberta.");
+    }
+    if (recusadas.length) {
+        txt += `${fila.length ? " " : ""}<b>${_cstPlural(recusadas.length, "baixa guardada não foi aceita", "baixas guardadas não foram aceitas")} pelo sistema.</b>`;
+    }
+    el.className = "cst-fila" + (recusadas.length ? " erro" : "");
+    el.innerHTML = `<span>${txt}</span><span class="cst-fila-acoes">` +
+        (fila.length && !_cstEnviando ? '<button type="button" class="cst-link" data-fila="enviar">Enviar agora</button>' : "") +
+        '<button type="button" class="cst-link" data-fila="ver">Ver</button></span>';
+    el.hidden = false;
+}
+
+function _cstNomesDasEntregas(ids) {
+    return (ids || []).map((id) => {
+        const e = _cstPorId[id] || ((_cstCru && _cstCru.entregas) || []).find((x) => x.id === id);
+        return e ? cstTexto((e.campos || {}).nome) || `Nº ${e.ordem}` : `entrega ${id}`;
+    });
+}
+
+function _cstAbrirFila() {
+    const fila = _cstFila();
+    const recusadas = _cstRecusadas();
+    const bloco = (item, extra) => {
+        const c = item.corpo || {};
+        const dh = cstDataHora(item.feita_em);
+        const par = c.parentesco === "Outro" && c.parentesco_outro ? `Outro: ${c.parentesco_outro}` : c.parentesco;
+        return `<div><b>${_cstNomesDasEntregas(c.ids).map(_cstEsc).join(", ")}</b>` +
+            `<div class="cst-mut">Recebeu: ${_cstEsc(c.recebedor_nome)} (${_cstEsc(par)}) · doc. ${_cstEsc(c.recebedor_documento)}</div>` +
+            `<div class="cst-mut">Feita em ${_cstEsc(dh.data)} às ${_cstEsc(dh.hora)} · ${c.lat != null ? "com localização" : "sem localização"}</div>${extra}</div>`;
+    };
+    _cstPainel({
+        titulo: "Baixas guardadas neste aparelho",
+        corpo: (fila.length
+            ? `<div class="cst-secao">Esperando internet</div><p class="cst-texto">Vão para o sistema sozinhas quando a internet voltar, com esta página aberta. Não limpe os dados do navegador antes disso.</p><div class="cst-itens">${fila.map((i) => bloco(i, "")).join("")}</div>`
+            : "") +
+            (recusadas.length
+                ? `<div class="cst-secao">Não aceitas pelo sistema</div><p class="cst-texto">Confira e dê baixa de novo nessas entregas.</p><div class="cst-itens">${recusadas.map((r, i) =>
+                    bloco(r.item || {}, `<div class="cst-erro">${_cstEsc(r.erro)}</div><button type="button" class="cst-link" data-descartar="${i}">Descartar</button>`)).join("")}</div>`
+                : "") ||
+            '<p class="cst-texto">Nenhuma baixa guardada.</p>',
+        pe: fila.length ? '<button type="button" class="cst-btn" id="cst-fl-enviar">Enviar agora</button>' : "",
+    });
+    const btn = _cstEl("cst-fl-enviar");
+    if (btn) btn.onclick = async () => { _cstFecharPainel(); await _cstEnviarFila(true); };
+    _cstEl("cst-painel-corpo").onclick = (ev) => {
+        const b = ev.target.closest("button[data-descartar]");
+        if (!b || !confirm("Descartar esta baixa? Ela não vai para o sistema.")) return;
+        const lista = _cstRecusadas();
+        lista.splice(Number(b.dataset.descartar), 1);
+        _cstGravarLista(_cstChaveRecusadas(), lista);
+        _cstFaixaFila();
+        _cstAbrirFila();
+    };
+}
+
+// Página sem internet: o cestas-sw.js guarda a página e o que ela usa (o mapa também, que é
+// usado na baixa). Escopo /cestas: o resto do site não passa pelo service worker.
+function _cstOffline() {
+    if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
+    navigator.serviceWorker.register("cestas-sw.js", { scope: "./cestas" }).catch(() => {});
+    navigator.serviceWorker.ready.then((reg) => {
+        if (!reg.active) return;
+        const usados = [...document.querySelectorAll('link[rel="stylesheet"][href], link[rel="icon"][href], script[src]')].map((el) => el.href || el.src);
+        reg.active.postMessage({ tipo: "guardar", urls: [location.pathname].concat(usados, [CST_LEAFLET + "leaflet.css", CST_LEAFLET + "leaflet.js"]) });
+    }).catch(() => {});
 }
 
 // ───── Bibliotecas sob demanda ─────
@@ -175,6 +384,7 @@ function _cstPainel({ titulo, corpo, pe, largo = false, aoFechar = null }) {
     _cstFecharPainel();
     _cstEl("cst-painel-titulo").textContent = titulo;
     _cstEl("cst-painel-corpo").innerHTML = corpo;
+    _cstEl("cst-painel-corpo").onclick = null; // o de um painel não vale no próximo
     _cstEl("cst-painel-pe").innerHTML = pe || "";
     _cstEl("cst-painel-pe").hidden = !pe;
     _cstEl("cst-painel").classList.toggle("largo", largo);
@@ -205,8 +415,11 @@ function _cstVivo(ok) {
         el.textContent = "Ao vivo · " + _cstUltimaOk.toLocaleTimeString("pt-BR", estreito ? { hour: "2-digit", minute: "2-digit" } : {});
     } else {
         el.className = "cst-vivo erro";
-        el.textContent = "Sem conexão · tentando de novo";
+        el.textContent = _cstDoSalvo && _cstSalvoEm
+            ? "Sem internet · lista de " + new Date(_cstSalvoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+            : "Sem internet · tentando de novo";
     }
+    _cstFaixaFila();
 }
 
 function _cstAgendar() {
@@ -229,13 +442,28 @@ function _cstLinkMorto(msg) {
 
 async function _cstCarregar() {
     try {
-        const d = await _cstPedir("GET", _cstLinkLista());
-        _cstAplicar(d);
+        const d = await _cstPedir("GET", _cstLinkLista(), null, null, 30000);
+        _cstCru = d;
+        _cstDoSalvo = false;
+        _cstGuardarRetrato(d);
+        _cstReaplicar();
         _cstVivo(true);
+        _cstEnviarFila();
     } catch (e) {
         if (e.status === 404) return _cstLinkMorto(e.message);
         if (!_cst) {
-            _cstEl("cst-carregando").textContent = "Não deu pra abrir a lista agora. Tentando de novo…";
+            // Sem internet ao abrir: a lista salva da última vez, com as baixas guardadas.
+            const salvo = _cstRetratoSalvo();
+            if (salvo) {
+                _cstCru = salvo.d;
+                _cstDoSalvo = true;
+                _cstSalvoEm = salvo.em;
+                _cstReaplicar();
+            } else {
+                _cstEl("cst-carregando").textContent = navigator.onLine === false
+                    ? "Sem internet. Esta lista ainda não foi aberta neste aparelho: abra uma vez com internet e depois ela abre sem sinal."
+                    : "Não deu pra abrir a lista agora. Tentando de novo…";
+            }
         }
         _cstVivo(false);
     }
@@ -247,10 +475,11 @@ async function _cstPulso() {
     _cstPulsando = true;
     clearTimeout(_cstPulsoTimer);
     try {
-        if (!_cst) { await _cstCarregar(); return; }
-        const { versao } = await _cstPedir("GET", _cstLinkLista("/versao"));
+        if (!_cst || _cstDoSalvo) { await _cstCarregar(); return; }
+        const { versao } = await _cstPedir("GET", _cstLinkLista("/versao"), null, null, 10000);
         if (versao !== _cst.versao) { await _cstCarregar(); return; }
         _cstVivo(true);
+        _cstEnviarFila();
         _cstAgendar();
     } catch (e) {
         if (e.status === 404) { _cstLinkMorto(e.message); return; }
@@ -317,6 +546,7 @@ function _cstAplicar(d) {
     }
     _cstFiltros();
     _cstRender();
+    _cstFaixaFila();
 }
 
 // Motorista só aparece quando a planilha tem mais de um, e só na aba Entregas. A cidade é
@@ -464,6 +694,7 @@ function _cstLinha(e, tem) {
         const dh = cstDataHora(b.baixada_em);
         const semPonto = b.lat === null || b.lat === undefined;
         sit = `<span class="cst-ok">Entregue</span><div class="cst-mut">${_cstEsc(dh.data.slice(0, 5))} ${_cstEsc(dh.hora)}</div>` +
+            (b.guardada ? '<div class="cst-alerta">guardada · sem internet</div>' : "") +
             (semPonto ? '<div class="cst-alerta">sem localização</div>' : "");
         rec = `${_cstEsc(b.recebedor_nome)}<div class="cst-mut">${_cstEsc(b.parentesco)}</div>`;
     }
@@ -556,6 +787,7 @@ function _cstAbrirBaixa() {
             <div class="cst-secao">Localização</div>
             <div class="cst-mapa" id="cst-b-mapa"></div>
             <div class="cst-mapa-info"><span id="cst-b-gps">Buscando localização…</span><button type="button" class="cst-link" id="cst-b-gps-de-novo" hidden>Tentar de novo</button></div>
+            <div class="cst-mut" id="cst-b-semnet"${navigator.onLine === false ? "" : " hidden"}>Sem internet: o mapa pode não aparecer, mas a localização vai junto com a baixa. A baixa fica guardada neste aparelho e vai sozinha quando a internet voltar.</div>
             <div class="cst-erro" id="cst-b-erro"></div>`,
         pe: '<button type="button" class="cst-btn" id="cst-b-confirmar">Confirmar baixa</button><button type="button" class="cst-btn neutro" id="cst-b-cancelar">Cancelar</button>',
         aoFechar: () => gps.parar(),
@@ -576,6 +808,9 @@ function _cstAbrirBaixa() {
     gps.iniciar();
 
     let avisouSemPonto = false;
+    // Um id por baixa: a mesma baixa mandada de novo (resposta perdida, fila sem internet)
+    // grava uma vez só no sistema.
+    const clienteId = _cstNovoId();
     _cstEl("cst-b-confirmar").onclick = async () => {
         const erro = _cstEl("cst-b-erro");
         erro.textContent = "";
@@ -602,10 +837,28 @@ function _cstAbrirBaixa() {
         if (p) Object.assign(corpo, { lat: p.lat, lng: p.lng, precisao_m: p.precisao });
 
         const btn = _cstEl("cst-b-confirmar");
+        const feitaEm = new Date().toISOString();
+        // Sem internet (ou sinal que não responde, ou o sistema fora do ar): a baixa fica
+        // guardada no aparelho e vai depois, com a hora de agora.
+        const guardar = () => {
+            if (!_cstPorNaFila({ cliente_id: clienteId, feita_em: feitaEm, corpo })) {
+                btn.disabled = false;
+                btn.textContent = "Confirmar baixa";
+                erro.textContent = "Sem internet, e o aparelho não tem espaço pra guardar a baixa. Tente de novo com internet.";
+                return;
+            }
+            try { localStorage.setItem("cestas_motorista", corpo.motorista); } catch {}
+            for (const id of ids) _cstSel.delete(id);
+            _cstFecharPainel();
+            _cstAviso("Sem internet: baixa guardada neste aparelho. Ela vai para o sistema sozinha quando a internet voltar.", { ms: 10000 });
+            _cstReaplicar();
+        };
+        if (navigator.onLine === false) { guardar(); return; }
+
         btn.disabled = true;
         btn.textContent = "Enviando…";
         try {
-            const r = await _cstPedir("POST", _cstLinkLista("/baixar"), corpo);
+            const r = await _cstPedir("POST", _cstLinkLista("/baixar"), Object.assign({ cliente_id: clienteId }, corpo), null, CST_PRAZO_BAIXA_MS);
             _cstGuardarMinha(r.baixa_id);
             localStorage.setItem("cestas_motorista", corpo.motorista);
             for (const id of ids) _cstSel.delete(id);
@@ -615,6 +868,7 @@ function _cstAbrirBaixa() {
             });
             await _cstCarregar();
         } catch (e) {
+            if (e.rede || e.status >= 500) { guardar(); return; }
             btn.disabled = false;
             btn.textContent = "Confirmar baixa";
             if (e.status === 409) {
@@ -711,25 +965,33 @@ function _cstAbrirDetalhe(e) {
         : CST_CAMPOS.filter((f) => c[f.id]).map((f) => [f.rotulo, c[f.id]]);
     const ficha = (pares) => `<dl class="cst-ficha">${pares.map(([k, v]) => `<dt>${_cstEsc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
 
+    let envio = "";
+    if (b.guardada) envio = '<br><span class="cst-alerta">Guardada neste aparelho, esperando internet</span>';
+    else if (cstChegouDepois(b)) {
+        const ch = cstDataHora(b.enviada_em);
+        envio = `<br><span class="cst-mut">Feita sem internet; chegou ao sistema em ${_cstEsc(ch.data)} às ${_cstEsc(ch.hora)}</span>`;
+    }
+    const procurando = b.guardada ? "O endereço aparece depois que a baixa chegar ao sistema." : "Procurando o endereço…";
     _cstPainel({
         titulo: c.nome || "Entrega",
         corpo: `
             <div class="cst-secao">Baixa</div>
             ${ficha([
-                ["Situação", `<span class="cst-ok">Entregue</span> em ${_cstEsc(dh.data)} às ${_cstEsc(dh.hora)}`],
+                ["Situação", `<span class="cst-ok">Entregue</span> em ${_cstEsc(dh.data)} às ${_cstEsc(dh.hora)}${envio}`],
                 ["Recebedor", _cstEsc(b.recebedor_nome)],
                 ["Documento", _cstEsc(b.recebedor_documento)],
                 ["O que é da pessoa", _cstEsc(b.parentesco)],
                 ["Motorista", _cstEsc(b.motorista || "")],
                 ["Local da baixa", temPonto
-                    ? (b.local_endereco ? `${_cstEsc(b.local_endereco)}<br>` : '<span class="cst-mut">Procurando o endereço…</span><br>') +
+                    ? (b.local_endereco ? `${_cstEsc(b.local_endereco)}<br>` : `<span class="cst-mut">${procurando}</span><br>`) +
                       `<span class="cst-mut">${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}${b.precisao_m != null ? ` · precisão de ${b.precisao_m} m` : ""}</span> · <a href="${_cstEsc(cstLinkPonto(b.lat, b.lng))}" target="_blank" rel="noopener">abrir no mapa</a>`
                     : '<span class="cst-alerta">Sem localização</span>'],
             ].concat(juntas.length ? [["Na mesma baixa", juntas.map((x) => _cstEsc((x.campos || {}).nome || "—")).join("<br>")]] : []))}
             ${temPonto ? '<div class="cst-mapa" id="cst-d-mapa" style="margin-top:12px"></div>' : ""}
             <div class="cst-secao">Dados da planilha</div>
             ${ficha(dados.map(([k, v]) => [k, _cstEsc(v)]))}`,
-        pe: _cstPodeDesfazer(b) ? `<button type="button" class="cst-link perigo" id="cst-d-desfazer">Desfazer baixa</button>` : "",
+        pe: b.guardada ? '<button type="button" class="cst-link perigo" id="cst-d-cancelar">Cancelar esta baixa guardada</button>'
+            : _cstPodeDesfazer(b) ? `<button type="button" class="cst-link perigo" id="cst-d-desfazer">Desfazer baixa</button>` : "",
         aoFechar: () => { if (mapa) mapa.remove(); },
     });
     let mapa = null;
@@ -743,6 +1005,14 @@ function _cstAbrirDetalhe(e) {
     }
     const btn = _cstEl("cst-d-desfazer");
     if (btn) btn.onclick = () => _cstDesfazer(b.id);
+    const cancelar = _cstEl("cst-d-cancelar");
+    if (cancelar) cancelar.onclick = () => {
+        if (!confirm("Cancelar esta baixa guardada? Ela não vai para o sistema e as entregas voltam para pendentes.")) return;
+        _cstTirarDaFila(String(b.id).slice(2));
+        _cstFecharPainel();
+        _cstReaplicar();
+        _cstAviso("Baixa guardada cancelada. As entregas voltaram para pendentes.");
+    };
 }
 
 // ───── Motorista da lista (nome e foto no topo) ─────
@@ -1432,9 +1702,17 @@ function _cstIniciar() {
         catch (e) { _cstAviso(e.message, { erro: true }); }
     };
 
+    _cstOffline();
     if (!_cstCodigo) { _cstAbrirListas(); return; }
+    _cstEl("cst-fila").addEventListener("click", (ev) => {
+        const b = ev.target.closest("button[data-fila]");
+        if (!b) return;
+        if (b.dataset.fila === "ver") _cstAbrirFila();
+        else _cstEnviarFila(true);
+    });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) _cstPulso(); });
     window.addEventListener("online", () => _cstPulso());
+    window.addEventListener("offline", () => _cstVivo(false));
     _cstCarregar();
 }
 

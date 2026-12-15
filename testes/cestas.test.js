@@ -10,7 +10,10 @@
 //   - CEP que o Excel guardou como número volta com o zero da frente;
 //   - botões de cidade com quanto falta em cada; o PDF separa entregues (na ordem da baixa) e
 //     pendentes por cidade, com o endereço do lugar da baixa, e não leva caractere que a fonte
-//     do PDF não tem.
+//     do PDF não tem;
+//   - baixa sem internet: a guardada no aparelho aparece como entregue até chegar, sem
+//     passar por cima de entrega que o sistema já mostra baixada; a página abre sem sinal
+//     (service worker só de /cestas, que não mexe no servidor do sistema nem no mapa).
 //
 // Script carregado sozinho num contexto isolado. Pessoas e endereços inventados (TESTE).
 
@@ -44,6 +47,8 @@ const ACESSOR = `
   cidades: cstCidades,
   pdfTexto: cstPdfTexto,
   dadosPdf: cstDadosPdf,
+  comFila: cstComFila,
+  chegouDepois: cstChegouDepois,
 };`;
 
 function carregar() {
@@ -362,4 +367,130 @@ test("página: botões de cidade no topo (não mais escondidos em Filtros) e Bai
   assert.match(html, /id="cst-pdf"[^>]*>Baixar PDF</);
   // A cidade escolhida fica lembrada no aparelho, por lista.
   assert.match(js, /"cestas_cidade_" \+ _cstCodigo/);
+});
+
+test("baixa sem internet: a guardada aparece como entregue até chegar, sem passar por cima do sistema", () => {
+  const c = carregar();
+  const estado = {
+    entregas: [
+      { id: 1, ordem: 1, campos: { nome: "Fulano TESTE" }, baixa_id: null },
+      { id: 2, ordem: 2, campos: { nome: "Ciclana TESTE" }, baixa_id: null },
+      { id: 3, ordem: 3, campos: { nome: "Beltrano TESTE" }, baixa_id: 9 },
+    ],
+    baixas: [{ id: 9, recebedor_nome: "Outro TESTE", baixada_em: "2026-12-15T10:00:00Z" }],
+  };
+  const fila = [
+    { cliente_id: "id-TESTE-1", feita_em: "2026-12-15T11:00:00Z", corpo: { ids: [1, 3], recebedor_nome: "Maria TESTE", recebedor_documento: "000", parentesco: "Outro", parentesco_outro: "Sobrinha", motorista: "Motorista TESTE", lat: -26.7, lng: -51, precisao_m: 12 } },
+    // A 1 já está na baixa guardada de cima: não entra duas vezes.
+    { cliente_id: "id-TESTE-2", feita_em: "2026-12-15T11:05:00Z", corpo: { ids: [1], recebedor_nome: "José TESTE", parentesco: "Própria pessoa", motorista: "Motorista TESTE" } },
+  ];
+  const d = J(c.comFila(estado, fila));
+  assert.deepStrictEqual(d.entregas.map((e) => e.baixa_id), ["g:id-TESTE-1", null, 9], "a 3 continua com a baixa do sistema");
+  assert.strictEqual(d.baixas.length, 2, "a 2ª guardada não tem entrega livre: não aparece");
+  const g = d.baixas[1];
+  assert.strictEqual(g.guardada, true);
+  assert.strictEqual(g.parentesco, "Outro: Sobrinha");
+  assert.strictEqual(g.baixada_em, "2026-12-15T11:00:00Z", "a hora é a de quando o motorista confirmou");
+  assert.strictEqual(g.lat, -26.7);
+  // Não mexe na lista do servidor (ela é redesenhada a cada mudança da fila).
+  assert.strictEqual(estado.entregas[0].baixa_id, null);
+  assert.strictEqual(estado.baixas.length, 1);
+  // Fila vazia: a mesma lista.
+  assert.strictEqual(c.comFila(estado, []), estado);
+  // Detalhe "feita sem internet; chegou em…": só quando chegou mais de 1 min depois.
+  assert.strictEqual(c.chegouDepois({ baixada_em: "2026-12-15T11:00:00Z", enviada_em: "2026-12-15T11:30:00Z" }), true);
+  assert.strictEqual(c.chegouDepois({ baixada_em: "2026-12-15T11:00:00Z", enviada_em: "2026-12-15T11:00:20Z" }), false);
+  assert.strictEqual(c.chegouDepois({ baixada_em: "2026-12-15T11:00:00Z", enviada_em: null }), false);
+});
+
+test("página: faixa das baixas guardadas e o service worker só de /cestas", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "cestas.html"), "utf8");
+  const js = fs.readFileSync(path.join(__dirname, "..", "js", "cestas.js"), "utf8");
+  assert.match(html, /id="cst-fila"/);
+  assert.match(js, /serviceWorker\.register\("cestas-sw\.js", \{ scope: "\.\/cestas" \}\)/);
+  // A mesma baixa reenviada leva o mesmo id (o servidor não grava duas vezes).
+  assert.match(js, /cliente_id: clienteId/);
+  assert.match(js, /da_fila: true/);
+});
+
+// Service worker num contexto isolado, com cache e rede de mentira.
+function ambienteSw() {
+  const fonteSw = fs.readFileSync(path.join(__dirname, "..", "cestas-sw.js"), "utf8");
+  const lojas = new Map();
+  const chave = (k) => (typeof k === "string" ? k : k.url);
+  const abrir = (nome) => {
+    if (!lojas.has(nome)) lojas.set(nome, new Map());
+    const m = lojas.get(nome);
+    return {
+      match: async (k) => m.get(chave(k)),
+      put: async (k, r) => { m.set(chave(k), r); },
+      delete: async (k) => m.delete(chave(k)),
+      keys: async () => [...m.keys()].map((url) => ({ url })),
+    };
+  };
+  const caches = { open: async (n) => abrir(n), keys: async () => [...lojas.keys()], delete: async (n) => lojas.delete(n) };
+  const estado = { rede: true, pedidos: [] };
+  const fetch = async (req) => {
+    const url = chave(req);
+    estado.pedidos.push(url);
+    if (!estado.rede) throw new TypeError("Failed to fetch");
+    return { ok: true, url, clone() { return this; } };
+  };
+  const ouvintes = {};
+  const self = {
+    location: new URL("https://site.teste/cestas-sw.js"),
+    registration: { scope: "https://site.teste/cestas" },
+    addEventListener: (tipo, fn) => { ouvintes[tipo] = fn; },
+    skipWaiting() {},
+    clients: { claim: async () => {} },
+  };
+  vm.runInContext(fonteSw, vm.createContext({ self, caches, fetch, URL, setTimeout, clearTimeout, console }));
+  const pedir = (req) => {
+    let resposta = null;
+    ouvintes.fetch({ request: req, respondWith: (p) => { resposta = p; } });
+    return resposta;
+  };
+  const guardar = async (urls) => {
+    let p = null;
+    ouvintes.message({ data: { tipo: "guardar", urls }, waitUntil: (x) => { p = x; } });
+    await p;
+  };
+  const guardados = async () => [...(lojas.get("cestas-v1") || new Map()).keys()].sort();
+  return { pedir, guardar, guardados, estado };
+}
+
+test("service worker: abre a página sem internet; não mexe no servidor do sistema, no mapa nem em POST", async () => {
+  const sw = ambienteSw();
+  // O que não é da página passa direto (sem respondWith).
+  assert.strictEqual(sw.pedir({ method: "GET", mode: "cors", url: "https://sistema-backend-i4uh.onrender.com/cestas/l/x/versao" }), null);
+  assert.strictEqual(sw.pedir({ method: "GET", mode: "no-cors", url: "https://tile.openstreetmap.org/17/1/1.png" }), null);
+  assert.strictEqual(sw.pedir({ method: "POST", mode: "cors", url: "https://site.teste/qualquer" }), null);
+
+  await sw.guardar([
+    "/cestas.html",
+    "https://site.teste/cestas.css?v=1",
+    "https://site.teste/js/cestas.js?v=1",
+    "https://outro.teste/x.js",
+    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",
+  ]);
+  assert.deepStrictEqual(await sw.guardados(), [
+    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",
+    "https://site.teste/cestas.css?v=1",
+    "https://site.teste/cestas.html",
+    "https://site.teste/js/cestas.js?v=1",
+  ]);
+
+  // Versão nova do css: a velha sai; biblioteca do jsDelivr fica.
+  await sw.guardar(["/cestas.html", "https://site.teste/cestas.css?v=2", "https://site.teste/js/cestas.js?v=1"]);
+  const depois = await sw.guardados();
+  assert.ok(depois.includes("https://site.teste/cestas.css?v=2"));
+  assert.ok(!depois.includes("https://site.teste/cestas.css?v=1"));
+  assert.ok(depois.includes("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"));
+
+  // Sem internet: a página guardada abre para qualquer link (?l=), e o css também.
+  sw.estado.rede = false;
+  const pagina = await sw.pedir({ method: "GET", mode: "navigate", url: "https://site.teste/cestas.html?l=QUALQUERCODIGO123" });
+  assert.strictEqual(pagina.url, "https://site.teste/cestas.html");
+  const css = await sw.pedir({ method: "GET", mode: "no-cors", url: "https://site.teste/cestas.css?v=2" });
+  assert.strictEqual(css.url, "https://site.teste/cestas.css?v=2");
 });

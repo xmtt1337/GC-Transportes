@@ -389,3 +389,48 @@ function cstDadosPdf(estado, cidade) {
         semLocal: feitas.filter((l) => l.semLocal).length,
     };
 }
+
+// ───── Baixa sem internet ─────
+// A baixa confirmada sem sinal fica guardada no aparelho (fila) e vai pro sistema quando a
+// internet voltar. Enquanto isso a grade mostra as entregas dela como entregues, com a baixa
+// marcada `guardada`. Item da fila: { cliente_id, feita_em, corpo } — corpo é o mesmo POST
+// da baixa. Entrega que o servidor já mostra baixada fica como está: quem decide é ele, quando
+// a guardada chegar (ver modules/cestas/rotas.js, da_fila).
+function cstComFila(estado, fila) {
+    if (!estado || !Array.isArray(fila) || !fila.length) return estado;
+    const livre = {};
+    for (const e of estado.entregas || []) if (!e.baixa_id) livre[e.id] = true;
+    const baixas = (estado.baixas || []).slice();
+    const marca = {};
+    for (const item of fila) {
+        const c = (item && item.corpo) || {};
+        if (!item || !item.cliente_id || !Array.isArray(c.ids)) continue;
+        const id = "g:" + item.cliente_id;
+        const ids = c.ids.map(Number).filter((x) => livre[x] && !marca[x]);
+        if (!ids.length) continue;
+        const temPonto = c.lat !== null && c.lat !== undefined && c.lng !== null && c.lng !== undefined;
+        baixas.push({
+            id,
+            recebedor_nome: cstTexto(c.recebedor_nome),
+            recebedor_documento: cstTexto(c.recebedor_documento),
+            parentesco: c.parentesco === "Outro" && cstTexto(c.parentesco_outro) ? "Outro: " + cstTexto(c.parentesco_outro) : cstTexto(c.parentesco),
+            motorista: cstTexto(c.motorista),
+            lat: temPonto ? Number(c.lat) : null,
+            lng: temPonto ? Number(c.lng) : null,
+            precisao_m: temPonto && c.precisao_m !== null && c.precisao_m !== undefined ? Number(c.precisao_m) : null,
+            baixada_em: item.feita_em,
+            local_endereco: null,
+            guardada: true,
+        });
+        for (const x of ids) marca[x] = id;
+    }
+    const entregas = (estado.entregas || []).map((e) => (marca[e.id] ? Object.assign({}, e, { baixa_id: marca[e.id] }) : e));
+    return Object.assign({}, estado, { entregas, baixas });
+}
+
+// Baixa que veio pela fila e chegou mais de 1 min depois de confirmada: o detalhe diz quando
+// chegou ("feita sem internet").
+function cstChegouDepois(b) {
+    if (!b || !b.enviada_em || !b.baixada_em) return false;
+    return new Date(b.enviada_em).getTime() - new Date(b.baixada_em).getTime() > 60000;
+}
