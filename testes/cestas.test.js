@@ -1,0 +1,185 @@
+// Testes de js/cestas-regras.js — a parte da página de entregas de cestas que não depende de
+// tela. O que se protege:
+//   - planilha com título em cima ("Relação de cestas") acha a linha dos títulos certa;
+//   - as colunas de costume caem no campo certo, e cada coluna serve um campo só;
+//   - linha em branco ou de total não vira entrega;
+//   - "mesmo endereço" junta a casa com cestas de duas pessoas, e não junta ruas diferentes;
+//   - porcentagem com duas casas, que só dá 100,00% quando acabou mesmo;
+//   - o relatório leva a linha inteira da planilha + a baixa, e marca a baixa sem localização.
+//
+// Script carregado sozinho num contexto isolado. Pessoas e endereços inventados (TESTE).
+
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const fonte = fs.readFileSync(path.join(__dirname, "..", "js", "cestas-regras.js"), "utf8");
+
+const ACESSOR = `
+;globalThis.__c = {
+  CAMPOS: CST_CAMPOS,
+  acharCabecalho: cstAcharCabecalho,
+  colunas: cstColunas,
+  sugerir: cstSugerirMapeamento,
+  montar: cstMontarLinhas,
+  endereco: cstEndereco,
+  chaveEndereco: cstChaveEndereco,
+  porcentagem: cstPorcentagem,
+  filtrar: cstFiltrar,
+  grupos: cstGruposEndereco,
+  valores: cstValores,
+  relatorio: cstLinhasRelatorio,
+  linkEndereco: cstLinkEndereco,
+};`;
+
+function carregar() {
+  const ctx = vm.createContext({ console });
+  vm.runInContext(fonte + ACESSOR, ctx);
+  return ctx.__c;
+}
+
+// Objeto do vm tem outro protótipo: compara pelo JSON.
+const igual = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b));
+
+const PLANILHA = [
+  ["Relação de cestas TESTE", "", "", "", "", "", ""],
+  ["", "", "", "", "", "", ""],
+  ["Matrícula", "Nome do Colaborador", "CPF", "Endereço", "Nº", "Bairro", "Cidade", "Motorista"],
+  ["001", "Fulano TESTE", "000.000.000-00", "Rua das Flores", "10", "Centro", "Caçador", "Motorista A"],
+  ["002", "Ciclana TESTE", "000.000.000-01", "Rua das Flores", "10", "Centro", "Caçador", "Motorista A"],
+  ["", "", "", "", "", "", "", ""],
+  ["003", "Beltrano TESTE", "000.000.000-02", "Av. Brasil", "200", "Bom Jesus", "Videira", "Motorista B"],
+  ["", "TOTAL", "", "", "", "", "", ""],
+];
+
+test("acha a linha dos títulos mesmo com título e linha vazia em cima", () => {
+  const c = carregar();
+  assert.strictEqual(c.acharCabecalho(PLANILHA), 2);
+});
+
+test("colunas de costume caem no campo certo", () => {
+  const c = carregar();
+  const mapa = c.sugerir(c.colunas(PLANILHA[2]));
+  assert.deepStrictEqual({ ...mapa }, { nome: 1, endereco: 3, numero: 4, bairro: 5, cidade: 6, documento: 2, motorista: 7, codigo: 0 });
+});
+
+test("cada coluna serve um campo só", () => {
+  const c = carregar();
+  // "Endereço Completo" casa com endereço; "Nome" não pode virar também o código.
+  const mapa = c.sugerir(c.colunas(["Nome", "Endereço Completo", "Cidade"]));
+  const usados = Object.values(mapa);
+  assert.strictEqual(new Set(usados).size, usados.length);
+  assert.strictEqual(mapa.nome, 0);
+  assert.strictEqual(mapa.endereco, 1);
+});
+
+test("coluna sem título vira 'Coluna N' e repetida ganha número", () => {
+  const c = carregar();
+  igual(c.colunas(["Nome", "", "Nome"]), ["Nome", "Coluna 2", "Nome (2)"]);
+});
+
+test("monta as linhas: linha vazia e a de TOTAL no pé saem; a linha inteira vai junto em dados", () => {
+  const c = carregar();
+  const mapa = c.sugerir(c.colunas(PLANILHA[2]));
+  const r = c.montar(PLANILHA, 2, mapa);
+  assert.strictEqual(r.linhas.length, 3);
+  igual(r.linhas[0].campos, { nome: "Fulano TESTE", endereco: "Rua das Flores", numero: "10", bairro: "Centro", cidade: "Caçador", documento: "000.000.000-00", motorista: "Motorista A", codigo: "001" });
+  assert.strictEqual(r.linhas[0].dados["Nome do Colaborador"], "Fulano TESTE");
+});
+
+test("endereço não repete o número que já está na rua", () => {
+  const c = carregar();
+  assert.strictEqual(c.endereco({ endereco: "Rua A", numero: "10", complemento: "Apto 2" }), "Rua A, 10 - Apto 2");
+  assert.strictEqual(c.endereco({ endereco: "Rua A, 10", numero: "10" }), "Rua A, 10");
+  assert.strictEqual(c.endereco({ endereco: "Rua A, 100", numero: "10" }), "Rua A, 100, 10");
+});
+
+test("mesmo endereço junta a casa, ignora acento e caixa, e não junta rua diferente", () => {
+  const c = carregar();
+  const entregas = [
+    { id: 1, campos: { endereco: "Rua das Flores", numero: "10", cidade: "Caçador" } },
+    { id: 2, campos: { endereco: "RUA DAS FLORES", numero: "10", cidade: "Cacador" } },
+    { id: 3, campos: { endereco: "Rua das Flores", numero: "12", cidade: "Caçador" } },
+    { id: 4, campos: { nome: "Sem endereço TESTE" } },
+  ];
+  const g = c.grupos(entregas);
+  igual(Object.values(g), [[1, 2]]);
+  assert.strictEqual(c.chaveEndereco({ nome: "x" }), null);
+});
+
+test("porcentagem com duas casas e 100,00% só quando acabou", () => {
+  const c = carregar();
+  assert.strictEqual(c.porcentagem(0, 0), "0,00%");
+  assert.strictEqual(c.porcentagem(1, 3), "33,33%");
+  assert.strictEqual(c.porcentagem(9999, 10000), "99,99%");
+  assert.strictEqual(c.porcentagem(4, 4), "100,00%");
+});
+
+test("filtro: situação, motorista, cidade e busca (inclusive pelo recebedor)", () => {
+  const c = carregar();
+  const entregas = [
+    { id: 1, campos: { nome: "Fulano TESTE", cidade: "Caçador", motorista: "A" }, baixa_id: 7 },
+    { id: 2, campos: { nome: "Ciclana TESTE", cidade: "Caçador", motorista: "A" }, baixa_id: null },
+    { id: 3, campos: { nome: "Beltrano TESTE", cidade: "Videira", motorista: "B" }, baixa_id: null },
+  ];
+  const baixas = { 7: { recebedor_nome: "Maria Recebedora TESTE" } };
+  const ids = (f) => c.filtrar(entregas, baixas, f).map((e) => e.id).join(",");
+  assert.strictEqual(ids({ situacao: "pendentes" }), "2,3");
+  assert.strictEqual(ids({ situacao: "entregues" }), "1");
+  assert.strictEqual(ids({ situacao: "todas", motorista: "A" }), "1,2");
+  assert.strictEqual(ids({ situacao: "todas", cidade: "Videira" }), "3");
+  assert.strictEqual(ids({ situacao: "todas", busca: "recebedora" }), "1");
+  assert.strictEqual(ids({ situacao: "todas", busca: "cacador" }), "1,2");
+});
+
+test("relatório: colunas da planilha + baixa; sem GPS sai 'Sem localização'; pendente sai em branco", () => {
+  const c = carregar();
+  const estado = {
+    colunas: ["Nome do Colaborador", "Endereço"],
+    entregas: [
+      { id: 1, campos: { nome: "Fulano TESTE" }, dados: { "Nome do Colaborador": "Fulano TESTE", "Endereço": "Rua A" }, baixa_id: 5 },
+      { id: 2, campos: { nome: "Ciclana TESTE" }, dados: { "Nome do Colaborador": "Ciclana TESTE", "Endereço": "Rua B" }, baixa_id: 6 },
+      { id: 3, campos: { nome: "Beltrano TESTE" }, dados: { "Nome do Colaborador": "Beltrano TESTE" }, baixa_id: null },
+    ],
+    baixas: [
+      { id: 5, recebedor_nome: "Maria TESTE", recebedor_documento: "000", parentesco: "Cônjuge", motorista: "Motorista TESTE", lat: -26.7, lng: -51.0, precisao_m: 12, baixada_em: "2026-12-14T17:30:00Z" },
+      { id: 6, recebedor_nome: "João TESTE", recebedor_documento: "111", parentesco: "Própria pessoa", motorista: "Motorista TESTE", lat: null, lng: null, precisao_m: null, baixada_em: "2026-12-14T18:00:00Z" },
+    ],
+  };
+  const r = c.relatorio(estado);
+  assert.strictEqual(r[0][0], "Nº");
+  assert.strictEqual(r[0][1], "Nome do Colaborador");
+  assert.strictEqual(r[0][r[0].length - 1], "Localização");
+  const ult = r[0].length - 1;
+  assert.strictEqual(r[1][3], "Entregue");
+  assert.strictEqual(r[1][4], "14/12/2026");
+  assert.strictEqual(r[1][5], "14:30"); // horário de Brasília
+  assert.strictEqual(r[1][ult], "https://www.google.com/maps?q=-26.7,-51");
+  assert.strictEqual(r[2][ult], "Sem localização");
+  assert.strictEqual(r[3][3], "Pendente");
+  assert.strictEqual(r[3][ult], "");
+  assert.strictEqual(r[3][2], "");
+});
+
+test("relatório de lista sem colunas guardadas usa os campos reconhecidos", () => {
+  const c = carregar();
+  const r = c.relatorio({ colunas: [], entregas: [{ id: 1, campos: { nome: "Fulano TESTE", cidade: "Caçador" }, baixa_id: null }], baixas: [] });
+  assert.strictEqual(r[0][1], "Destinatário");
+  assert.strictEqual(r[0][2], "Cidade");
+  assert.strictEqual(r[1][2], "Caçador");
+});
+
+test("página: título com GC Transportes, assinatura XMTT Systems e fora dos buscadores", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "cestas.html"), "utf8");
+  assert.match(html, /<title>GC Transportes[^<]*<\/title>/);
+  assert.match(html, /class="cst-rodape"[\s\S]*XMTT Systems/);
+  assert.match(html, /noindex/);
+});
+
+test("css: nada de canto arredondado (o do Leaflet é zerado)", () => {
+  const css = fs.readFileSync(path.join(__dirname, "..", "cestas.css"), "utf8");
+  const raios = css.match(/border-radius:\s*[^;]+/g) || [];
+  for (const r of raios) assert.match(r, /border-radius:\s*0/);
+});

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script>
+// HTTPS obrigatório (mesmo motivo do redefinir-senha.html): em http:// o navegador não entrega
+// a localização, e o celular salvo no favorito em http ficaria sem GPS na baixa.
+(function () {
+    if (location.protocol !== "http:") return;
+    var h = location.hostname;
+    if (h === "localhost" || h === "127.0.0.1" || h === "" || /^\d+\.\d+\.\d+\.\d+$/.test(h)) return;
+    location.replace("https://" + location.host + location.pathname + location.search + location.hash);
+}());
+</script>
+<title>GC Transportes · Entregas de cestas</title>
+<!-- A página mostra nome e endereço de quem recebe: buscador não indexa. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="img/favicon-xm.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-xm-32.png?v=3">
+<link rel="stylesheet" href="cestas.css?v=20261214a">
+</head>
+<body>
+
+<header class="cst-topo">
+    <span class="cst-marca">GC Transportes</span>
+    <span class="cst-sep">/</span>
+    <span class="cst-titulo" id="cst-titulo">Entregas de cestas</span>
+    <div class="cst-topo-dir">
+        <span class="cst-papel" id="cst-papel" hidden></span>
+        <span class="cst-vivo" id="cst-vivo"></span>
+    </div>
+</header>
+
+<main>
+    <!-- Sem código no endereço: listas (com o login do sistema neste navegador) -->
+    <section id="cst-listas" hidden>
+        <div class="cst-listas-caixa">
+            <div id="cst-listas-sem-login" hidden>
+                <p class="cst-texto">Abra o link que você recebeu para ver as entregas.</p>
+                <p class="cst-texto">Para criar uma lista nova, <a href="login.html">entre no sistema</a> neste navegador e volte a este endereço.</p>
+            </div>
+            <div id="cst-listas-com-login" hidden>
+                <div class="cst-secao">Nova lista</div>
+                <form class="cst-nova" id="cst-nova">
+                    <input type="text" id="cst-nova-nome" maxlength="80" placeholder="Ex.: Cestas Guararapes dezembro" required>
+                    <button type="submit" class="cst-btn">Criar</button>
+                </form>
+                <div class="cst-erro" id="cst-nova-erro"></div>
+                <div class="cst-secao">Listas</div>
+                <div class="cst-grade-caixa">
+                    <table class="cst-grade">
+                        <thead><tr><th>Lista</th><th>Entregues</th><th>Criada em</th><th>Link do motorista</th><th>Link da gestão</th></tr></thead>
+                        <tbody id="cst-listas-corpo"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Com código: a lista -->
+    <section id="cst-lista" hidden>
+        <div class="cst-resumo">
+            <span><span class="cst-num" id="cst-n-total">0</span><span class="cst-num-rot">cestas</span></span>
+            <span><span class="cst-num ok" id="cst-n-ok">0</span><span class="cst-num-rot">entregues</span></span>
+            <span><span class="cst-num pend" id="cst-n-pend">0</span><span class="cst-num-rot">pendentes</span></span>
+            <span><span class="cst-num" id="cst-n-pct">0,00%</span><span class="cst-num-rot">concluído</span></span>
+        </div>
+        <div class="cst-barra"><div id="cst-barra"></div></div>
+
+        <div class="cst-ferr">
+            <div class="cst-abas" id="cst-abas">
+                <button type="button" data-aba="entregas" class="on">Entregas</button>
+                <button type="button" data-aba="mapa">Mapa</button>
+            </div>
+            <input type="search" id="cst-busca" placeholder="Buscar nome, endereço, documento" autocomplete="off">
+            <select id="cst-f-situacao">
+                <option value="pendentes">Pendentes</option>
+                <option value="entregues">Entregues</option>
+                <option value="todas">Todas</option>
+            </select>
+            <select id="cst-f-motorista" hidden></select>
+            <select id="cst-f-cidade" hidden></select>
+            <div class="cst-acoes">
+                <button type="button" class="cst-link" id="cst-relatorio">Baixar relatório</button>
+                <button type="button" class="cst-link" id="cst-copiar-motorista" hidden>Copiar link do motorista</button>
+                <button type="button" class="cst-link" id="cst-importar" hidden>Importar planilha</button>
+                <button type="button" class="cst-link" id="cst-renomear" hidden>Renomear</button>
+            </div>
+        </div>
+
+        <div id="cst-aba-entregas">
+            <div class="cst-grade-caixa">
+                <table class="cst-grade">
+                    <thead id="cst-grade-cab"></thead>
+                    <tbody id="cst-grade-corpo"></tbody>
+                </table>
+            </div>
+        </div>
+        <div id="cst-aba-mapa" hidden>
+            <div class="cst-mapa-geral" id="cst-mapa-geral"></div>
+            <div class="cst-mapa-info" id="cst-mapa-geral-info"></div>
+        </div>
+    </section>
+
+    <p class="cst-texto" id="cst-carregando">Carregando…</p>
+    <p class="cst-texto" id="cst-erro-geral" hidden></p>
+</main>
+
+<div class="cst-selbar" id="cst-selbar" hidden>
+    <span><b id="cst-sel-n">0</b> <span id="cst-sel-rot">selecionada</span></span>
+    <button type="button" class="cst-link" id="cst-sel-endereco" hidden></button>
+    <button type="button" class="cst-link" id="cst-sel-limpar">Limpar</button>
+    <button type="button" class="cst-link perigo" id="cst-sel-excluir" hidden>Excluir</button>
+    <button type="button" class="cst-btn" id="cst-sel-baixar">Dar baixa</button>
+</div>
+
+<div class="cst-veu" id="cst-veu" hidden></div>
+<aside class="cst-painel" id="cst-painel" hidden>
+    <div class="cst-painel-topo">
+        <h2 id="cst-painel-titulo"></h2>
+        <button type="button" class="cst-link" id="cst-painel-fechar">Fechar</button>
+    </div>
+    <div class="cst-painel-corpo" id="cst-painel-corpo"></div>
+    <div class="cst-painel-pe" id="cst-painel-pe"></div>
+</aside>
+
+<div class="cst-aviso" id="cst-aviso" hidden></div>
+
+<footer class="cst-rodape">
+    <img src="img/favicon-xm.svg?v=3" alt="">
+    <span>XMTT Systems</span>
+</footer>
+
+<script src="js/cestas-regras.js?v=20261214a"></script>
+<script src="js/cestas.js?v=20261214a"></script>
+</body>
+</html>
