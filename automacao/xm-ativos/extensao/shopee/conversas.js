@@ -1,10 +1,10 @@
 // XM - Ativos Shopee: a pagina "Conversas" (Ativos Shopee > Conversas), no tema do SPX.
 //
 // E a tela Ativos > Conversas do sistema (meusite/js/whatsapp-conversa.js) so com a Shopee:
-//   Acareacao   (disparos de SAC/dev, com prazo): Vencendo hoje, 24h +, Vencidos, Recebido, Nao recebido;
+//   Acareacao   (disparos de SAC/dev/diretor, com prazo): Vencendo hoje, 24h +, Vencidos, Recebido, Nao recebido;
 //   Ativos      (os outros ativos):               Novas respostas, Aguardando, Entregue, Nao entregue.
 // "Nos chamaram" (cliente que escreveu sem disparo nosso) nao entra aqui: fica so no sistema.
-// Acareacao so aparece para SAC e dev.
+// Acareacao so aparece para SAC, dev e diretor.
 // Arrastar o card para Recebido/Entregue ou Nao recebido/Nao entregue resolve o pedido; arrastar
 // de volta reabre. Abrir o card mostra a conversa: responder (janela de 24h), marcar a resposta,
 // copiar o codigo, excluir mensagem do historico.
@@ -252,7 +252,7 @@
         est.dados = [];
         status('Escolha o seu polo no sistema XMTT para ver as conversas.', true);
       } else {
-        // Acareação é só de SAC e dev (pedido do usuário, 19/11/2026): os outros cargos nem
+        // Acareação é só de SAC e do topo, dev e diretor (pedido do usuário, 19/11/2026): os outros cargos nem
         // recebem essas conversas na tela (a aba some e a busca não leva até elas).
         est.dados = ctx.R.conversasDaShopee(r).filter((c) => podeAcareacao() || ctx.R.abaDe(c) !== 'acareacao');
         status('');

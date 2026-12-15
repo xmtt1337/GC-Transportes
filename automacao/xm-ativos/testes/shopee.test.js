@@ -181,3 +181,18 @@ test('nome mascarado no export (com *) conta como sem nome', () => {
   assert.strictEqual(R.nomeLimpo('P*****e'), '');
   assert.deepStrictEqual(R.contatosDoExport('Order ID,Buyer Name\r\nbr1,P****e T***e\r\nbr2,\r\n'), [{ codigo: 'BR1', nome: '', telefone: '' }, { codigo: 'BR2', nome: '', telefone: '' }]);
 });
+
+test('cargos: o diretor (topo da empresa) vê os Ativos e faz acareação, como o dev', () => {
+  const RA = require('../extensao/anjun/regras.js');
+  const RI = require('../extensao/imile/regras.js');
+  for (const lista of [R.ROLES_ATIVOS, RA.ROLES_ATIVOS, RI.ROLES_ATIVOS]) {
+    assert.ok(lista.includes('diretor') && lista.includes('dev'));
+    assert.ok(!lista.includes('entregador'));
+  }
+  assert.deepStrictEqual(R.ROLES_ACAREACAO, ['sac', 'dev', 'diretor']);
+  // O disparo do diretor cai em Acareação, como o do dev; marcado "outros", em Outros ativos.
+  const base = { primeiro_envio: '2026-12-15T10:00:00Z', enviado_por_role: 'diretor' };
+  assert.strictEqual(R.abaDe(base), 'acareacao');
+  assert.strictEqual(R.abaDe({ ...base, tipo: 'outros' }), 'outros');
+  assert.strictEqual(R.abaDe({ ...base, enviado_por_role: 'admin' }), 'outros');
+});

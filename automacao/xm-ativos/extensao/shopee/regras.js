@@ -4,7 +4,7 @@
 (() => {
   const BACKEND = 'https://sistema-backend-i4uh.onrender.com';
   // O login das extensoes (canal "vigia") so abre rotas /macros/. Estas sao as mesmas do
-  // sistema (/admin/whatsapp/...), com as mesmas regras: polo, SAIR, so sac/dev/admin.
+  // sistema (/admin/whatsapp/...), com as mesmas regras: polo, SAIR, so sac/dev/diretor/admin.
   const ROTA_ENVIAR = '/macros/whatsapp/enviar';
   const ROTA_SITUACAO = '/macros/whatsapp/ativos-status';
   // Atras de verificarNaoEntregador e sem banco: so confere se a conta pode usar a extensao.
@@ -112,7 +112,7 @@ Por gentileza, poderia confirmar a entrega preenchendo os dados abaixo?
 
   /**
    * Corpo do disparo, igual ao do disparo em massa do sistema: sem prazo (nao e acareacao) e
-   * destino "outros" (o servidor so respeita para dev; para os demais o cargo decide).
+   * destino "outros" (o servidor so respeita para dev e diretor; para os demais o cargo decide).
    * Devolve { erro } ou { corpo }.
    */
   function montarEnvio({ codigo, nome, telefone }) {
@@ -132,7 +132,7 @@ Por gentileza, poderia confirmar a entrega preenchendo os dados abaixo?
   // Quem pode ver e mexer em cada conversa e decidido pelo servidor (polo, cargo, quem disparou):
   // ele so devolve o que a conta enxerga. Aqui fica so como a tela separa e ordena.
 
-  const ROLES_ACAREACAO = ['sac', 'dev'];
+  const ROLES_ACAREACAO = ['sac', 'dev', 'diretor'];
   const PRAZO_HORAS_PADRAO = 48;
   // Templates que identificam a Shopee quando o disparo nao gravou a transportadora (os antigos).
   const TEMPLATES_SHOPEE = ['confirmacao_entrega', 'reclamacao_shopee'];
@@ -236,7 +236,7 @@ Por gentileza, poderia confirmar a entrega preenchendo os dados abaixo?
     }
     const j = await r.json().catch(() => ({}));
     // So a sessao vencida derruba o login. 403 e o cargo sem acesso a ESTA parte (ex.: os ativos,
-    // que sao so de SAC, admin e dev, enquanto as extensoes sao de toda a operacao): avisa e segue.
+    // que sao so de SAC, admin, diretor e dev, enquanto as extensoes sao de toda a operacao): avisa e segue.
     if (r.status === 401) throw new ErroDeConta('Sessão vencida. Entre de novo.');
     if (r.status === 403) {
       const e = new Error(!j.error || j.error === 'Acesso negado' ? 'Sua conta não tem acesso a esta parte do sistema.' : j.error);
@@ -250,7 +250,7 @@ Por gentileza, poderia confirmar a entrega preenchendo os dados abaixo?
   /**
    * Login com o canal das extensoes ("vigia"): nao derruba o login do site. Depois confere se a
    * conta pode usar a extensao (/macros/acesso: toda a operacao, menos entregador). O que cada
-   * cargo ve dentro dela (os ativos so para SAC, admin e dev) e decidido por pagina.
+   * cargo ve dentro dela (os ativos so para SAC, admin, diretor e dev) e decidido por pagina.
    */
   async function entrar(usuario, senha, buscar = fetch) {
     let corpo;
@@ -278,7 +278,7 @@ Por gentileza, poderia confirmar a entrega preenchendo os dados abaixo?
   }
 
   /** Quem ve o grupo "Ativos" no menu (o servidor barra os outros do mesmo jeito). */
-  const ROLES_ATIVOS = ['sac', 'dev', 'admin'];
+  const ROLES_ATIVOS = ['sac', 'dev', 'diretor', 'admin'];
 
   const publico = {
     BACKEND, ROTA_ENVIAR, ROTA_SITUACAO, TEMPLATE, MAX_CODIGOS, ErroDeConta,

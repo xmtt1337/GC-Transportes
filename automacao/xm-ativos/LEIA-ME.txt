@@ -4,7 +4,7 @@ XM - Ativos
 Os ativos das transportadoras dentro dos portais delas, pelo WhatsApp da GC e integrados ao sistema
 XMTT (a conversa aparece no sistema como qualquer ativo). Uma extensao so para todas, com um login so:
 entrou numa, vale nas outras. Nao tem botao nem janelinha: cada portal ganha um menu no tema dele.
-So SAC, admin e dev veem os menus.
+So SAC, admin, diretor e dev veem os menus.
 
 Juntou em 23/11/2026 a XM - Ativos Shopee (4.2) e a XM - Ativos iMile (1.1), e ganhou a Anjun.
 Usa o mesmo id da antiga Ativos Shopee (ja liberado no sistema). A Conferencia (Vapt Vupt) continua

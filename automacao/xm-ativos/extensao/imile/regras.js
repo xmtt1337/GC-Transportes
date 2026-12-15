@@ -8,7 +8,7 @@
 (() => {
   const BACKEND = 'https://sistema-backend-i4uh.onrender.com';
   // O login das extensoes (canal "vigia") so abre rotas /macros/: as mesmas do sistema, com as
-  // mesmas regras (polo, SAIR, so sac/dev/admin).
+  // mesmas regras (polo, SAIR, so sac/dev/diretor/admin).
   const ROTA_ENVIAR = '/macros/whatsapp/enviar';
   const ROTA_SITUACAO = '/macros/whatsapp/ativos-status';
   const ROTA_ACESSO = '/macros/acesso';
@@ -69,7 +69,7 @@ Por favor, responda com SIM ou NÃO.`;
 
   /**
    * Corpo do disparo, igual ao do disparo em massa do sistema: sem prazo (nao e acareacao) e
-   * destino "outros" (o servidor so respeita para dev; para os demais o cargo decide).
+   * destino "outros" (o servidor so respeita para dev e diretor; para os demais o cargo decide).
    * Devolve { erro } ou { corpo }.
    */
   function montarEnvio({ codigo, nome, telefone, produto, atendente }) {
@@ -113,7 +113,7 @@ Por favor, responda com SIM ou NÃO.`;
     const j = await r.json().catch(() => ({}));
     if (r.status === 401) throw new ErroDeConta('Sessão vencida. Entre de novo.');
     if (r.status === 403) {
-      const e = new Error(!j.error || j.error === 'Acesso negado' ? 'Sua conta não tem acesso aos ativos (só SAC, admin e dev).' : j.error);
+      const e = new Error(!j.error || j.error === 'Acesso negado' ? 'Sua conta não tem acesso aos ativos (só SAC, admin, diretor e dev).' : j.error);
       e.semAcesso = true;
       throw e;
     }
@@ -148,7 +148,7 @@ Por favor, responda com SIM ou NÃO.`;
   }
 
   /** Quem vê o grupo "Ativos" no menu (o servidor barra os outros do mesmo jeito). */
-  const ROLES_ATIVOS = ['sac', 'dev', 'admin'];
+  const ROLES_ATIVOS = ['sac', 'dev', 'diretor', 'admin'];
 
   const publico = {
     BACKEND, ROTA_ENVIAR, ROTA_SITUACAO, TEMPLATE, MAX_CODIGOS, ErroDeConta, ROLES_ATIVOS,

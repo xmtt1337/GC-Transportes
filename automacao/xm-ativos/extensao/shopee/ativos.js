@@ -94,7 +94,7 @@
 
   // ── menu lateral ──────────────────────────────────────────────────────────────
   // O grupo nosso, logo depois do grupo dos pedidos do SPX:
-  //   Ativos       (Disparar ativos, Conversas) — só SAC, admin e dev (o servidor barra os outros).
+  //   Ativos       (Disparar ativos, Conversas) — só SAC, admin, diretor e dev (o servidor barra os outros).
   // A Conferência (Vapt Vupt) virou outra extensão, a XM - Conferência Shopee (20/11/2026). As
   // classes dela são xm-conf-*: daqui o grupo dela é como mais um grupo do SPX (abrir um fecha o
   // outro, clicar no item dela fecha a página daqui).
@@ -848,7 +848,7 @@
       // Uma por conversa (a mais recente), no máximo 3 avisos; o resto vira um aviso de resumo.
       const porNumero = new Map();
       // Só avisa do que a tela de Conversas mostra: cliente com disparo da Shopee em Ativos, ou em
-      // Acareação para SAC e dev. "Nos chamaram" (sem disparo nosso) fica de fora.
+      // Acareação para SAC, dev e diretor. "Nos chamaram" (sem disparo nosso) fica de fora.
       const veAcareacao = R.ROLES_ACAREACAO.includes(papel);
       dados.novas.filter((n) => n.outros || (veAcareacao && n.acareacao)).forEach((n) => porNumero.set(n.numero, n));
       if (!porNumero.size) return;

@@ -90,7 +90,7 @@ Por favor, responda com SIM ou NÃO.`;
 
   /**
    * Corpo do disparo, igual ao do disparo em massa do sistema: sem prazo e destino "outros" (o
-   * servidor so respeita para dev; para os demais o cargo decide). Devolve { erro } ou { corpo }.
+   * servidor so respeita para dev e diretor; para os demais o cargo decide). Devolve { erro } ou { corpo }.
    */
   function montarEnvio({ codigo, nome, telefone, remetente, atendente }) {
     const tel = validarTelefone(telefone);
@@ -115,7 +115,7 @@ Por favor, responda com SIM ou NÃO.`;
   }
 
   /** Quem vê o menu "Ativos" (o servidor barra os outros do mesmo jeito). */
-  const ROLES_ATIVOS = ['sac', 'dev', 'admin'];
+  const ROLES_ATIVOS = ['sac', 'dev', 'diretor', 'admin'];
 
   const publico = {
     TEMPLATE, MAX_CODIGOS, RITMO_OLHO_MS, BLOQUEIO_MS, ROLES_ATIVOS,
