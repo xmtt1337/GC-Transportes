@@ -270,6 +270,24 @@ body.sidebar-fixa .hamburger-btn .chevron-icon { transform: rotate(180deg); }
 .xm-base-msg { padding: 8px; color: var(--text-muted); font-size: 12.5px; }
 .xm-base-msg.erro { color: #f87171; }
 
+/* ── Entrar na conta (js/entrar-como.js): faixa no alto enquanto o dev está na conta de outra
+   pessoa. Âmbar porque pede atenção (o que se faz ali fica no nome dela); tarja à esquerda com
+   canto reto. ── */
+.gc-como-faixa {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap;
+    flex-shrink: 0; margin-bottom: 12px; padding: 9px 14px;
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3); border-left: 3px solid #f59e0b;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    color: #fde68a; font-size: 13.5px; line-height: 1.4;
+}
+.gc-como-texto b { color: #fff; font-weight: 600; }
+.gc-como-aviso { color: #d6b56a; }
+.gc-como-voltar {
+    background: none; border: 0; padding: 2px 0; cursor: pointer; white-space: nowrap;
+    color: #60a5fa; font: inherit; font-weight: 600;
+}
+.gc-como-voltar:hover { text-decoration: underline; }
+
 .user-area { display: flex; align-items: center; gap: 15px; position: relative; }
 .username { font-size: 14px; color: #aab4c8; font-weight: 500; }
 

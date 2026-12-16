@@ -36,6 +36,7 @@ function _carregarMotoristas() {
                         <div class="adm-usr-editar-menu" id="adm-mot-menu-${u.id}">
                             <button class="adm-usr-editar-item" onclick="_fecharMenusMotorista();_toggleAtivoUsuario(${u.id},${!u.active},_carregarMotoristas)">${u.active ? 'Inativar' : 'Ativar'}</button>
                             <button class="adm-usr-editar-item" onclick="_fecharMenusMotorista();_resetarSenha(${u.id},'${u.username.replace(/'/g,"\\'")}')">Resetar senha</button>
+                            ${typeof gcEntrarComoItemHtml === "function" ? gcEntrarComoItemHtml(u, "_fecharMenusMotorista") : ""}
                         </div>
                     </div>
                 </td>

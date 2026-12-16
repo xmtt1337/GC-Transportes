@@ -95,6 +95,9 @@ function deletarPlanilha(id) {
 
 // ───── LOGOUT ─────
 function logout() {
+    // Na conta em que o dev entrou (js/entrar-como.js), Sair sai só dela: volta pra conta do
+    // dev. Apagar o token dele aqui derrubaria também as outras abas, que seguem na conta dele.
+    if (typeof gcEstaComo === "function" && gcEstaComo()) return gcVoltarDaConta();
     localStorage.removeItem("token");
     window.location.href = "login.html";
 }

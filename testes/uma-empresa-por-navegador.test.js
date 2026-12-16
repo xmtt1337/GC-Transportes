@@ -20,6 +20,9 @@ const CORE = fs.readFileSync(path.join(__dirname, "..", "js", "core.js"), "utf8"
 const INICIO = CORE.indexOf("function _gcAdotarTokenDoNavegador");
 const FIM = CORE.indexOf("// Pergunta de tempos em tempos");
 const TRECHO = CORE.slice(INICIO, FIM);
+// As funções do "entrar como" (js/entrar-como.js) que o trecho consulta; aqui a aba está na
+// conta de quem entrou (sessionStorage vazio). O outro caso está em entrar-como.test.js.
+const COMO = CORE.slice(CORE.indexOf("const GC_TOKEN_COMO"), CORE.indexOf("// `let` e não `const`"));
 
 function tokenDe(empresa) {
     const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -35,12 +38,14 @@ function carregar(tokenDaAba, guardado) {
             getItem(k) { return this.dados[k] ?? null; },
             setItem(k, v) { this.dados[k] = v; },
         },
+        sessionStorage: { getItem: () => null },
         window: {
             addEventListener: (ev, fn) => { ouvintes[ev] = fn; },
             location: { recarregou: 0, reload() { this.recarregou++; } },
         },
     };
     vm.createContext(ctx);
+    vm.runInContext(COMO, ctx);
     vm.runInContext(`let token = ${JSON.stringify(tokenDaAba)}; let _gcSaindo = false;`, ctx);
     vm.runInContext(TRECHO, ctx);
     return {
@@ -52,6 +57,7 @@ function carregar(tokenDaAba, guardado) {
 
 test("o trecho de sessão foi achado no core.js", () => {
     assert.ok(INICIO > 0 && FIM > INICIO);
+    assert.match(COMO, /function gcEstaComo/);
     assert.match(TRECHO, /function gcOutraEmpresa/);
 });
 

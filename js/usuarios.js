@@ -62,6 +62,7 @@ function _carregarUsuarios() {
                             ${podeAnotar ? `<button class="adm-usr-editar-item" onclick="_fecharMenusUsuario();_toggleAnotaQuantidade(${u.id},${!u.pode_anotar_quantidade},'${(u.name || u.username).replace(/'/g,"\'")}')">${u.pode_anotar_quantidade ? 'Desativar' : 'Ativar'} Anotações de Quantidade</button>` : ""}
                             ${podeNaRua ? `<button class="adm-usr-editar-item" data-nome="${String(u.name || u.username).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")}" onclick="_fecharMenusUsuario();_toggleVerNaRua(${u.id},${!u.pode_ver_na_rua},this.dataset.nome)">${u.pode_ver_na_rua ? 'Desativar' : 'Ativar'} Na rua hoje</button>` : ""}
                             ${podeForaPrazo ? `<button class="adm-usr-editar-item" data-nome="${String(u.name || u.username).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")}" onclick="_fecharMenusUsuario();_toggleAntecipaForaPrazo(${u.id},${!u.antecipa_fora_prazo},this.dataset.nome)">${u.antecipa_fora_prazo ? 'Voltar a exigir prazo da antecipação' : 'Liberar antecipação fora do prazo'}</button>` : ""}
+                            ${typeof gcEntrarComoItemHtml === "function" ? gcEntrarComoItemHtml(u, "_fecharMenusUsuario") : ""}
                         </div>
                     </div>
                 </td>
@@ -148,9 +149,7 @@ function _cadAbrirAcessos(id, nome) {
                 <tbody>${lista.map(a => `
                     <tr>
                         <td data-rotulo="Quando">${_cadEsc(a.quando_texto)}</td>
-                        <td data-rotulo="O quê">${a.evento === "senha_errada"
-                            ? `<span class="cad-acessos-falha">Senha errada</span>`
-                            : "Entrou" + (a.substituiu ? `<div class="cad-acessos-sub">derrubou o aparelho anterior</div>` : "")}</td>
+                        <td data-rotulo="O quê">${_cadAcessoEventoHtml(a)}</td>
                         <td data-rotulo="Por onde">${_cadEsc(_CAD_CANAL[a.canal] || a.canal || "—")}</td>
                         <td data-rotulo="Aparelho">${_cadEsc(a.aparelho || "—")}</td>
                         <td data-rotulo="IP">${_cadEsc(a.ip || "—")}</td>
@@ -159,6 +158,14 @@ function _cadAbrirAcessos(id, nome) {
             </table></div>`;
     })
     .catch(() => { corpo.textContent = "Erro ao carregar os acessos."; });
+}
+
+// "O quê" de cada linha do histórico. entrou_como: o dev abriu a conta de alguém (js/entrar-como.js);
+// só aparece no histórico do próprio dev, que a empresa não vê.
+function _cadAcessoEventoHtml(a) {
+    if (a.evento === "senha_errada") return `<span class="cad-acessos-falha">Senha errada</span>`;
+    if (a.evento === "entrou_como") return `Entrou na conta de outra pessoa<div class="cad-acessos-sub">${_cadEsc(a.detalhe || "—")}</div>`;
+    return "Entrou" + (a.substituiu ? `<div class="cad-acessos-sub">derrubou o aparelho anterior</div>` : "");
 }
 
 // Ativo/Inativo em texto, e o aviso de senha pendente embaixo — quem está nela não entra.

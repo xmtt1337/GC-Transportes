@@ -133,6 +133,7 @@ function _carregarUsuariosGC() {
                             <button class="adm-usr-editar-item" onclick="_fecharMenusUsuario();_abrirEditarPoloGC(${u.id},'${_cadEsc(u.polo || "")}','${nomeEsc}')">Mudar polo</button>
                             <button class="adm-usr-editar-item" onclick="_fecharMenusUsuario();_toggleAtivoGC(${u.id},${!u.active})">${u.active ? 'Inativar' : 'Ativar'}</button>
                             <button class="adm-usr-editar-item" onclick="_fecharMenusUsuario();_resetarSenhaGC(${u.id},'${userEsc}')">Resetar senha</button>
+                            ${typeof gcEntrarComoItemHtml === "function" ? gcEntrarComoItemHtml(u, "_fecharMenusUsuario") : ""}
                             <button class="adm-usr-editar-item perigo" onclick="_fecharMenusUsuario();_deletarUsuarioGC(${u.id},'${userEsc}')">Deletar</button>
                         </div>
                     </div>

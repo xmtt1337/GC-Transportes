@@ -1,7 +1,18 @@
 const API   = "https://sistema-backend-i4uh.onrender.com";
+// "Entrar como" (js/entrar-como.js): o dev abre a conta de outra pessoa SÓ nesta aba. O token
+// dela fica no sessionStorage, que é de cada aba; o do dev segue no localStorage — as outras
+// abas continuam na conta dele, e é pra ele que se volta.
+const GC_TOKEN_COMO = "gc_token_como";
+function gcTokenComo() {
+    try { return sessionStorage.getItem(GC_TOKEN_COMO); } catch { return null; }
+}
+/** Esta aba está na conta de outra pessoa (o dev entrou como ela)? */
+function gcEstaComo() { return !!gcTokenComo(); }
+
 // `let` e não `const`: a sessão se renova enquanto a pessoa trabalha, e todos os arquivos
-// leem esta mesma variável na hora de montar o cabeçalho.
-let token = localStorage.getItem("token");
+// leem esta mesma variável na hora de montar o cabeçalho (o fetch abaixo troca o token de
+// toda chamada pra API por ela — é o que faz o "entrar como" valer em todas as telas).
+let token = gcTokenComo() || localStorage.getItem("token");
 
 if (!token) window.location.href = "login.html";
 
@@ -16,6 +27,16 @@ function _gcForcarSaida(motivo, texto) {
     // Várias telas disparam requisição junto; sem esta trava seriam vários redirects.
     if (_gcSaindo) return;
     _gcSaindo = true;
+    // Na conta de outra pessoa, quem acabou foi a entrada: volta pra conta do dev. Se a sessão
+    // dele também tiver acabado, é ela que manda pro login, com o motivo dela.
+    if (gcEstaComo()) {
+        try {
+            sessionStorage.removeItem(GC_TOKEN_COMO);
+            sessionStorage.setItem("gc_como_fim", texto || "A entrada na conta acabou.");
+        } catch {}
+        window.location.reload();
+        return;
+    }
     try { localStorage.removeItem("token"); } catch {}
     try {
         sessionStorage.setItem("gc_saida", motivo || "expirou");
@@ -68,6 +89,8 @@ window.fetch = async function (entrada, opcoes) {
 // sai — mas antes vê se não foi uma aba deste mesmo navegador que entrou de novo: aí o login
 // novo está no localStorage e serve aqui também.
 function _gcAdotarTokenDoNavegador() {
+    // O token do navegador é o do dev: adotar tiraria esta aba da conta em que ele entrou.
+    if (gcEstaComo()) return false;
     let salvo = null;
     try { salvo = localStorage.getItem("token"); } catch {}
     if (!salvo || salvo === token) return false;
@@ -103,6 +126,8 @@ function _gcRecarregarNaBaseNova() {
 
 /** Guarda o token renovado, salvo se outra aba já trocou de empresa (a troca dela vale). */
 function _gcGuardarToken(t) {
+    // Na conta de outra pessoa, o renovado é o dela: fica na aba, longe do token do dev.
+    if (gcEstaComo()) { try { sessionStorage.setItem(GC_TOKEN_COMO, t); } catch {} return; }
     let salvo = null;
     try { salvo = localStorage.getItem("token"); } catch {}
     if (salvo && gcOutraEmpresa(salvo, t)) return;
@@ -110,7 +135,7 @@ function _gcGuardarToken(t) {
 }
 
 window.addEventListener("storage", e => {
-    if (e.key !== "token" || !e.newValue || !token) return;
+    if (e.key !== "token" || !e.newValue || !token || gcEstaComo()) return;
     if (gcOutraEmpresa(e.newValue, token)) _gcRecarregarNaBaseNova();
 });
 
@@ -437,6 +462,16 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
 
 })
 .catch(() => {
+    // A sessão caiu e _gcForcarSaida já cuidou (login, ou de volta pra conta do dev): não faz
+    // de novo. Na conta de outra pessoa, apagar o token aqui tiraria o dev de todas as abas.
+    if (_gcSaindo) return;
+    // Na conta de outra pessoa (js/entrar-como.js), o que falhou foi a entrada: volta pra conta
+    // do dev, sem mexer no token dele.
+    if (gcEstaComo()) {
+        try { sessionStorage.removeItem(GC_TOKEN_COMO); } catch {}
+        window.location.reload();
+        return;
+    }
     localStorage.removeItem("token");
     window.location.href = "login.html";
 });
