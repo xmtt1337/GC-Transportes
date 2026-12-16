@@ -76,7 +76,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261215c">
+<link rel="stylesheet" href="style.css?v=20261216a">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -1811,6 +1811,12 @@ if (_BASE) {
                             <div class="dash-chart-title" id="dash-chart-title">Pacotes por Quinzena</div>
                             <div class="dash-chart-canvas"><canvas id="dash-bar-chart"></canvas></div>
                         </div>
+                    </div>
+
+                    <div class="dash-chart-card dash-cresc-card">
+                        <div class="dash-chart-title" id="dash-cresc-title">Crescimento e tendência por quinzena</div>
+                        <div class="dash-chart-canvas dash-cresc-canvas"><canvas id="dash-cresc-chart"></canvas></div>
+                        <div class="dash-cresc-nota" id="dash-cresc-nota"></div>
                     </div>
 
                 </div>
@@ -5123,7 +5129,8 @@ if (_BASE) {
 <script src="js/pagamentos.js?v=20261012a"></script>
 <script src="js/faturas.js?v=20261208a"></script>
 <script src="js/notas-fiscais.js?v=20261012a"></script>
-<script src="js/dashboard.js?v=30260812d"></script>
+<script src="js/dash-crescimento.js?v=20261216a"></script>
+<script src="js/dashboard.js?v=20261216a"></script>
 <script src="js/ent-dashboard.js?v=30260812d"></script>
 <script src="js/anotacoes-entregador.js?v=20261012a"></script>
 <script src="js/anotacoes-relatorio.js?v=20261104c"></script>

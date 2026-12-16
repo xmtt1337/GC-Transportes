@@ -2200,6 +2200,10 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 }
 .dash-chart-title::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.04); }
 .dash-chart-canvas { position: relative; height: 240px; }
+/* Crescimento e tendência (largura inteira, abaixo dos dois gráficos) */
+.dash-cresc-card { margin-bottom: 16px; }
+.dash-chart-canvas.dash-cresc-canvas { height: 280px; }
+.dash-cresc-nota { font-size: 11px; color: #94a3b8; margin-top: 10px; line-height: 1.5; }
 /* Donut chart inside left card */
 .dash-pie-donut { position: relative; width: 150px; height: 150px; margin: 0 auto 14px; }
 .dash-pie-legend { display: flex; flex-direction: column; gap: 7px; }

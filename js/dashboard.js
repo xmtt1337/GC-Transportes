@@ -1,6 +1,7 @@
 // ───── DASHBOARD ─────
 let _dashBarChart = null;
 let _dashPieChart = null;
+let _dashCrescChart = null;
 let _dashGran     = "quinzena";
 let _admGrupos    = [];
 let _admAno       = new Date().getFullYear();
@@ -127,6 +128,106 @@ function _pctKpi(atual, ant) {
     return { cls: "flat", txt: "= 0%", dir: 0 };
 }
 
+function _dashPct(p) {
+    return (p > 0 ? "+" : p < 0 ? "-" : "") + Math.abs(p).toFixed(2).replace(".", ",") + "%";
+}
+
+// Crescimento e tendência: total de cada período em barras, a variação sobre o anterior em cima
+// da barra e a reta de tendência (contas em dash-crescimento.js). Segue o "Por quinzena / Por mês".
+function _dashDesenharCrescimento(grupos, ano) {
+    const canvas = document.getElementById("dash-cresc-chart");
+    if (!canvas || typeof dashCrescimento !== "function") return;
+    const c = dashCrescimento(grupos, ano, new Date());
+    const porQ = _dashGran === "quinzena";
+    const unidade = porQ ? "quinzena" : "mês";
+
+    const titulo = document.getElementById("dash-cresc-title");
+    if (titulo) titulo.textContent = "Crescimento e tendência por " + unidade;
+    const nota = document.getElementById("dash-cresc-nota");
+    if (nota) {
+        const partes = [];
+        if (c.ultima) {
+            partes.push(`A reta usa só os períodos que já terminaram e ${c.inclinacao >= 0 ? "sobe" : "desce"} cerca de ${Math.abs(c.inclinacao).toLocaleString("pt-BR")} pacotes por ${unidade}.`);
+            partes.push(`${c.ultima} ficou ${Math.abs(c.acima).toLocaleString("pt-BR")} ${c.acima >= 0 ? "acima" : "abaixo"} dela.`);
+        } else {
+            partes.push("A reta aparece quando houver pelo menos dois períodos terminados.");
+        }
+        const andamento = c.linhas.filter(l => !l.completo).map(l => l.label);
+        if (andamento.length) partes.push(`${andamento.join(", ")}: em andamento (barra mais clara, fora da reta).`);
+        nota.textContent = partes.join(" ");
+    }
+
+    if (_dashCrescChart) { _dashCrescChart.destroy(); _dashCrescChart = null; }
+    const AZUL = "rgba(58,134,255,0.75)", AZUL_CLARO = "rgba(58,134,255,0.22)";
+    // Variação em cima de cada barra (some quando a barra fica estreita demais pro texto).
+    const rotulos = {
+        id: "dashCrescRotulos",
+        afterDatasetsDraw(chart) {
+            const barras = chart.getDatasetMeta(0);
+            if (!barras || !barras.data.length || chart.chartArea.width / barras.data.length < 48) return;
+            const reta = chart.getDatasetMeta(1);
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.font = "600 11px Inter, system-ui, sans-serif";
+            ctx.textAlign = "center";
+            barras.data.forEach((barra, i) => {
+                const l = c.linhas[i];
+                if (!l || l.varPct === null) return;
+                const ponto = reta && reta.data[i];
+                const topo = Math.min(barra.y, ponto && l.tendencia !== null ? ponto.y : Infinity);
+                ctx.fillStyle = l.varPct >= 0 ? "#22c55e" : "#ef4444";
+                ctx.fillText(_dashPct(l.varPct), barra.x, topo - 7);
+            });
+            ctx.restore();
+        },
+    };
+    _dashCrescChart = new Chart(canvas.getContext("2d"), {
+        type: "bar",
+        data: {
+            labels: c.linhas.map(l => l.label),
+            datasets: [
+                {
+                    type: "bar", label: porQ ? "Pacotes na quinzena" : "Pacotes no mês", order: 2,
+                    data: c.linhas.map(l => l.total),
+                    backgroundColor: c.linhas.map(l => (l.completo ? AZUL : AZUL_CLARO)),
+                    borderColor: "rgba(58,134,255,0.9)", borderWidth: c.linhas.map(l => (l.completo ? 0 : 1)),
+                    borderRadius: 4,
+                },
+                {
+                    type: "line", label: "Tendência (reta)", order: 1,
+                    data: c.linhas.map(l => l.tendencia),
+                    borderColor: "#cbd5e1", borderWidth: 2, borderDash: [6, 4], pointStyle: "line",
+                    pointRadius: 0, pointHoverRadius: 3, tension: 0, spanGaps: false,
+                },
+            ],
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            layout: { padding: { top: 18 } },
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+                legend: { display: true, labels: { color: "#aab4c8", font: { size: 12 }, usePointStyle: true, padding: 16, sort: (a, b) => a.datasetIndex - b.datasetIndex } },
+                tooltip: {
+                    filter: item => item.raw !== null,
+                    callbacks: {
+                        title: items => { const l = c.linhas[items[0].dataIndex]; return l.label + (l.completo ? "" : " (em andamento)"); },
+                        label: ctx => `  ${ctx.dataset.label}: ${ctx.raw.toLocaleString("pt-BR")}`,
+                        afterBody: items => {
+                            const l = c.linhas[items[0].dataIndex];
+                            return l.varPct === null ? [] : [`  vs ${unidade} anterior: ${_dashPct(l.varPct)}`];
+                        },
+                    },
+                },
+            },
+            scales: {
+                x: { grid: { color: "rgba(58,134,255,0.07)" }, border: { color: "rgba(58,134,255,0.1)" }, ticks: { color: "#aab4c8", font: { size: 11 } } },
+                y: { beginAtZero: true, grid: { color: "rgba(58,134,255,0.07)" }, border: { color: "rgba(58,134,255,0.1)" }, ticks: { color: "#7b98b5", font: { size: 11 }, callback: v => v.toLocaleString("pt-BR") } },
+            },
+        },
+        plugins: [rotulos],
+    });
+}
+
 function setDashGran(tipo) {
     _dashGran = tipo;
     document.getElementById("dash-gran-q").classList.toggle("active", tipo === "quinzena");
@@ -250,6 +351,8 @@ function buscarDashboard() {
                 }
             }
         });
+
+        _dashDesenharCrescimento(grupos, ano);
 
         // Selecionar último período nos cards e KPIs
         _admSelecionarChip(grupos.length - 1);
