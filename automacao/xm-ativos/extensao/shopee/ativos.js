@@ -540,7 +540,8 @@
     p.querySelector('#xm-limpar').addEventListener('click', limpar);
     p.querySelector('#xm-disparar').addEventListener('click', disparar);
     p.querySelector('#xm-todos').addEventListener('change', (e) => {
-      estado.linhas.forEach((l) => { if (podeMarcar(l)) l.marcado = e.target.checked; });
+      // marcar todos = só quem ainda não recebeu ativo; desmarcar tira todos
+      estado.linhas.forEach((l) => { if (e.target.checked ? R.entraNoTodos(l) : podeMarcar(l)) l.marcado = e.target.checked; });
       desenhar();
     });
     p.querySelector('#xm-linhas').addEventListener('change', (e) => {
@@ -603,7 +604,10 @@
   // O telefone so vem pelo olho, na hora do disparo. O nome vinha aberto no export, mas desde
   // 27/11/2026 pode vir vazio: ai ele tambem sai pelo olho (mais 1 visualizacao). Ate la, todo
   // pedido achado esta "pronto"; depois do olho, o envio pode falhar por nome ou telefone vazio.
-  const podeMarcar = (l) => l.achado && l.situacao_envio !== 'enviado';
+  // Reenvio nao abre o olho de novo: usa o telefone e o nome que esta aba ja abriu (so na memoria,
+  // some no F5) ou os que o sistema gravou no ativo anterior (regras.js, dadosConhecidos).
+  const podeMarcar = R.podeMarcar;
+  const olhados = new Map(); // codigo -> { telefone, nome }
 
   function situacaoTexto(l) {
     if (l.situacao_envio === 'olho') return [l.nome ? 'Buscando telefone...' : 'Buscando nome e telefone...', 'pronto'];
@@ -632,7 +636,8 @@
     btn.textContent = `Disparar ${numero(marcados)} ativo(s)`;
     btn.disabled = estado.ocupado || !marcados;
     const todos = $('todos');
-    todos.checked = prontos > 0 && marcados === prontos;
+    const novos = ls.filter(R.entraNoTodos);
+    todos.checked = novos.length > 0 && novos.every((l) => l.marcado);
     todos.disabled = estado.ocupado;
     const primeiro = ls.find((l) => l.marcado && podeMarcar(l)) || ls.find((l) => podeMarcar(l));
     $('previa').textContent = primeiro ? R.montarTexto(primeiro.nome || '[nome do recebedor]', primeiro.codigo) : 'Nenhum pedido achado no SPX.';
@@ -673,16 +678,19 @@
       estado.linhas = codigos.map((codigo) => {
         const c = deCodigo.get(codigo);
         const ativo = (estados || {})[codigo] || null;
-        const l = { codigo, achado: !!c, nome: c ? c.nome : '', telefone: '', e164: '', ativo, marcado: false };
+        const k = R.dadosConhecidos({ ativo, olhado: olhados.get(codigo) });
+        const l = { codigo, achado: !!c, nome: (c && c.nome) || k.nome, telefone: k.telefone, e164: k.e164, olhado: k.olhado, ativo, marcado: false };
         l.marcado = podeMarcar(l) && !ativo; // quem já recebeu ativo fica desmarcado
         return l;
       });
       const faltam = estado.linhas.filter((l) => !l.achado).length;
-      const semNome = estado.linhas.some((l) => l.achado && !l.nome);
+      const semNome = estado.linhas.some((l) => l.achado && !l.nome && R.precisaOlho(l));
+      const guardados = estado.linhas.filter((l) => l.achado && !R.precisaOlho(l)).length;
       status((faltam ? `${numero(faltam)} BR não vieram no export do SPX (de outra estação ou código errado). ` : '')
         + (semNome
           ? 'O export veio sem o nome: nome e telefone são buscados no olho do SPX só na hora do disparo, 2 visualizações por pedido marcado.'
-          : 'O telefone é buscado no olho do SPX só na hora do disparo, 1 visualização por pedido marcado.'));
+          : 'O telefone é buscado no olho do SPX só na hora do disparo, 1 visualização por pedido marcado.')
+        + (guardados ? ` ${numero(guardados)} já têm telefone e nome guardados (ativo anterior): reenviar não gasta olho.` : ''));
     } catch (e) {
       erroDeConta(e);
     } finally {
@@ -705,7 +713,7 @@
         const l = fila[i];
         status(`Pedido ${numero(i + 1)} de ${numero(fila.length)}... (${numero(ok)} enviado(s), ${numero(falha)} falha(s))`);
         try {
-          if (!l.e164 || !l.nome) {
+          if (R.precisaOlho(l)) {
             const espera = RITMO_OLHO_MS - (Date.now() - ultimoOlho);
             if (espera > 0) await dormir(espera);
             l.situacao_envio = 'olho';
@@ -715,6 +723,9 @@
             if (olho.outraEstacao) throw new Error('não é desta estação no SPX');
             l.telefone = olho.telefone;
             if (!l.nome) l.nome = R.nomeLimpo(olho.nome);
+            // aberto uma vez: buscar de novo nesta aba (ex.: depois de um envio que falhou) não abre de novo
+            l.olhado = true;
+            olhados.set(l.codigo, { telefone: l.telefone, nome: l.nome });
           }
           const envio = R.montarEnvio({ codigo: l.codigo, nome: l.nome, telefone: l.telefone });
           if (envio.erro) throw new Error(envio.erro);

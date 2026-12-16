@@ -101,6 +101,43 @@
     return String(e164 || '');
   }
 
+  // ── olho do SPX: nao abrir duas vezes o mesmo pedido ────────────────────────────────────────
+  // A conta do SPX tem um limite de ~500 visualizacoes de dado sensivel por dia, somando a tela
+  // e a extensao. Em dez/2026 Videira estourava: o mesmo pedido era disparado de novo e cada
+  // reenvio abria o olho outra vez (telefone + nome = 2 visualizacoes).
+
+  /** Linha que pode ser marcada para disparo: achada no SPX e ainda nao enviada nesta tela. */
+  const podeMarcar = (l) => !!(l && l.achado) && l.situacao_envio !== 'enviado';
+
+  /**
+   * "Selecionar todos" marca so quem ainda nao recebeu ativo. Antes marcava tambem quem ja tinha
+   * recebido (que vem desmarcado, e por isso a caixa aparecia vazia e convidava ao clique).
+   * Reenviar continua possivel, marcando o pedido um por um.
+   */
+  const entraNoTodos = (l) => podeMarcar(l) && !l.ativo;
+
+  /**
+   * Telefone e nome ja conhecidos, sem abrir o olho de novo. Primeiro o que esta aba ja abriu
+   * (olhado), depois o que o sistema gravou no ultimo ativo do pedido (ativos-status devolve
+   * numero e nome_cliente). olhado = true quando esta aba ja abriu o olho desse pedido: mesmo com
+   * telefone invalido, abrir de novo so gastaria visualizacao para receber o mesmo numero.
+   */
+  function dadosConhecidos({ ativo, olhado } = {}) {
+    const o = olhado || {};
+    const s = ativo || {};
+    const telefone = String(o.telefone || s.numero || '');
+    const tel = validarTelefone(telefone);
+    return {
+      nome: nomeLimpo(o.nome) || nomeLimpo(s.nome_cliente),
+      telefone,
+      e164: telefone && tel.ok ? tel.e164 : '',
+      olhado: !!olhado,
+    };
+  }
+
+  /** Precisa abrir o olho para disparar? So se falta telefone ou nome e esta aba ainda nao abriu. */
+  const precisaOlho = (l) => !l.olhado && (!l.e164 || !l.nome);
+
   /** O texto aprovado do confirmacao_entrega, igual ao da tela Ativos do sistema. */
   function montarTexto(nome, codigo) {
     return `Olá, ${nome || '___'}!
@@ -284,6 +321,7 @@ Por gentileza, poderia confirmar a entrega preenchendo os dados abaixo?
     BACKEND, ROTA_ENVIAR, ROTA_SITUACAO, TEMPLATE, MAX_CODIGOS, ErroDeConta,
     lerCodigos, lerCsv, nomeLimpo, contatosDoExport, digitosLocais, validarTelefone, telefoneLegivel,
     montarTexto, montarEnvio, api, entrar, ROLES_ATIVOS,
+    podeMarcar, entraNoTodos, dadosConhecidos, precisaOlho,
     ROLES_ACAREACAO, papelDoToken, ehShopee, abaDe, conversasDaShopee, vencimento, statusPrazo, colunaDesfecho,
     tempoRestante, formatarNumero, dataCurta,
   };

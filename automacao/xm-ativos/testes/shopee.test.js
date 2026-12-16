@@ -182,6 +182,47 @@ test('nome mascarado no export (com *) conta como sem nome', () => {
   assert.deepStrictEqual(R.contatosDoExport('Order ID,Buyer Name\r\nbr1,P****e T***e\r\nbr2,\r\n'), [{ codigo: 'BR1', nome: '', telefone: '' }, { codigo: 'BR2', nome: '', telefone: '' }]);
 });
 
+test('olho: reenvio usa o telefone e o nome do ativo anterior (gravados no sistema), sem abrir o olho', () => {
+  const ativo = { estado: 'aguardando', enviado_em: '2026-12-15T10:00:00Z', numero: '5549912345678', nome_cliente: 'Pessoa Teste' };
+  const k = R.dadosConhecidos({ ativo });
+  assert.deepStrictEqual(k, { nome: 'Pessoa Teste', telefone: '5549912345678', e164: '5549912345678', olhado: false });
+  assert.strictEqual(R.precisaOlho({ ...k }), false);
+  // ativo antigo sem nome gravado: ainda precisa do olho
+  assert.strictEqual(R.precisaOlho(R.dadosConhecidos({ ativo: { numero: '5549912345678', nome_cliente: null } })), true);
+  // nunca recebeu ativo nem foi aberto: precisa
+  assert.strictEqual(R.precisaOlho(R.dadosConhecidos({})), true);
+  assert.strictEqual(R.precisaOlho(R.dadosConhecidos({ ativo: null, olhado: undefined })), true);
+});
+
+test('olho: o que esta aba já abriu não abre de novo, nem com telefone inválido', () => {
+  // envio falhou (telefone incompleto): buscar de novo não gasta outra visualização
+  const k = R.dadosConhecidos({ olhado: { telefone: '4999', nome: 'Pessoa Teste' } });
+  assert.strictEqual(k.e164, '');
+  assert.strictEqual(k.olhado, true);
+  assert.strictEqual(R.precisaOlho(k), false);
+  assert.match(R.montarEnvio({ codigo: 'BR1', nome: k.nome, telefone: k.telefone }).erro, /incompleto/);
+  // o aberto na aba vence o gravado no sistema
+  const v = R.dadosConhecidos({ olhado: { telefone: '49988887777', nome: 'Nome Aberto' }, ativo: { numero: '5549912345678', nome_cliente: 'Nome Antigo' } });
+  assert.strictEqual(v.e164, '5549988887777');
+  assert.strictEqual(v.nome, 'Nome Aberto');
+});
+
+test('selecionar todos: só quem ainda não recebeu ativo (reenviar é um por um)', () => {
+  const linhas = [
+    { codigo: 'BR1', achado: true, ativo: null },
+    { codigo: 'BR2', achado: true, ativo: { estado: 'aguardando' } },
+    { codigo: 'BR3', achado: false, ativo: null },
+    { codigo: 'BR4', achado: true, ativo: null, situacao_envio: 'enviado' },
+  ];
+  assert.deepStrictEqual(linhas.filter(R.entraNoTodos).map((l) => l.codigo), ['BR1']);
+  assert.deepStrictEqual(linhas.filter(R.podeMarcar).map((l) => l.codigo), ['BR1', 'BR2']);
+  // a página usa as regras daqui (não uma cópia própria)
+  const ativos = fs.readFileSync(path.join(__dirname, '../extensao/shopee/ativos.js'), 'utf8');
+  assert.ok(ativos.includes('R.entraNoTodos(l)'));
+  assert.ok(ativos.includes('R.precisaOlho(l)'));
+  assert.ok(!/if \(!l\.e164 \|\| !l\.nome\)/.test(ativos), 'o disparo não decide o olho sozinho');
+});
+
 test('cargos: o diretor (topo da empresa) vê os Ativos e faz acareação, como o dev', () => {
   const RA = require('../extensao/anjun/regras.js');
   const RI = require('../extensao/imile/regras.js');
