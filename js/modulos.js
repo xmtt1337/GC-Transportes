@@ -34,6 +34,7 @@ const _XM_MODULOS_REGRAS = {
     planejamento:       { rotas: ["Planejamento/"] },
     transferencias:     { rotas: ["Transferencias/", "TorreControle/Transferencias"] },
     devolucoes:         { rotas: ["Operacao/Devolucoes", "Devolucoes/", "DevolucoesMotorista/"] },
+    custodia:           { rotas: ["Custodia/"] },
     ativos:             { rotas: ["Ativos/"] },
     extravios:          { rotas: ["Extravios/", "TorreControle/Shopee/Extravios", "TorreControle/Loggi/Extravios",
                                   "TorreControle/Anjun/Extravios", "TorreControle/Imile/Extravios",

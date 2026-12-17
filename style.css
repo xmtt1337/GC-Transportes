@@ -5902,54 +5902,158 @@ label.check { display:flex; flex-direction:row; align-items:center; gap:8px;
     .acomp-funil-seta { display: none; }
 }
 
-/* ───── CUSTÓDIA ─────
-   Entrada e saída como aba de navegador: a escolhida se funde com o painel de baixo, a
-   outra fica solta e apagada atrás. Bipar uma leva de pacotes no modo errado é o erro mais
-   caro da tela — e aba tem uma vantagem que botão não tem: mostra em qual "lugar" a pessoa
-   está, não só qual botão foi apertado por último.
+/* ───── CUSTÓDIA (cus-) e a conferência dela (cuc-) ─────
+   Sóbrio, no desenho do Planejamento (.pv-): sem caixa tingida, sem pílula, sem rótulo
+   minúsculo em caixa alta. Os números usam a faixa .pv-kpis e as ações são texto azul
+   (.pv-acao). Cor só onde informa: o modo escolhido (entrada verde, saída âmbar,
+   conferência azul — as mesmas da coluna Movimento), o resultado do bipe, e o que falta
+   (âmbar) ou sobra (vermelho) na conferência.
 
-   O -1px é o truque que gruda: a borda de baixo da aba ativa fica escondida sob a borda de
-   cima do painel, e os dois viram uma peça só. A cor é o azul do sistema nas duas: quem diz
-   o modo é a aba que está aberta e o texto do campo, não um semáforo na borda. */
-.cus-tabs {
-    display: flex; gap: 3px; margin-bottom: -1px; position: relative; z-index: 6;
+   Antes eram abas de navegador grudadas num cartão (-1px por baixo da borda): a aba de trás
+   ficava solta e a linha do painel saía torta do lado dela. O alternador segmentado não
+   depende de nada encaixar. */
+.cus-modos {
+    display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 14px;
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
 }
-.cus-tab {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    flex: 1; padding: 12px 18px; cursor: pointer; font-family: inherit;
-    font-size: 13px; font-weight: 800; letter-spacing: .06em;
-    color: #63728a; background: rgba(11,16,26,0.55);
-    border: 1px solid transparent; border-bottom: none;
-    border-radius: 10px 10px 0 0;
+.cus-modo {
+    padding: 8px 22px; border: 0; border-radius: 6px; cursor: pointer;
+    background: transparent; color: #8494a9;
+    font-family: inherit; font-size: 13.5px; font-weight: 600;
     transition: color .14s, background .14s;
 }
-.cus-tab:hover { color: #9fb0c6; background: rgba(20,28,44,0.75); }
-.cus-tab.ativa {
-    background: linear-gradient(150deg, rgba(20,28,44,0.98) 0%, rgba(11,16,26,1) 60%);
-    border-color: rgba(58,134,255,0.2);
-    color: #7fb2ff;
-    padding-bottom: 13px;   /* cobre a borda do painel */
-}
-/* As abas cobrem a largura toda, então os dois cantos de cima do painel ficam retos: ele
-   continua a aba, não recomeça. */
-.cus-painel { border-top-left-radius: 0; border-top-right-radius: 0; }
+.cus-modo:hover:not(.ativa) { color: #cbd5e1; background: rgba(255,255,255,0.04); }
+.cus-modo.ativa { background: rgba(255,255,255,0.08); color: #e2e8f0; }
+.cus-modo.ativa[data-tipo="entrada"]     { color: #34d399; }
+.cus-modo.ativa[data-tipo="saida"]       { color: #f59e0b; }
+.cus-modo.ativa[data-tipo="conferencia"] { color: #60a5fa; }
+.cus-modo:focus-visible { outline: 2px solid #6aa5ff; outline-offset: 2px; }
 
-/* Observações rápidas: o motivo de guardar um pacote se repete o dia inteiro, então digitar
-   à mão toda vez é trabalho jogado fora. Os chips são o caminho normal; o "+ nova" fica pra
-   exceção que vale a pena guardar. */
-.cus-chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+/* Campo de bipe: reto e baixo contraste até ter foco; pisca a borda com o resultado. */
+.cus-campo {
+    display: flex; align-items: center; gap: 12px;
+    height: 50px; padding: 0 6px 0 16px;
+    background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
+    transition: border-color .15s, box-shadow .15s;
+}
+.cus-campo:focus-within { border-color: rgba(58,134,255,0.6); }
+.cus-campo.flash-ok    { border-color: #34d399; box-shadow: 0 0 0 1px #34d399; }
+.cus-campo.flash-err   { border-color: #f87171; box-shadow: 0 0 0 1px #f87171; }
+.cus-campo.flash-aviso { border-color: #f59e0b; box-shadow: 0 0 0 1px #f59e0b; }
+.cus-campo-ico { color: #607289; flex-shrink: 0; }
+.cus-campo input {
+    flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none;
+    color: #e2e8f0; font-family: inherit; font-size: 15px; font-weight: 500; caret-color: #3a86ff;
+}
+.cus-campo input::placeholder { color: #66778e; }
+.cus-camera {
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 38px; height: 38px; border: 0; border-radius: 6px; cursor: pointer;
+    background: none; color: #60a5fa;
+}
+.cus-camera:hover { background: rgba(255,255,255,0.05); color: #93c5fd; }
+
+/* Observações: atalho reto (raio 4px), marcado em azul. "Nova observação" é ação em texto. */
+.cus-obs { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; }
+.cus-obs-rot { font-size: 12.5px; color: #8494a9; }
+.cus-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .cus-chip {
-    padding: 6px 13px; border-radius: 999px; cursor: pointer; font-family: inherit;
-    font-size: 12.5px; font-weight: 600; white-space: nowrap;
-    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09);
-    color: #8494a9; transition: background .13s, border-color .13s, color .13s;
+    padding: 5px 11px; border-radius: 4px; cursor: pointer; white-space: nowrap;
+    border: 1px solid rgba(255,255,255,0.1); background: transparent; color: #a3b1c4;
+    font-family: inherit; font-size: 12.5px; font-weight: 500;
+    transition: border-color .13s, color .13s;
 }
-.cus-chip:hover { border-color: rgba(58,134,255,0.45); color: #c7d3e3; }
-.cus-chip.ativo {
-    background: rgba(58,134,255,0.16); border-color: rgba(58,134,255,0.6); color: #7fb2ff;
+.cus-chip:hover { border-color: rgba(255,255,255,0.24); color: #e2e8f0; }
+.cus-chip.ativo { border-color: #3a86ff; color: #93c5fd; background: rgba(58,134,255,0.1); }
+.cus-chips .pv-acao.cus-obs-nova { margin-left: 6px; font-size: 12.5px; }
+
+/* Resultado do último bipe: uma linha de texto, sem caixa. A altura fica reservada pra
+   tela não pular a cada bipe. */
+.cus-msg { min-height: 20px; margin: 12px 0 0; font-size: 13.5px; font-weight: 500; color: #8494a9; }
+.cus-msg.ok    { color: #34d399; }
+.cus-msg.erro  { color: #f87171; }
+.cus-msg.aviso { color: #f59e0b; }
+.cus-msg-cod { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; }
+
+.cus-kpis { margin: 16px 0 22px; }
+.pv-kpi-val.cus-ruim { color: #f87171; }
+
+.cus-barra {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 10px 16px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.07);
 }
-.cus-chip.nova { border-style: dashed; color: #707f96; }
-.cus-chip.nova:hover { color: #7fb2ff; }
+.cus-barra-dir { display: flex; align-items: center; gap: 14px; }
+.cus-barra-dir .pv-acao { margin-right: 0; }
+.cus-busca {
+    width: 200px; height: 34px; padding: 0 12px; outline: none;
+    background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;
+    color: #e2e8f0; font-family: inherit; font-size: 13px;
+}
+.cus-busca:focus { border-color: rgba(58,134,255,0.6); }
+.cus-busca::placeholder { color: #66778e; }
+.filtro-tab .cus-conta { margin-left: 6px; font-weight: 500; color: #66778e; font-variant-numeric: tabular-nums; }
+.filtro-tab.active .cus-conta { color: inherit; }
+
+.cus-tabela th { white-space: nowrap; }
+.cus-tabela td.cus-cod { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: #e2e8f0; }
+.cus-tabela td.cus-quando { color: #8494a9; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.cus-tabela td.cus-vazio { text-align: center; color: #8494a9; padding: 26px 14px; }
+.cus-nada { color: #56647a; }
+.cus-tipo { font-size: 12.5px; font-weight: 600; }
+.cus-tipo.entrada { color: #34d399; }
+.cus-tipo.saida   { color: #f59e0b; }
+
+/* Conferência */
+.cuc-cab {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 6px 16px; margin-bottom: 12px;
+}
+.cuc-cab-txt { font-size: 13.5px; color: #8494a9; }
+.cuc-cab-txt b { color: #e2e8f0; font-weight: 600; }
+.cuc-acoes { display: flex; align-items: center; }
+.cuc-acoes .pv-acao:last-child { margin-right: 0; }
+.pv-acao.cuc-perigo { color: #f87171; }
+.pv-acao.cuc-perigo:hover { color: #fca5a5; }
+.cuc-de  { font-size: 14px; font-weight: 500; color: #8494a9; }
+.cuc-pct { margin-left: 10px; font-size: 13px; font-weight: 500; color: #8494a9; }
+.cuc-inicio {
+    padding: 4px 0 24px; margin-bottom: 22px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.cuc-texto { max-width: 680px; margin: 8px 0 10px; font-size: 13.5px; line-height: 1.6; color: #a3b1c4; }
+.cuc-texto b { color: #e2e8f0; font-weight: 600; }
+.pv-acao.cuc-comecar { padding-left: 0; font-size: 14px; font-weight: 600; }
+.cuc-sec { font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
+.cuc-nenhuma { padding: 14px 0; font-size: 13px; color: #8494a9; }
+.cus-tabela .cuc-num { text-align: right; font-variant-numeric: tabular-nums; }
+.cus-tabela td.cuc-num.falta { color: #f59e0b; }
+.cus-tabela td.cuc-num.ruim  { color: #f87171; }
+.cus-tabela td.cuc-acao-td { text-align: right; white-space: nowrap; }
+.cus-tabela td.cuc-acao-td .pv-acao { margin-right: 0; }
+/* Celular: os três modos dividem a largura (alvo de dedo) e a busca ocupa a linha dela. */
+@media (max-width: 680px) {
+    .cus-modos { display: flex; }
+    .cus-modo { flex: 1; padding: 10px 6px; }
+    .cus-barra-dir { width: 100%; }
+    .cus-busca { flex: 1; width: auto; }
+    .cus-tabela td.cuc-acao-td { justify-content: flex-end; }
+    /* As tabelas do sistema viram cartão arredondado no celular; aqui fica lista com traço
+       entre um pacote e outro, e o código em cima, como título da linha. */
+    .cus-tabela tr {
+        background: none; border: 0; border-radius: 0; margin: 0; padding: 10px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .cus-tabela td { padding: 3px 0; }
+    .cus-tabela td:not(:last-child) { border-bottom: 0; padding-bottom: 3px; }
+    .cus-tabela td::before {
+        font-size: 12px; font-weight: 500; color: #8494a9;
+        text-transform: none; letter-spacing: 0;
+    }
+    .cus-tabela td.cus-cod { font-size: 13.5px; font-weight: 700; padding-bottom: 5px; }
+    .cus-tabela td.cus-cod::before { content: none; }
+    .cus-tabela td.cuc-acao-td::before, .cus-tabela td.cus-vazio::before { content: none; }
+    .cus-tabela td.cus-vazio { justify-content: center; }
+}
 
 /* ===== CENTRAL DE ATENDIMENTO =====
    O balãozinho do canto (todo cargo) e a caixa de conversas do suporte.

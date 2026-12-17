@@ -1,14 +1,15 @@
 // ───── CUSTÓDIA ─────
 // Pacote que fica guardado no galpão até alguém vir buscar. Bipa-se a entrada quando chega
-// e a saída quando é retirado — o estoque é o que entrou e ainda não saiu.
+// e a saída quando é retirado — o estoque é o que entrou e ainda não saiu. O terceiro modo,
+// Conferência, é a contagem da prateleira (js/custodia-conferencia.js).
 //
-// Uma tela só, de propósito: quem está no balcão com o pacote na mão escolhe entrada ou
-// saída uma vez e bipa em sequência, sem trocar de tela entre um pacote e outro.
+// Uma tela só, de propósito: quem está no balcão com o pacote na mão escolhe o modo uma vez
+// e bipa em sequência, sem trocar de tela entre um pacote e outro.
 
 let _cusDados = { estoque: [], movimentos: [], resumo: {} };
 let _cusObs   = [];        // observações rápidas cadastradas
 let _cusObsSel = "";       // a que está marcada agora
-let _cusTipo  = "entrada";
+let _cusTipo  = "entrada"; // entrada | saida | conferencia
 let _cusAba   = "estoque";
 let _cusBusca = "";
 let _cusMsgTimer = null;
@@ -17,46 +18,56 @@ function _cusEsc(t) {
     return String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
-function abrirCustodia(event) {
+function abrirCustodia(event, modo) {
     if (event) event.preventDefault();
-    _cusTipo   = "entrada";
     _cusAba    = "estoque";
     _cusBusca  = "";
     _cusObsSel = "";
     const busca = document.getElementById("cus-busca");
     if (busca) busca.value = "";
     mostrarTela("tela-custodia");
-    _cusPintarTipo();
     _cusPintarAbas();
     _cusCarregarObs();
-    _cusCarregar();
-    const campo = document.getElementById("cus-codigo");
-    if (campo) { campo.value = ""; campo.focus(); }
+    _cusTrocarTipo(modo === "conferencia" || modo === "saida" ? modo : "entrada", true);
 }
 
-// ── Entrada ou saída ──
-function _cusTrocarTipo(tipo) {
+// ── Entrada, saída ou conferência ──
+// Entre entrada e saída a lista é a mesma e não recarrega; ao abrir a tela, ou ao voltar da
+// conferência (onde dá pra dar entrada em pacote que sobrou), recarrega.
+function _cusTrocarTipo(tipo, abrindo) {
+    const vinhaDaConferencia = _cusTipo === "conferencia";
     _cusTipo = tipo;
     _cusPintarTipo();
+    const conf = tipo === "conferencia";
+    document.getElementById("cus-area-mov").style.display  = conf ? "none" : "";
+    document.getElementById("cus-area-conf").style.display = conf ? "" : "none";
+    if (conf) { _cucAbrir(); return; }
+    _cusLimparMsg();
+    if (abrindo) _cusCarregar();
+    else if (vinhaDaConferencia) _cusCarregar(true);
     const campo = document.getElementById("cus-codigo");
     campo.value = "";
     campo.focus();
 }
 
 function _cusPintarTipo() {
-    document.querySelectorAll("#cus-modos .cus-tab").forEach(b =>
-        b.classList.toggle("ativa", b.dataset.tipo === _cusTipo));
-    // O texto do campo acompanha a aba. Bipar uma leva de pacotes no modo errado é o erro
-    // mais caro daqui, e a aba sozinha não segura a atenção de quem está olhando pro pacote,
-    // não pro monitor.
-    document.getElementById("cus-codigo").placeholder = _cusTipo === "entrada"
-        ? "Bipar ou digitar o código que está ENTRANDO..."
-        : "Bipar ou digitar o código que está SAINDO...";
+    document.querySelectorAll("#cus-modos .cus-modo").forEach(b => {
+        const ativo = b.dataset.tipo === _cusTipo;
+        b.classList.toggle("ativa", ativo);
+        b.setAttribute("aria-selected", ativo ? "true" : "false");
+    });
+    // O texto do campo acompanha o modo. A cor do botão sozinha não segura a atenção de quem
+    // está olhando pro pacote, não pro monitor.
+    if (_cusTipo !== "conferencia") {
+        document.getElementById("cus-codigo").placeholder = _cusTipo === "entrada"
+            ? "Bipe o pacote que está ENTRANDO na custódia"
+            : "Bipe o pacote que está SAINDO da custódia";
+    }
 }
 
 // ── Observações rápidas ──
 // O motivo de guardar um pacote se repete o dia inteiro. Digitar à mão toda vez é trabalho
-// jogado fora, então os chips são o caminho normal e a lista mora no banco: quem cadastrar
+// jogado fora, então os atalhos são o caminho normal e a lista mora no banco: quem cadastrar
 // "Avaria" hoje resolve pros outros também.
 function _cusCarregarObs() {
     fetch(`${API}/custodia/observacoes`, { headers: { "Authorization": "Bearer " + token } })
@@ -68,17 +79,19 @@ function _cusCarregarObs() {
 function _cusPintarChips() {
     const el = document.getElementById("cus-chips");
     if (!el) return;
-    el.innerHTML = _cusObs.map(o =>
-        `<button type="button" class="cus-chip${_cusObsSel === o.texto ? " ativo" : ""}"
-                 onclick="_cusEscolherObs('${_cusEsc(o.texto).replace(/'/g, "\\'")}')">${_cusEsc(o.texto)}</button>`
+    // O texto vai pelo índice, não dentro do onclick: observação com aspas quebraria o HTML.
+    el.innerHTML = _cusObs.map((o, i) =>
+        `<button type="button" class="cus-chip${_cusObsSel === o.texto ? " ativo" : ""}" onclick="_cusEscolherObs(${i})">${_cusEsc(o.texto)}</button>`
     ).join("") +
-    `<button type="button" class="cus-chip nova" onclick="_cusAbrirNovaObs()">+ nova</button>`;
+    `<button type="button" class="pv-acao cus-obs-nova" onclick="_cusAbrirNovaObs()">Nova observação</button>`;
 }
 
-// Clicar de novo no mesmo chip desmarca: é comum o pacote seguinte não ter observação
-// nenhuma, e sem como desmarcar a pessoa carregaria o motivo do anterior sem perceber.
-function _cusEscolherObs(texto) {
-    _cusObsSel = (_cusObsSel === texto) ? "" : texto;
+// Clicar de novo na mesma desmarca: é comum o pacote seguinte não ter observação nenhuma, e
+// sem como desmarcar a pessoa carregaria o motivo do anterior sem perceber.
+function _cusEscolherObs(i) {
+    const o = _cusObs[i];
+    if (!o) return;
+    _cusObsSel = (_cusObsSel === o.texto) ? "" : o.texto;
     _cusPintarChips();
     const campo = document.getElementById("cus-codigo");
     if (campo) campo.focus();
@@ -134,17 +147,18 @@ function _cusRegistrar(codigoLido) {
     // celular por cima da imagem.
     if (codigoLido == null) { campo.value = ""; campo.focus(); }
     if (!codigo) return;
+    const tipo = _cusTipo;
+    const obs  = _cusObsSel;
 
     fetch(`${API}/custodia/movimento`, {
         method: "POST",
         headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-        body: JSON.stringify({ codigo, tipo: _cusTipo, observacao: _cusObsSel })
+        body: JSON.stringify({ codigo, tipo, observacao: obs })
     }).then(r => r.json().then(d => ({ ok: r.ok, d })))
     .then(({ ok, d }) => {
         if (!ok) return _cusResposta(d.error || "Não foi possível registrar.", "erro");
         const m = d.movimento || {};
-        _cusResposta(`${codigo} — ${m.tipo === "entrada" ? "entrou na" : "saiu da"} custódia.${
-            _cusObsSel ? " (" + _cusObsSel + ")" : ""}`, "ok");
+        _cusResposta(`${codigo} ${m.tipo === "entrada" ? "entrou na" : "saiu da"} custódia${obs ? " · " + obs : ""}`, "ok", codigo);
         // A observação NÃO se limpa: quem está recebendo uma leva de devolução bipa vinte
         // seguidos com o mesmo motivo, e reescolher a cada pacote seria o oposto de atalho.
         _cusCarregar(true);
@@ -153,24 +167,38 @@ function _cusRegistrar(codigoLido) {
 }
 
 // Som e cor no bipe: quem está com o pacote na mão não olha a tela a cada leitura, e é pelo
-// apito que percebe que alguma coisa saiu errada.
-function _cusResposta(msg, tipo) {
-    if (tipo === "ok") { _gcBeepSucesso(); } else { _gcBeepErro(); }
-    const wrap = document.getElementById("cus-campo");
+// apito que percebe que alguma coisa saiu errada. Compartilhado com a conferência: `campoId`
+// e `msgId` dizem em qual campo piscar e onde escrever. `codigo` sai em destaque na frase.
+function _cusResposta(msg, tipo, codigo, campoId, msgId) {
+    // Aviso (bipe repetido na conferência) toca como sucesso: o pacote está contado.
+    if (tipo === "erro") { _gcBeepErro(); } else { _gcBeepSucesso(); }
+    const wrap = document.getElementById(campoId || "cus-campo");
     if (wrap) {
-        wrap.classList.remove("flash-ok", "flash-err");
+        wrap.classList.remove("flash-ok", "flash-err", "flash-aviso");
         void wrap.offsetWidth;   // reinicia a animação em bipes seguidos
-        wrap.classList.add(tipo === "ok" ? "flash-ok" : "flash-err");
-        setTimeout(() => wrap.classList.remove("flash-ok", "flash-err"), 900);
+        wrap.classList.add(tipo === "ok" ? "flash-ok" : tipo === "aviso" ? "flash-aviso" : "flash-err");
+        setTimeout(() => wrap.classList.remove("flash-ok", "flash-err", "flash-aviso"), 900);
     }
-    const el = document.getElementById("cus-msg");
-    const cor = tipo === "ok" ? "#22c55e" : "#ef4444";
-    el.style.display = "";
-    el.innerHTML = `<div style="background:${cor}1a;border:1px solid ${cor}55;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;color:${cor}">${_cusEsc(msg)}</div>`;
-    clearTimeout(_cusMsgTimer);
-    _cusMsgTimer = setTimeout(() => { el.style.display = "none"; }, 5000);
+    const el = document.getElementById(msgId || "cus-msg");
+    if (el) {
+        let html = _cusEsc(msg);
+        if (codigo) {
+            const c = _cusEsc(codigo);
+            html = html.replace(c, `<span class="cus-msg-cod">${c}</span>`);
+        }
+        el.className = "cus-msg " + (tipo === "ok" ? "ok" : tipo === "aviso" ? "aviso" : "erro");
+        el.innerHTML = html;
+        clearTimeout(_cusMsgTimer);
+        _cusMsgTimer = setTimeout(() => { el.className = "cus-msg"; el.innerHTML = ""; }, 8000);
+    }
     // Com a câmera em tela cheia esta mensagem fica atrás do overlay.
     if (document.getElementById("bte-scan-overlay")) _bteScanStatus(msg, tipo);
+}
+
+function _cusLimparMsg() {
+    clearTimeout(_cusMsgTimer);
+    const el = document.getElementById("cus-msg");
+    if (el) { el.className = "cus-msg"; el.innerHTML = ""; }
 }
 
 // ── Carregar ──
@@ -194,18 +222,15 @@ function _cusCarregar(silencioso) {
     .catch(() => skFim(empty, "Erro ao conectar com o servidor."));
 }
 
-// Cartão no mesmo componente do resto do sistema (.paj-card dentro do grid .shr-resumo).
+// Números numa faixa sem caixa, o mesmo desenho do Planejamento (.pv-kpis).
 function _cusRenderResumo() {
     const r = _cusDados.resumo || {};
-    const card = (rotulo, valor, classe) => `
-        <div class="paj-card ${classe || ""}">
-            <div class="paj-label">${rotulo}</div>
-            <div class="paj-value">${valor}</div>
-        </div>`;
+    const kpi = (rotulo, valor) =>
+        `<div class="pv-kpi"><span class="pv-kpi-rot">${rotulo}</span><span class="pv-kpi-val">${valor}</span></div>`;
     document.getElementById("cus-resumo").innerHTML =
-        card("Em custódia", r.em_custodia || 0) +
-        card("Entradas hoje", r.entradas_hoje || 0) +
-        card("Saídas hoje", r.saidas_hoje || 0);
+        kpi("Em custódia", r.em_custodia || 0) +
+        kpi("Entradas hoje", r.entradas_hoje || 0) +
+        kpi("Saídas hoje", r.saidas_hoje || 0);
 }
 
 // ── Abas e lista ──
@@ -225,6 +250,14 @@ function _cusFiltrar(valor) {
     _cusRenderLista();
 }
 
+// Células que a lista da custódia e a da conferência dividem.
+function _cusTdCodigo(c) {
+    return `<td data-label="Código" class="cus-cod">${_cusEsc(c)}</td>`;
+}
+function _cusTdTexto(rotulo, v, classe) {
+    return `<td data-label="${rotulo}"${classe ? ` class="${classe}"` : ""}>${v ? _cusEsc(v) : `<span class="cus-nada">—</span>`}</td>`;
+}
+
 function _cusRenderLista() {
     const estoque = _cusAba === "estoque";
     const bruto = estoque ? (_cusDados.estoque || []) : (_cusDados.movimentos || []);
@@ -239,38 +272,31 @@ function _cusRenderLista() {
     const colunas = estoque ? 4 : 5;
     if (!lista.length) {
         document.getElementById("cus-tbody").innerHTML =
-            `<tr><td colspan="${colunas}" style="text-align:center;color:#8494a9;padding:24px">${
+            `<tr><td colspan="${colunas}" class="cus-vazio">${
                 _cusBusca ? "Nenhum código com essa busca."
                     : estoque ? "Nenhum pacote em custódia." : "Nenhum movimento registrado."}</td></tr>`;
         return;
     }
-
-    const cod = c => `<td data-label="Código" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#e2e8f0">${_cusEsc(c)}</td>`;
-    // Sublinhado e não etiqueta: numa coluna de tabela o badge vira um borrão colorido por
-    // linha e disputa atenção com o código, que é o que se lê primeiro.
-    const obs = o => `<td data-label="Observação">${o
-        ? `<span style="color:#c7d3e3;text-decoration:underline;text-decoration-color:rgba(58,134,255,0.55);text-underline-offset:3px">${_cusEsc(o)}</span>`
-        : `<span style="color:#717f95">—</span>`}</td>`;
 
     // A tela mostra o começo da lista; o arquivo inteiro sai pela exportação. Despejar
     // milhares de linhas aqui trava o navegador e não ajuda ninguém a achar nada.
     const mostrar = lista.slice(0, 300);
     document.getElementById("cus-tbody").innerHTML = mostrar.map(l => estoque ? `
         <tr>
-            ${cod(l.codigo)}
-            ${obs(l.observacao)}
-            <td data-label="Guardado por">${_cusEsc(l.usuario_nome) || "—"}</td>
-            <td data-label="Entrou em" style="color:#8494a9;font-size:12.5px">${_cusEsc(l.data_hora_brasilia) || "—"}</td>
+            ${_cusTdCodigo(l.codigo)}
+            ${_cusTdTexto("Observação", l.observacao)}
+            ${_cusTdTexto("Guardado por", l.usuario_nome)}
+            ${_cusTdTexto("Entrou em", l.data_hora_brasilia, "cus-quando")}
         </tr>` : `
         <tr>
-            ${cod(l.codigo)}
-            <td data-label="Movimento"><span style="color:${l.tipo === "entrada" ? "#22c55e" : "#eab308"};font-weight:700;font-size:12.5px">${
+            ${_cusTdCodigo(l.codigo)}
+            <td data-label="Movimento"><span class="cus-tipo ${l.tipo === "entrada" ? "entrada" : "saida"}">${
                 l.tipo === "entrada" ? "Entrada" : "Saída"}</span></td>
-            ${obs(l.observacao)}
-            <td data-label="Usuário">${_cusEsc(l.usuario_nome) || "—"}</td>
-            <td data-label="Data/Hora" style="color:#8494a9;font-size:12.5px">${_cusEsc(l.data_hora_brasilia) || "—"}</td>
+            ${_cusTdTexto("Observação", l.observacao)}
+            ${_cusTdTexto("Usuário", l.usuario_nome)}
+            ${_cusTdTexto("Data/Hora", l.data_hora_brasilia, "cus-quando")}
         </tr>`).join("") + (lista.length > mostrar.length
-        ? `<tr><td colspan="${colunas}" style="text-align:center;color:#8494a9;padding:14px">
+        ? `<tr><td colspan="${colunas}" class="cus-vazio">
              + ${lista.length - mostrar.length} não mostrados — use a exportação para ver tudo</td></tr>`
         : "");
 }

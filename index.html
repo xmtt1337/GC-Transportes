@@ -76,7 +76,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261217a">
+<link rel="stylesheet" href="style.css?v=20261217b">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -3366,58 +3366,60 @@ if (_BASE) {
         </div><!-- /tela-shopee-romaneiro -->
 
         <!-- TELA SHOPEE — CONFERÊNCIA > ENTREGADORES (o que eles bipam no app deles) -->
-        <!-- TELA CUSTÓDIA — entrada e saída de pacotes guardados no galpão -->
+        <!-- TELA CUSTÓDIA — entrada, saída e conferência dos pacotes guardados no galpão -->
         <div id="tela-custodia" class="view tela-full">
-            <div class="fech-body" style="padding-top:24px">
+            <div class="fech-body cus" style="padding-top:22px">
 
-                <div class="cus-tabs" id="cus-modos">
-                    <button type="button" class="cus-tab entrada ativa" data-tipo="entrada" onclick="_cusTrocarTipo('entrada')">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
-                        ENTRADA
-                    </button>
-                    <button type="button" class="cus-tab saida" data-tipo="saida" onclick="_cusTrocarTipo('saida')">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
-                        SAÍDA
-                    </button>
+                <!-- O modo fica sempre à vista: bipar uma leva no modo errado é o erro mais caro daqui. -->
+                <div class="cus-modos" id="cus-modos" role="tablist" aria-label="O que fazer">
+                    <button type="button" class="cus-modo" data-tipo="entrada" role="tab" onclick="_cusTrocarTipo('entrada')">Entrada</button>
+                    <button type="button" class="cus-modo" data-tipo="saida" role="tab" onclick="_cusTrocarTipo('saida')">Saída</button>
+                    <button type="button" class="cus-modo" data-tipo="conferencia" role="tab" onclick="_cusTrocarTipo('conferencia')">Conferência</button>
                 </div>
-                <div class="bip-scan-card shr-scan-card cus-painel">
 
-                    <div class="bip-search-wrap" id="cus-campo">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#3a86ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <!-- ENTRADA E SAÍDA -->
+                <div id="cus-area-mov">
+                    <div class="cus-campo" id="cus-campo">
+                        <svg class="cus-campo-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/></svg>
                         <input type="text" id="cus-codigo" placeholder="Bipar ou digitar o código..."
                                onkeydown="_cusCodigoEnter(event)" autocomplete="off" autocorrect="off" spellcheck="false">
-                        <button type="button" class="shr-scan-btn" onclick="_cusScan()" title="Escanear com a câmera">
-                            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+                        <button type="button" class="cus-camera" onclick="_cusScan()" title="Ler com a câmera" aria-label="Ler com a câmera">
+                            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
                         </button>
                     </div>
 
-                    <div class="paj-label" style="margin:14px 0 8px">Observação</div>
-                    <div class="cus-chips" id="cus-chips"></div>
-
-                    <div id="cus-msg" style="display:none;margin-top:14px"></div>
-                </div>
-
-                <div class="shr-resumo" id="cus-resumo"></div>
-
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:12px">
-                    <div class="filtro-tabs" id="cus-abas">
-                        <button type="button" class="filtro-tab active" data-aba="estoque" onclick="_cusTrocarAba('estoque')">Em custódia</button>
-                        <button type="button" class="filtro-tab" data-aba="movimentos" onclick="_cusTrocarAba('movimentos')">Movimentos</button>
+                    <div class="cus-obs">
+                        <span class="cus-obs-rot">Observação</span>
+                        <div class="cus-chips" id="cus-chips"></div>
                     </div>
-                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                        <input type="text" id="cus-busca" class="usr-modal-input" style="width:190px"
-                               placeholder="Buscar código..." oninput="_cusFiltrar(this.value)" autocomplete="off">
-                        <button type="button" class="usr-modal-btn-primary" onclick="_cusAbrirExportar()">Exportar XLSX</button>
+
+                    <div class="cus-msg" id="cus-msg" aria-live="polite"></div>
+
+                    <div class="pv-kpis cus-kpis" id="cus-resumo"></div>
+
+                    <div class="cus-barra">
+                        <div class="filtro-tabs" id="cus-abas">
+                            <button type="button" class="filtro-tab active" data-aba="estoque" onclick="_cusTrocarAba('estoque')">Em custódia</button>
+                            <button type="button" class="filtro-tab" data-aba="movimentos" onclick="_cusTrocarAba('movimentos')">Movimentos</button>
+                        </div>
+                        <div class="cus-barra-dir">
+                            <input type="text" id="cus-busca" class="cus-busca" placeholder="Buscar código"
+                                   oninput="_cusFiltrar(this.value)" autocomplete="off" spellcheck="false">
+                            <button type="button" class="pv-acao" onclick="_cusAbrirExportar()">Exportar XLSX</button>
+                        </div>
+                    </div>
+
+                    <div class="fechamento-empty" id="cus-empty"><div class="xm-carregando xm-carregando-p" role="status"><span>Carregando</span></div></div>
+                    <div id="cus-resultado" style="display:none">
+                        <table class="ant-hist-table cus-tabela">
+                            <thead id="cus-thead"></thead>
+                            <tbody id="cus-tbody"></tbody>
+                        </table>
                     </div>
                 </div>
 
-                <div class="fechamento-empty" id="cus-empty"><div class="xm-carregando xm-carregando-p" role="status"><span>Carregando</span></div></div>
-                <div id="cus-resultado" style="display:none">
-                    <table class="ant-hist-table">
-                        <thead id="cus-thead"></thead>
-                        <tbody id="cus-tbody"></tbody>
-                    </table>
-                </div>
+                <!-- CONFERÊNCIA (js/custodia-conferencia.js) -->
+                <div id="cus-area-conf" style="display:none"></div>
             </div>
         </div><!-- /tela-custodia -->
 
@@ -5129,7 +5131,7 @@ if (_BASE) {
 <script src="js/sidebar.js?v=20261210a"></script>
 <script src="js/nav.js?v=20261215c"></script>
 <script src="js/bases.js?v=20261215a"></script>
-<script src="js/modulos.js?v=20261214a"></script>
+<script src="js/modulos.js?v=20261217a"></script>
 <script src="js/empresas.js?v=20261215a"></script>
 <script src="js/atendimento.js?v=20261215a"></script>
 <script src="js/atendimento-admin.js?v=20261215a"></script>
@@ -5197,7 +5199,8 @@ if (_BASE) {
 <script src="js/antecipacoes-admin.js?v=20261217a"></script>
 <script src="js/xm-camera.js?v=20261021a"></script>
 <script src="js/baixas.js?v=20261104c"></script>
-<script src="js/custodia.js?v=20260820i"></script>
+<script src="js/custodia.js?v=20261217a"></script>
+<script src="js/custodia-conferencia.js?v=20261217a"></script>
 <script src="js/devolucoes.js?v=20261125a"></script>
 <script src="js/shopee-polo.js?v=20261215a"></script>
 <script src="js/perfil-conta.js?v=20261015c"></script>
