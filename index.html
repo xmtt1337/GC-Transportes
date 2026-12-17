@@ -76,7 +76,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261216a">
+<link rel="stylesheet" href="style.css?v=20261217a">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -1190,6 +1190,10 @@ if (_BASE) {
                         <option value="11">Novembro</option><option value="12">Dezembro</option>
                     </select>
                     <select class="fech-select" id="conf-nf-ano" onchange="buscarConfNFs()"></select>
+                    <div class="adm-search-input-area fin-busca">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="conf-nf-busca" placeholder="Buscar entregador" oninput="_confNFAplicarFiltros()" autocomplete="off">
+                    </div>
                     </div>
                     <button id="conf-nf-filtro-btn" class="filtro-tab" onclick="_toggleFiltroConf()" style="white-space:nowrap">
                         Ver apenas pendentes
@@ -1211,6 +1215,7 @@ if (_BASE) {
                                     <th>Entregador</th>
                                     <th>Valor Quinzena</th>
                                     <th>Emitiu NF?</th>
+                                    <th>Anexada em</th>
                                     <th>Valor NF</th>
                                     <th>Conferência</th>
                                     <th>Tomador</th>
@@ -1251,6 +1256,10 @@ if (_BASE) {
                         <option value="11">Novembro</option><option value="12">Dezembro</option>
                     </select>
                     <select class="fech-select" id="pag-ano" onchange="buscarPagamentos()"></select>
+                    <div class="adm-search-input-area fin-busca">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="pag-busca" placeholder="Buscar entregador" oninput="_pagRenderTabela()" autocomplete="off">
+                    </div>
                 </div>
                 <div class="quinzena-toggle">
                     <button class="quinzena-btn" id="pag-btn-1q" onclick="selecionarQuinzenaPag(1)">1ª Quinzena &nbsp;(1 – 15)</button>
@@ -1289,6 +1298,7 @@ if (_BASE) {
                                     <th>Chave PIX</th>
                                     <th>Tipo</th>
                                     <th>Conferência</th>
+                                    <th>Anexada em</th>
                                     <th>NF</th>
                                 </tr>
                             </thead>
@@ -5001,6 +5011,10 @@ if (_BASE) {
                         <option value="11">Novembro</option><option value="12">Dezembro</option>
                     </select>
                     <select class="fech-select" id="adm-ant-ano"></select>
+                    <div class="adm-search-input-area fin-busca">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="adm-ant-busca" placeholder="Buscar entregador" oninput="_admAntAplicarBusca()" autocomplete="off">
+                    </div>
                 </div>
                 <div class="quinzena-toggle">
                     <button class="quinzena-btn" id="adm-ant-btn-1q" onclick="selecionarQuinzenaAntAdmin(1)">1ª Quinzena &nbsp;(1 – 15)</button>
@@ -5122,11 +5136,12 @@ if (_BASE) {
 <script src="js/fechamentos.js?v=20261104b"></script>
 <script src="js/fechamento-entregador.js?v=20261116b"></script>
 <script src="js/admin.js?v=20261215b"></script>
-<script src="js/conf-nf.js?v=20261012a"></script>
+<script src="js/financeiro-busca.js?v=20261217a"></script>
+<script src="js/conf-nf.js?v=20261217a"></script>
 <script src="js/trampay.js?v=20261105b"></script>
 <script src="js/usuarios.js?v=20261215b"></script>
 <script src="js/motoristas.js?v=20261215a"></script>
-<script src="js/pagamentos.js?v=20261012a"></script>
+<script src="js/pagamentos.js?v=20261217a"></script>
 <script src="js/faturas.js?v=20261208a"></script>
 <script src="js/notas-fiscais.js?v=20261012a"></script>
 <script src="js/dash-crescimento.js?v=20261216a"></script>
@@ -5179,7 +5194,7 @@ if (_BASE) {
 <script src="js/conferencias-hub.js?v=20261104c"></script>
 <script src="js/antecipacoes.js?v=20261109a"></script>
 <script src="js/repasses.js?v=20261106a"></script>
-<script src="js/antecipacoes-admin.js?v=20261126a"></script>
+<script src="js/antecipacoes-admin.js?v=20261217a"></script>
 <script src="js/xm-camera.js?v=20261021a"></script>
 <script src="js/baixas.js?v=20261104c"></script>
 <script src="js/custodia.js?v=20260820i"></script>

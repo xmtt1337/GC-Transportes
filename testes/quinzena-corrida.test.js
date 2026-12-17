@@ -26,7 +26,8 @@ const SK_LOGO = require("./_sk-logo");
 function fazerElemento(id) {
     const classes = new Set();
     const el = {
-        id, value: "10", innerHTML: "", innerText: "", textContent: "", className: "",
+        // "10" serve de mês/ano/quinzena; a caixa de busca por entregador começa vazia, como na página.
+        id, value: /-busca$/.test(id) ? "" : "10", innerHTML: "", innerText: "", textContent: "", className: "",
         style: {}, options: [], childNodes: [], checked: false, disabled: false,
         classList: {
             add: (c) => classes.add(c),
@@ -118,7 +119,7 @@ const marca = (q) => `MARCA-Q${q}`;
 const TELAS = [
     {
         nome: "Pagamentos",
-        arquivos: ["pagamentos.js"],
+        arquivos: ["financeiro-busca.js", "pagamentos.js"],
         selecionar: "selecionarQuinzenaPag",
         resposta: (q, url) => url.includes("/pagamentos/quinzena")
             ? { status: "pendente" }
@@ -126,7 +127,7 @@ const TELAS = [
     },
     {
         nome: "Conferência NF",
-        arquivos: ["conf-nf.js"],
+        arquivos: ["financeiro-busca.js", "conf-nf.js"],
         selecionar: "selecionarQuinzenaConf",
         resposta: (q) => [{ nome: marca(q), user_name: marca(q), entregador: marca(q), emitiu_nf: false }],
     },
@@ -140,7 +141,7 @@ const TELAS = [
     },
     {
         nome: "Antecipações (admin)",
-        arquivos: ["antecipacoes-admin.js"],
+        arquivos: ["financeiro-busca.js", "antecipacoes-admin.js"],
         selecionar: "selecionarQuinzenaAntAdmin",
         resposta: (q) => [{ id: q, usuario_nome: marca(q), quinzena: q, mes: 10, ano: 2026, status: "pendente", valor_antecipado: "1" }],
     },

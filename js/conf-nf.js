@@ -14,7 +14,13 @@ function _toggleFiltroConf() {
     const btn = document.getElementById("conf-nf-filtro-btn");
     btn.classList.toggle("active", _confNFFiltrarPend);
     btn.textContent = _confNFFiltrarPend ? "Ver todos" : "Ver apenas pendentes";
-    _renderConfNFTabela(_confNFFiltrarPend ? _confNFTodosRows.filter(r => !r.emitiu_nf) : _confNFTodosRows);
+    _confNFAplicarFiltros();
+}
+
+// "Ver apenas pendentes" e a busca por entregador valem juntos.
+function _confNFAplicarFiltros() {
+    const base = _confNFFiltrarPend ? _confNFTodosRows.filter(r => !r.emitiu_nf) : _confNFTodosRows;
+    _renderConfNFTabela(finFiltrarPorEntregador(base, finTermoBusca("conf-nf-busca"), r => r.nome));
 }
 
 function abrirConfNFs(event) {
@@ -74,7 +80,7 @@ function buscarConfNFs() {
         let counter = `${total} entregadores &nbsp;·&nbsp; <span style="color:#22c55e">${emitidas} enviaram NF</span> &nbsp;·&nbsp; <span style="color:#fb923c">${pendentes} pendentes</span> &nbsp;·&nbsp; <span style="color:#22c55e">${confere} conferem</span>`;
         if (semGC) counter += ` &nbsp;·&nbsp; <span style="color:#ef4444">⚠ ${semGC} tomador ≠ GC</span>`;
         document.getElementById("conf-nf-counter").innerHTML = counter;
-        _renderConfNFTabela(rows);
+        _confNFAplicarFiltros();
     })
     .catch(() => { if (reqId === _confNFReqId) skFim(empty, "Erro ao carregar dados."); });
 }
@@ -94,7 +100,8 @@ function _confNFRenderizarPagina() {
     const inicio = (_confNFPagina - 1) * _confNFPorPagina;
     const rows   = _confNFFiltrados.slice(inicio, inicio + _confNFPorPagina);
 
-    document.getElementById("conf-nf-tbody").innerHTML = rows.map(r => {
+    const semNinguem = finTermoBusca("conf-nf-busca").trim() ? "" : "Nenhum entregador pendente nesta quinzena.";
+    document.getElementById("conf-nf-tbody").innerHTML = !rows.length ? finLinhaSemResultado(8, semNinguem) : rows.map(r => {
         let emitBadge, confBadge;
         if (!r.emitiu_nf) {
             emitBadge = `<span class="adm-nf-badge pendente">Não enviou</span>`;
@@ -139,6 +146,7 @@ function _confNFRenderizarPagina() {
             <td class="adm-nf-entregador">${r.nome}</td>
             <td class="adm-nf-valor">${r.total_receber || "—"}</td>
             <td>${emitBadge}</td>
+            <td>${finAnexadaEmHtml(r.anexada_em)}</td>
             <td>${r.valor_nf || "—"}</td>
             <td>${confBadge}</td>
             <td>${tomBadge}</td>

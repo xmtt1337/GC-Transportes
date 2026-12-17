@@ -2488,6 +2488,14 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
     #tela-admin-pagamentos .adm-nf-table th:nth-child(4),
     #tela-admin-pagamentos .adm-nf-table td:nth-child(4) { display: none; }
 }
+/* Financeiro (Conferência NF, Antecipações, Pagamentos): busca por entregador no cabeçalho,
+   na altura dos seletores de mês/ano, e a data em que a NF foi anexada (js/financeiro-busca.js). */
+.adm-search-input-area.fin-busca { padding: 9px 12px; gap: 8px; width: 240px; max-width: 100%; }
+.adm-search-input-area.fin-busca svg { width: 14px; height: 14px; }
+.adm-search-input-area.fin-busca input { font-size: 13.5px; min-width: 0; }
+.fin-anexada { white-space: nowrap; font-size: 13px; color: #cbd5e1; }
+.fin-anexada-hora { margin-left: 6px; font-size: 12px; color: #7b98b5; }
+.adm-nf-table td.fin-sem-resultado { padding: 22px 16px; text-align: center; font-size: 13px; color: #8494a9; }
 
 /* ===== SUBMENU 3º NÍVEL ===== */
 /* ── Subgroup header (nível 1: ex "Bipagem") ── */

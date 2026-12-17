@@ -70,14 +70,27 @@ function buscarAntecipacoes() {
         const totalSol = rows.reduce((s, r) => s + (parseFloat(r.valor_antecipado) || 0), 0);
         const totalEl  = document.getElementById("adm-ant-total");
         if (totalEl) totalEl.innerHTML = `Total solicitado: <strong style="color:#3a86ff">${moedaJS(totalSol)}</strong>`;
-        _renderAdmAntTabela(rows);
+        _admAntAplicarBusca(false);
     })
     .catch(() => { if (reqId === _admAntReqId) skFim(empty, "Erro ao carregar antecipações."); });
 }
 
+// Busca por entregador: o contador e o total são da quinzena inteira; só a tabela recorta.
+// Digitando, quem já estava marcado e continua na tela segue marcado (o "Saldo Subido" só
+// age sobre as linhas visíveis). Depois de buscar de novo no servidor, começa sem marca.
+function _admAntAplicarBusca(manterMarcados = true) {
+    const marcados = manterMarcados
+        ? new Set([...document.querySelectorAll(".adm-ant-cb:checked")].map(cb => cb.dataset.id))
+        : new Set();
+    _renderAdmAntTabela(finFiltrarPorEntregador(_admAntRows, finTermoBusca("adm-ant-busca"), r => r.usuario_nome));
+    if (!marcados.size) return;
+    document.querySelectorAll(".adm-ant-cb:not([disabled])").forEach(cb => { cb.checked = marcados.has(cb.dataset.id); });
+    _admAntOnCbChange();
+}
+
 function _renderAdmAntTabela(rows) {
     const MESES = ["","Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
-    document.getElementById("adm-ant-tbody").innerHTML = rows.map(r => {
+    document.getElementById("adm-ant-tbody").innerHTML = !rows.length ? finLinhaSemResultado(10) : rows.map(r => {
         const data  = r.data_solicitacao ? new Date(r.data_solicitacao).toLocaleDateString("pt-BR") : "—";
         const vNF   = r.valor_nf ? moedaJS(parseFloat(r.valor_nf)) : "—";
         const vAnt  = r.valor_antecipado ? moedaJS(parseFloat(r.valor_antecipado)) : "—";
