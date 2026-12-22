@@ -694,20 +694,21 @@ function _cfCarregarIgnorar(msg) {
 
 /**
  * Onholds que o entregador justificou no app (Pacote faltante ou Devolução "Fora de rota" da
- * Shopee): já não contam, sem ninguém colar código. "Contar mesmo assim" põe de volta.
+ * Shopee) ou com Item avariado registrado na base desta Shopee (22/12/2026): já não contam,
+ * sem ninguém colar código. "Contar mesmo assim" põe de volta.
  */
 function _cfHtmlRegistros(regs) {
     if (!regs.length) return `<div class="cft-ajuda" style="margin-top:10px">Pacote faltante e devolução "Fora de rota" registrados pelo entregador
-        também não contam — nenhum nos onholds deste fechamento.</div>`;
+        e Item avariado registrado nesta base também não contam — nenhum nos onholds deste fechamento.</div>`;
     const fora = regs.filter(r => !r.contando);
     const n = (x) => Number(x || 0).toLocaleString("pt-BR");
     const ohs = fora.reduce((s, r) => s + (r.onholds || 0), 0);
     return `
         <details style="margin-top:10px">
-            <summary class="cft-ajuda" style="cursor:pointer">Registrados pelo entregador: ${n(fora.length)} pedido${fora.length !== 1 ? "s" : ""} desconsiderado${fora.length !== 1 ? "s" : ""}
-                (${n(ohs)} onhold${ohs !== 1 ? "s" : ""}) — Pacote faltante e devolução "Fora de rota"${regs.length > fora.length ? ` · ${n(regs.length - fora.length)} contando mesmo assim` : ""}</summary>
+            <summary class="cft-ajuda" style="cursor:pointer">Registrados no sistema: ${n(fora.length)} pedido${fora.length !== 1 ? "s" : ""} desconsiderado${fora.length !== 1 ? "s" : ""}
+                (${n(ohs)} onhold${ohs !== 1 ? "s" : ""}) — Pacote faltante, devolução "Fora de rota" e Item avariado da base${regs.length > fora.length ? ` · ${n(regs.length - fora.length)} contando mesmo assim` : ""}</summary>
             <div class="cft-tabela-wrap" style="max-height:280px;overflow-y:auto;margin-top:6px"><table class="cft-tabela">
-                <thead><tr><th>Pedido (BR)</th><th>Registro</th><th>Entregador</th><th>Em</th><th>Onholds</th><th>Situação</th><th></th></tr></thead>
+                <thead><tr><th>Pedido (BR)</th><th>Registro</th><th>Registrado por</th><th>Em</th><th>Onholds</th><th>Situação</th><th></th></tr></thead>
                 <tbody>${regs.map(r => `<tr>
                     <td>${_cfEsc(r.codigo)}</td>
                     <td>${_cfEsc(r.origem)}</td>
@@ -1122,7 +1123,7 @@ function _cfCarregarPerformance() {
                 Loggi, que não tem prazo, conta como no prazo no dia da entrega.
                 Todo pacote do entregador vale o R$/pacote do dia em que contou (entregue: dia da entrega; atrasado ou não entregue: dia do prazo) — não entregue vale 0.
                 Onhold que não conta: só Office closed no sábado ou domingo${oc ? ` (<b style="color:#cbd5e1">${oc.toLocaleString("pt-BR")} nesta quinzena</b>)` : ""}, além dos códigos em "Desconsiderar onholds"
-                e dos pedidos com Pacote faltante ou devolução "Fora de rota" registrados pelo entregador.
+                e dos pedidos com Pacote faltante ou devolução "Fora de rota" registrados pelo entregador ou com Item avariado registrado na base.
                 Entregador em "Valores fixos" ganha o valor dele, seja qual for a performance.
                 Clique na linha (▸) pra ver quais foram os onholds e os atrasados do dia.
                 ${_cfTextoFaixas(d.faixas)}</div>
