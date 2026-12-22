@@ -129,8 +129,8 @@ function _vgAbrir(event, modo) {
         <div class="vg-form">
             <label class="vg-campo vg-campo-ent"><span class="cft-rotulo">Entregador</span>
                 <input class="cft-input" id="vg-driver" list="vg-entregadores" placeholder="Comece a digitar o nome" autocomplete="off" onfocus="_vgGarantirEntregadores()"></label>
-            <label class="vg-campo"><span class="cft-rotulo">Dia da viagem</span>
-                <input class="cft-input" type="date" id="vg-dia" max="${hoje}" onchange="_vgMostrarQuinzena()"></label>
+            <div class="vg-campo vg-campo-dia"><span class="cft-rotulo">Dia da viagem</span>
+                <input type="hidden" id="vg-dia"><div class="slh-cal" id="vg-dia-cal"></div></div>
             <label class="vg-campo"><span class="cft-rotulo">Valor (R$)</span>
                 <input class="cft-input" id="vg-valor" inputmode="decimal" placeholder="0,00"></label>
             <label class="vg-campo vg-campo-desc"><span class="cft-rotulo">Descrição (opcional)</span>
@@ -165,9 +165,45 @@ function _vgAbrir(event, modo) {
             </div>
             <div id="vg-lista"></div>
         </div>`;
+    _vgMontarCalendario();
     _vgGarantirEntregadores();
     if (_vgDados) _vgRender();
     _vgCarregar();
+}
+
+/**
+ * Dias que o calendário deixa escolher: de hoje pra trás, só os que recebem viagem (nem futuro
+ * nem quinzena paga). Os outros aparecem apagados e não clicam. A quinzena paga é a de 45 dias
+ * depois do fim, então 75 dias pra trás sempre cobrem as que ainda estão abertas.
+ */
+function _vgDiasDoCalendario(hoje) {
+    const base = hoje ? new Date(hoje) : new Date();
+    const dias = [];
+    for (let i = 0; i <= 75; i++) {
+        const iso = _vgHojeIso(new Date(base.getFullYear(), base.getMonth(), base.getDate() - i));
+        const chk = _vgChecarDia(iso, hoje);
+        if (!chk.erro) dias.push({ dia: iso, resumo: _vgRotuloQz(chk.qz) });
+    }
+    return dias;
+}
+
+// O calendário é o compartilhado do sistema (js/calendario-dias.js), o mesmo do Line Haul e das
+// Anotações, no lugar do campo de data do navegador.
+function _vgMontarCalendario() {
+    const campo = document.getElementById("vg-dia");
+    if (!campo || typeof gcCalMontar !== "function") return;
+    gcCalMontar({
+        alvo: "vg-dia-cal",
+        dias: _vgDiasDoCalendario(),
+        dia: campo.value,
+        hoje: _vgHojeIso(),
+        aoEscolher: (dia) => {
+            const c = document.getElementById("vg-dia");
+            if (c) c.value = dia;
+            _vgMontarCalendario();
+            _vgMostrarQuinzena();
+        },
+    });
 }
 
 function _vgGarantirEntregadores() {
@@ -180,14 +216,13 @@ function _vgGarantirEntregadores() {
         .then(d => { _vgEntregadores = d.nomes || []; pintar(); }).catch(() => {});
 }
 
-/** Embaixo do formulário: pra qual quinzena vai o dia escolhido (ou por que não vai). */
+/** A quinzena do dia já aparece no botão do calendário; aqui só sai o erro, se houver. */
 function _vgMostrarQuinzena() {
     const el = document.getElementById("vg-qz");
     const dia = (document.getElementById("vg-dia") || {}).value;
     if (!el) return;
-    if (!dia) { el.innerHTML = ""; return; }
-    const r = _vgChecarDia(dia);
-    el.innerHTML = r.erro ? `<span style="color:#f87171">${_vgEsc(r.erro)}</span>` : _vgEsc(_vgRotuloQz(r.qz));
+    const r = dia ? _vgChecarDia(dia) : { erro: null };
+    el.innerHTML = r.erro ? `<span style="color:#f87171">${_vgEsc(r.erro)}</span>` : "";
 }
 
 async function _vgLancar() {
@@ -198,7 +233,7 @@ async function _vgLancar() {
     if (!driver) { erro(campo("vg-driver").value.trim() ? "Escolha o entregador da lista (comece a digitar o nome e clique nele)." : "Escolha o entregador."); campo("vg-driver").focus(); return; }
     const dia = campo("vg-dia").value;
     const chk = _vgChecarDia(dia);
-    if (chk.erro) { erro(chk.erro); campo("vg-dia").focus(); return; }
+    if (chk.erro) { erro(chk.erro); return; }
     const valor = _vgNumero(campo("vg-valor").value);
     if (!(valor > 0)) { erro("Informe o valor da viagem."); campo("vg-valor").focus(); return; }
     const btn = campo("vg-btn-lancar");
@@ -213,6 +248,7 @@ async function _vgLancar() {
         st.innerText = `Lançada: ${driver}, ${_vgDiaBr(dia)}, ${_vgR(valor)}${d.status === "aprovada" ? " (aprovada)" : ""}.`;
         // Um por vez: limpa tudo pro próximo lançamento.
         for (const id of ["vg-driver", "vg-dia", "vg-valor", "vg-desc"]) campo(id).value = "";
+        _vgMontarCalendario();
         _vgMostrarQuinzena();
         campo("vg-driver").focus();
         _vgCarregar();

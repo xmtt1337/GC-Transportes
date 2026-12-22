@@ -21,7 +21,7 @@ const vm = require("node:vm");
 
 const ler = (...p) => fs.readFileSync(path.join(__dirname, "..", ...p), "utf8");
 const fonte = ler("js", "fechamento-viagens.js")
-    + "\n;globalThis.__vg = { _vgQuinzenaDoDia, _vgRotuloQz, _vgPaga, _vgChecarDia, _vgEntregadorDaLista, _vgFiltrar, _vgResumo, _vgQuinzenas, _vgNumero, _vgHojeIso };";
+    + "\n;globalThis.__vg = { _vgQuinzenaDoDia, _vgRotuloQz, _vgPaga, _vgChecarDia, _vgEntregadorDaLista, _vgFiltrar, _vgResumo, _vgQuinzenas, _vgNumero, _vgHojeIso, _vgDiasDoCalendario };";
 const contexto = vm.createContext({ API: "https://api.teste" });
 contexto.globalThis = contexto;
 vm.runInContext(fonte, contexto, { filename: "fechamento-viagens.js" });
@@ -48,6 +48,20 @@ test("dia da viagem: vale até hoje e fora de quinzena paga; volta a quinzena do
     assert.match(vg._vgChecarDia("2026-10-20", HOJE).erro, /Q2 Out\/2026 já foi paga/);
     assert.strictEqual(vg._vgChecarDia("2026-11-10", HOJE).erro, null, "Q1 Nov ainda não foi paga em 22/12");
     assert.match(vg._vgChecarDia("", HOJE).erro, /Escolha o dia/);
+});
+
+test("dia da viagem no calendário compartilhado: só dias que recebem viagem clicam", () => {
+    const dias = vg._vgDiasDoCalendario(HOJE);
+    const so = dias.map(d => d.dia);
+    assert.strictEqual(so[0], "2026-12-22", "começa em hoje");
+    assert.ok(!so.some(d => d > "2026-12-22"), "nada no futuro");
+    assert.ok(so.includes("2026-11-01"), "Q1 Nov ainda aberta em 22/12");
+    assert.ok(!so.some(d => d <= "2026-10-31"), "Q2 Out já paga não entra");
+    assert.strictEqual(dias.find(d => d.dia === "2026-12-18").resumo, "Q2 Dez/2026", "a quinzena vai no botão");
+    const js = ler("js", "fechamento-viagens.js");
+    assert.ok(!/type="date"/.test(js), "voltou o campo de data do navegador");
+    assert.match(js, /gcCalMontar\(\{\s*alvo: "vg-dia-cal"/);
+    assert.match(ler("index.html"), /<script src="js\/calendario-dias\.js\?v=\d{8}[a-z]"><\/script>/);
 });
 
 test("entregador: só da lista, com a grafia dela (sem acento, caixa ou espaço sobrando)", () => {

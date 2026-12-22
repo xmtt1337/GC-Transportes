@@ -6598,12 +6598,17 @@ label.check { display:flex; flex-direction:row; align-items:center; gap:8px;
 
 .cft-regras { padding: 14px 16px; margin-bottom: 18px; border-radius: 10px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); }
 /* Viagens dos entregadores (js/fechamento-viagens.js): um lançamento por vez, nome em cima de cada campo. */
-.vg-form { display: grid; grid-template-columns: minmax(260px, 2.2fr) 170px 140px minmax(200px, 2fr); gap: 12px 14px; align-items: end; }
+.vg-form { display: grid; grid-template-columns: minmax(260px, 2.2fr) 230px 140px minmax(200px, 2fr); gap: 12px 14px; align-items: end; }
 .vg-campo { display: flex; flex-direction: column; min-width: 0; }
 .vg-campo .cft-input { margin-top: 6px; }
+/* Dia da viagem: o calendário compartilhado (js/calendario-dias.js) na altura e no fundo dos outros campos. */
+.vg-campo-dia .slh-cal { margin-top: 6px; }
+.vg-campo-dia .slh-cal-btn { width: 100%; min-width: 0; overflow: hidden; padding: 9px 12px; font-size: 14px; font-weight: 400; background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.14); color: #e2e8f0; }
+.vg-campo-dia .slh-cal-btn-sub { font-size: 12px; font-weight: 400; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vg-campo-dia .slh-cal-seta { margin-left: auto; }
 .vg-acoes { display: flex; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
 @media (max-width: 900px) {
-    .vg-form { grid-template-columns: 1fr 1fr; }
+    .vg-form { grid-template-columns: minmax(0, 1fr) 120px; }
     .vg-campo-ent, .vg-campo-desc { grid-column: 1 / -1; }
 }
 .cft-chip-mini { padding: 3px 9px; font-size: 12px; }
