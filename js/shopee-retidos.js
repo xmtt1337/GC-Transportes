@@ -40,6 +40,8 @@ let _savXpt       = null;   // XPT do polo de quem está bipando; null = sem pol
 let _savPoloLabel = "";
 let _savDados     = [];     // linhas do histórico, mais recentes primeiro
 let _savDias      = [];     // [{ dia, total }] vindo do servidor — total real, mesmo com teto
+let _savPodeRemoverSrv = false;  // o servidor diz se quem está logado foi liberado pra remover
+let _savLiberados = null;        // só o topo recebe: quem mais pode remover (nomes)
 
 function abrirShopeeAvariado(event) {
     if (event) event.preventDefault();
@@ -47,6 +49,9 @@ function abrirShopeeAvariado(event) {
     _savPoloLabel = "";
     _savDados = [];
     _savDias  = [];
+    _savPodeRemoverSrv = false;
+    _savLiberados = null;
+    _savPintarQuemRemove();
     _savTipo = "avariado";   // reabre sempre na primeira aba
     _savPintarAbas();
     document.getElementById("sav-codigo").value = "";
@@ -222,6 +227,9 @@ function _savCarregarHistorico() {
             if (d && d.error) { skFim(empty, d.error); return; }
             _savDados = (d && d.linhas) || [];
             _savDias  = (d && d.dias)  || [];
+            _savPodeRemoverSrv = !!(d && d.pode_remover);
+            _savLiberados = d && Array.isArray(d.quem_pode_remover) ? d.quem_pode_remover : null;
+            _savPintarQuemRemove();
             empty.style.display = "none";
             result.style.display = "";
             _savRenderizar();
@@ -231,10 +239,25 @@ function _savCarregarHistorico() {
 
 function _savBuscar() { _savRenderizar(); }
 
-// Só o topo (dev/diretor) remove: soltar um pacote de volta pra conferência é correção de
-// erro, não parte da operação. Quem bipou errado avisa.
+// Soltar um pacote de volta pra conferência é correção de erro, não parte da operação: o topo
+// (dev/diretor) remove, e quem ele liberou em Cadastros › Usuários. A liberação não muda o
+// cargo, então quem diz é o servidor (pode_remover no histórico); o cargo só vale até a
+// resposta chegar. Quem decide de verdade é o DELETE, que confere de novo.
 function _savPodeRemover() {
-    return ["dev", "diretor"].includes((window._gcUser && window._gcUser.role) || "");
+    return _savPodeRemoverSrv || ["dev", "diretor"].includes((window._gcUser && window._gcUser.role) || "");
+}
+
+// O topo vê aqui quem mais pode remover, pra não ter que abrir pessoa por pessoa em
+// Cadastros. Quem não é do topo não recebe a lista, e a linha fica escondida.
+function _savPintarQuemRemove() {
+    const el = document.getElementById("sav-quem-remove");
+    if (!el) return;
+    if (!_savLiberados) { el.style.display = "none"; el.innerHTML = ""; return; }
+    const link = (texto) => `<button type="button" class="mac-link" onclick="abrirAdminUsuariosGC()">${texto}</button>`;
+    el.innerHTML = _savLiberados.length
+        ? `Além do diretor, podem remover: ${_savLiberados.map(_savEsc).join(", ")}. ${link("Mudar em Cadastros › Usuários")}`
+        : `Só o diretor remove. ${link("Liberar outra pessoa em Cadastros › Usuários")}`;
+    el.style.display = "";
 }
 
 // "Hoje" e "Ontem" por extenso: são os dois dias que se procura de fato aqui, e achá-los

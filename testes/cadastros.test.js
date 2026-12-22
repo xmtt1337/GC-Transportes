@@ -261,3 +261,56 @@ test("o aparelho usado nao aparece mais em lugar nenhum", async () => {
   await esperar();
   assert.ok(!els["adm-usr-tbody"].innerHTML.includes("Samsung Teste"));
 });
+
+// ── Usuários: quem pode remover avariados (Shopee) ──────────────────────────
+const USUARIOS_RETIDOS = [
+  { id: 11, name: "Operador Liberado", username: "op.lib", role: "user", active: true, pode_remover_retido: true },
+  { id: 12, name: "Diretor Teste", username: "dir.t", role: "diretor", active: true, pode_remover_retido: true },
+  { id: 13, name: 'Operador "Aspas"', username: "op.asp", role: "sac", active: true },
+];
+
+test("usuarios: liberado aparece em Liberacoes; diretor nao, porque ja remove pelo cargo", async () => {
+  const { ctx, els } = carregar({ role: "diretor", resposta: USUARIOS_RETIDOS });
+  ctx._carregarUsuariosGC();
+  await esperar();
+  const html = els["gc-usr-tbody"].innerHTML;
+  assert.strictEqual(html.split("Remove avariados</span>").length - 1, 1);
+  assert.strictEqual(html.split('<td class="cad-liberacoes"><span class="cad-vazio">—</span></td>').length - 1, 2);
+});
+
+test("usuarios: so o topo ve Liberar/Tirar remocao de avariados, e nunca na linha de dev/diretor", async () => {
+  const dir = carregar({ role: "diretor", resposta: USUARIOS_RETIDOS });
+  dir.ctx._carregarUsuariosGC();
+  await esperar();
+  const html = dir.els["gc-usr-tbody"].innerHTML;
+  assert.ok(html.includes('_toggleRemoverRetidoGC(11,false,this.dataset.nome)">Tirar remoção de avariados<'));
+  assert.ok(html.includes('_toggleRemoverRetidoGC(13,true,this.dataset.nome)">Liberar remoção de avariados<'));
+  assert.ok(!html.includes("_toggleRemoverRetidoGC(12,"), "diretor nao precisa de liberacao");
+  assert.ok(html.includes('data-nome="Operador &quot;Aspas&quot;"'), "nome com aspas nao quebra o botao");
+
+  const adm = carregar({ role: "admin", resposta: USUARIOS_RETIDOS });
+  adm.ctx._carregarUsuariosGC();
+  await esperar();
+  assert.ok(!adm.els["gc-usr-tbody"].innerHTML.includes("_toggleRemoverRetidoGC"), "admin nao libera");
+});
+
+test("usuarios: liberar remocao confirma e manda PATCH so com pode_remover_retido", async () => {
+  const chamadas = [];
+  const avisos = [];
+  const { ctx } = carregar({ role: "diretor", resposta: USUARIOS_RETIDOS });
+  ctx.gcConfirm = (msg, aplicar, titulo, botao) => { avisos.push({ msg, titulo, botao }); aplicar(); };
+  ctx.gcAlert = (m) => avisos.push({ alerta: m });
+  ctx.fetch = (url, op) => { chamadas.push({ url, op }); return Promise.resolve({ ok: true, json: () => Promise.resolve(op && op.method ? { success: true } : USUARIOS_RETIDOS) }); };
+  ctx._toggleRemoverRetidoGC(13, true, "Operador Teste");
+  assert.strictEqual(chamadas[0].url, "https://api.teste/admin/usuarios/13");
+  assert.strictEqual(chamadas[0].op.method, "PATCH");
+  assert.strictEqual(chamadas[0].op.body, JSON.stringify({ pode_remover_retido: true }));
+  assert.match(avisos[0].msg, /Item avariado/);
+  assert.strictEqual(avisos[0].botao, "Liberar");
+  await esperar();
+  assert.ok(chamadas.some((c) => c.url === "https://api.teste/admin/usuarios" && !(c.op && c.op.method)), "recarrega a lista");
+
+  ctx._toggleRemoverRetidoGC(11, false, "Operador Liberado");
+  assert.strictEqual(chamadas.at(-1).op.body, JSON.stringify({ pode_remover_retido: false }));
+  assert.strictEqual(avisos.at(-1).botao, "Tirar");
+});

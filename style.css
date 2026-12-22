@@ -3880,7 +3880,8 @@ td.cad-nome { color: #e2e8f0; }
 }
 
 /* Item avariado: a dica não é informativa, é um aviso — bipar ali tira o pacote de todas
-   as conferências e só dev desfaz. Em cinza-claro, do tamanho das outras, ninguém lia. */
+   as conferências e só o diretor (ou quem ele liberou) desfaz. Em cinza-claro, do tamanho
+   das outras, ninguém lia. */
 .bip-scan-hint.sav-alerta {
     font-size: 12px; line-height: 1.5;
     color: #fcd34d;
@@ -3890,6 +3891,8 @@ td.cad-nome { color: #e2e8f0; }
     padding: 9px 12px;
 }
 .bip-scan-hint.sav-alerta strong { color: #fde68a; }
+/* Só o topo vê: quem mais pode tirar pacote da retenção, e o caminho pra mudar. */
+.sav-quem-remove { margin: -4px 0 12px; font-size: 12.5px; line-height: 1.5; color: #8494a9; }
 
 /* Search input */
 .bip-search-wrap {

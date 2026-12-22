@@ -113,10 +113,18 @@ function _carregarUsuariosGC() {
         empty.style.display = "none";
         res.style.display = "";
         _cadContagem("gc-usr-contagem", gcUsers, "usuário", "usuários");
+        // Liberar a remoção de pacote retido (Shopee) é decisão do topo. Dev e diretor já
+        // removem pelo cargo, então a opção nem aparece pra eles.
+        const souTopo = ["dev", "diretor"].includes((window._gcUser && window._gcUser.role) || "");
         document.getElementById("gc-usr-tbody").innerHTML = gcUsers.map(u => {
             const rl = GC_ROLE_LABELS[u.role] || u.role;
             const nomeEsc = (u.name || u.username).replace(/'/g, "\\'");
             const userEsc = u.username.replace(/'/g, "\\'");
+            const ehTopoAlvo = ["dev", "diretor"].includes(u.role);
+            // Mesmo jeito de Entregadores: o que a pessoa tem além do cargo, em texto corrido.
+            const liberacoes = [
+                u.pode_remover_retido && !ehTopoAlvo && `<span title="Pode tirar pacote de Item avariado e Interceptar (Shopee); ele volta a contar nas conferências">Remove avariados</span>`,
+            ].filter(Boolean);
             // As quatro ações num menu só, como em Entregadores — antes eram quatro botões
             // coloridos por linha. Deletar fica por último, em vermelho.
             return `<tr class="${u.active ? "" : "cad-inativo"}">
@@ -125,6 +133,7 @@ function _carregarUsuariosGC() {
                 <td class="cad-polo" data-rotulo="Polo">${_gcPoloLabel(u.polo) ? _cadEsc(_gcPoloLabel(u.polo)) : `<span class="cad-vazio">Sem polo</span>`}</td>
                 <td>${_cadStatusHtml(u)}</td>
                 <td data-rotulo="Último acesso">${_cadAcessoHtml(u)}</td>
+                <td class="cad-liberacoes">${liberacoes.length ? liberacoes.join(" · ") : `<span class="cad-vazio">—</span>`}</td>
                 <td class="cad-acao">
                     <div class="adm-usr-editar-wrap">
                         <button class="adm-usr-action senha" onclick="_toggleMenuGC(event,${u.id})">Editar ▾</button>
@@ -133,6 +142,7 @@ function _carregarUsuariosGC() {
                             <button class="adm-usr-editar-item" onclick="_fecharMenusUsuario();_abrirEditarPoloGC(${u.id},'${_cadEsc(u.polo || "")}','${nomeEsc}')">Mudar polo</button>
                             <button class="adm-usr-editar-item" onclick="_fecharMenusUsuario();_toggleAtivoGC(${u.id},${!u.active})">${u.active ? 'Inativar' : 'Ativar'}</button>
                             <button class="adm-usr-editar-item" onclick="_fecharMenusUsuario();_resetarSenhaGC(${u.id},'${userEsc}')">Resetar senha</button>
+                            ${souTopo && !ehTopoAlvo ? `<button class="adm-usr-editar-item" data-nome="${_cadEsc(u.name || u.username)}" onclick="_fecharMenusUsuario();_toggleRemoverRetidoGC(${u.id},${!u.pode_remover_retido},this.dataset.nome)">${u.pode_remover_retido ? 'Tirar remoção de avariados' : 'Liberar remoção de avariados'}</button>` : ""}
                             ${typeof gcEntrarComoItemHtml === "function" ? gcEntrarComoItemHtml(u, "_fecharMenusUsuario") : ""}
                             <button class="adm-usr-editar-item perigo" onclick="_fecharMenusUsuario();_deletarUsuarioGC(${u.id},'${userEsc}')">Deletar</button>
                         </div>
@@ -281,6 +291,29 @@ function _toggleAtivoGC(id, active) {
     }).then(r => r.json())
     .then(data => { if (data.error) gcAlert(data.error); else _carregarUsuariosGC(); })
     .catch(() => gcAlert("Erro ao atualizar usuário."));
+}
+
+// Liberar cobra confirmação explicando o efeito; tirar também, pra ninguém desligar sem
+// querer de quem está no meio da operação. Vale no próximo clique da pessoa.
+function _toggleRemoverRetidoGC(id, valor, nome) {
+    const aplicar = () => {
+        const tok = localStorage.getItem("token");
+        fetch(`${API}/admin/usuarios/${id}`, {
+            method: "PATCH",
+            headers: { "Authorization": "Bearer " + tok, "Content-Type": "application/json" },
+            body: JSON.stringify({ pode_remover_retido: valor })
+        }).then(r => r.json())
+        .then(data => { if (data.error) gcAlert(data.error); else _carregarUsuariosGC(); })
+        .catch(() => gcAlert("Erro ao atualizar a permissão."));
+    };
+    gcConfirm(
+        valor
+            ? `Liberar ${nome} para remover avariados?\n\nEm Shopee › Item avariado (e na aba Interceptar), ${nome} passa a poder tirar um pacote da retenção. O pacote volta a contar em todas as conferências do polo. Vale no próximo clique, sem precisar sair e entrar.`
+            : `Tirar de ${nome} a remoção de avariados?\n\nO botão Remover some da tela de Item avariado. O que já foi removido continua removido.`,
+        aplicar,
+        valor ? "Liberar remoção de avariados" : "Tirar remoção de avariados",
+        valor ? "Liberar" : "Tirar"
+    );
 }
 
 function _resetarSenhaGC(id, username) {

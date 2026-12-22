@@ -76,7 +76,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261217b">
+<link rel="stylesheet" href="style.css?v=20261222a">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -2426,6 +2426,7 @@ if (_BASE) {
                                     <th>Polo</th>
                                     <th>Situação</th>
                                     <th>Último acesso</th>
+                                    <th>Liberações</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -3911,7 +3912,7 @@ if (_BASE) {
 
                     <div class="bip-scan-hint" id="sav-aviso-xpt">Carregando o seu XPT...</div>
                     <div class="bip-scan-hint sav-alerta" id="sav-dica-codigo" style="display:none">
-                        O pacote bipado aqui deixa de contar em <strong>qualquer conferência</strong> — a de cluster da operação e a do entregador. Só um desenvolvedor consegue desfazer.
+                        O pacote bipado aqui deixa de contar em <strong>qualquer conferência</strong> — a de cluster da operação e a do entregador. Só o diretor, ou quem ele liberar, consegue desfazer.
                     </div>
                     <div id="sav-msg" style="display:none;margin-top:12px"></div>
                 </div>
@@ -3920,6 +3921,7 @@ if (_BASE) {
 
                 <div id="sav-bloco-lista" style="display:none">
                     <span class="ant-sol-title" id="sav-lista-titulo" style="border:none;padding:0;margin:0 0 12px;display:block">Itens avariados</span>
+                    <div class="sav-quem-remove" id="sav-quem-remove" style="display:none"></div>
                     <div class="adm-search-input-area" style="max-width:320px;margin-bottom:12px">
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#7b98b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                         <input type="text" id="sav-busca" placeholder="Buscar por código ou quem bipou..." oninput="_savBuscar()" autocomplete="off">
@@ -5154,7 +5156,7 @@ if (_BASE) {
 <script src="js/nota-fiscal.js?v=20261116a"></script>
 <script src="js/extravios.js?v=20261104a"></script>
 <script src="js/extravios-registros.js?v=20261104c"></script>
-<script src="js/usuarios-gc.js?v=20261215b"></script>
+<script src="js/usuarios-gc.js?v=20261222a"></script>
 <script src="js/nomes-padrao.js?v=20261215a"></script>
 <script src="js/entregador-telefone.js?v=20261215a"></script>
 <script src="js/macros.js?v=20261215a"></script>
@@ -5214,7 +5216,7 @@ if (_BASE) {
 <script src="js/calendario-dias.js?v=30260827b"></script>
 <script src="js/shopee-linehaul.js?v=20261214a"></script>
 <script src="js/shopee-atribuicoes.js?v=20261126a"></script>
-<script src="js/shopee-retidos.js?v=20261215a"></script>
+<script src="js/shopee-retidos.js?v=20261222a"></script>
 <script src="js/shopee-conf-entregadores.js?v=20261215a"></script>
 <script src="js/shopee-conf-entregadores-relatorio.js?v=20261123a"></script>
 <script src="js/shopee-stuck.js?v=20261104c"></script>
