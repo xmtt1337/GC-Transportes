@@ -85,7 +85,7 @@ test("a Torre de cada uma tem Na Rua, Faltantes e Extravios", () => {
     TRANSPORTADORAS.forEach(t => {
         ["Na Rua", "Pacotes Faltantes", "Extravios"].forEach(i => assert.ok(grupo("torre", t).includes(`>${i}</a>`), `${t}: ${i}`));
     });
-    ["POD", "Stuck — Backlog", "Stuck — Planilha Andre"]
+    ["POD", "Stuck — Backlog", "Stuck — Planilha André"]
         .forEach(i => assert.ok(grupo("torre", "shopee").includes(`>${i}</a>`), i));
 });
 
