@@ -195,14 +195,6 @@ function _confBaixarNFPdf(id, nome) {
 }
 
 function _iniciarSelectsConfNF() {
-    const selAno = document.getElementById("conf-nf-ano");
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 2; a <= anoAtual; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === _confNFAno) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(document.getElementById("conf-nf-ano"), 2, _confNFAno); // até o ano que vem (js/anos.js)
     document.getElementById("conf-nf-mes").value = _confNFMes;
 }

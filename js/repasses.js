@@ -30,10 +30,7 @@ function abrirRepasses(event) {
     _rpQuinzena = null;
     _rpDados = null;
     _rpReqId++;
-    const selAno = document.getElementById("rp-ano");
-    selAno.innerHTML = "";
-    const anoAtual = new Date().getFullYear();
-    for (let a = anoAtual - 1; a <= anoAtual; a++) selAno.insertAdjacentHTML("beforeend", `<option value="${a}"${a === _rpAno ? " selected" : ""}>${a}</option>`);
+    xmPreencherAnos(document.getElementById("rp-ano"), 1, _rpAno); // até o ano que vem (js/anos.js)
     document.getElementById("rp-mes").value = _rpMes;
     document.getElementById("rp-btn-1q").classList.remove("active");
     document.getElementById("rp-btn-2q").classList.remove("active");

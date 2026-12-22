@@ -19,15 +19,7 @@ function abrirAdminPagamentos(event) {
 }
 
 function _iniciarSelectsPag() {
-    const selAno   = document.getElementById("pag-ano");
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 2; a <= anoAtual; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === _pagAno) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(document.getElementById("pag-ano"), 2, _pagAno); // até o ano que vem (js/anos.js)
     document.getElementById("pag-mes").value = _pagMes;
 }
 

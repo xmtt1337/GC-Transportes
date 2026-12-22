@@ -7,15 +7,7 @@ function abrirAdmin(event) {
 }
 
 function _iniciarSelectsAdmin() {
-    const selAno = document.getElementById("adm-ano");
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 1; a <= anoAtual + 1; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === anoAtual) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(document.getElementById("adm-ano"), 1); // até o ano que vem (js/anos.js)
     document.getElementById("adm-mes").value = new Date().getMonth() + 1;
 }
 

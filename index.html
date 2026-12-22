@@ -1784,6 +1784,9 @@ if (_BASE) {
         <div id="tela-dashboard" class="view tela-full">
 
             <div class="fech-header">
+                <div class="fech-period-row">
+                    <select class="fech-select" id="dash-ano" onchange="buscarDashboard()" aria-label="Ano"></select>
+                </div>
                 <div class="dash-comp-toggle">
                     <button class="dash-comp-btn active" id="dash-gran-q" onclick="setDashGran('quinzena')">Por quinzena</button>
                     <button class="dash-comp-btn" id="dash-gran-m" onclick="setDashGran('mes')">Por mês</button>
@@ -5129,6 +5132,7 @@ if (_BASE) {
 </div>
 
 <script src="js/core.js?v=20261215b"></script>
+<script src="js/anos.js?v=20261222a"></script>
 <script src="js/col-filtro.js?v=20261016c"></script>
 <script src="js/router.js?v=20261222a"></script>
 <script src="js/sidebar.js?v=20261210a"></script>
@@ -5138,24 +5142,24 @@ if (_BASE) {
 <script src="js/empresas.js?v=20261215a"></script>
 <script src="js/atendimento.js?v=20261215a"></script>
 <script src="js/atendimento-admin.js?v=20261215a"></script>
-<script src="js/fechamentos.js?v=20261104b"></script>
-<script src="js/fechamento-entregador.js?v=20261116b"></script>
-<script src="js/admin.js?v=20261215b"></script>
+<script src="js/fechamentos.js?v=20261222a"></script>
+<script src="js/fechamento-entregador.js?v=20261222a"></script>
+<script src="js/admin.js?v=20261222a"></script>
 <script src="js/financeiro-busca.js?v=20261217a"></script>
-<script src="js/conf-nf.js?v=20261217a"></script>
+<script src="js/conf-nf.js?v=20261222a"></script>
 <script src="js/trampay.js?v=20261105b"></script>
 <script src="js/usuarios.js?v=20261215b"></script>
 <script src="js/motoristas.js?v=20261215a"></script>
-<script src="js/pagamentos.js?v=20261217a"></script>
+<script src="js/pagamentos.js?v=20261222a"></script>
 <script src="js/faturas.js?v=20261208a"></script>
-<script src="js/notas-fiscais.js?v=20261012a"></script>
+<script src="js/notas-fiscais.js?v=20261222a"></script>
 <script src="js/dash-crescimento.js?v=20261216a"></script>
-<script src="js/dashboard.js?v=20261216a"></script>
-<script src="js/ent-dashboard.js?v=30260812d"></script>
-<script src="js/anotacoes-entregador.js?v=20261012a"></script>
-<script src="js/anotacoes-relatorio.js?v=20261104c"></script>
+<script src="js/dashboard.js?v=20261222a"></script>
+<script src="js/ent-dashboard.js?v=20261222a"></script>
+<script src="js/anotacoes-entregador.js?v=20261222a"></script>
+<script src="js/anotacoes-relatorio.js?v=20261222a"></script>
 <script src="js/nota-fiscal.js?v=20261116a"></script>
-<script src="js/extravios.js?v=20261104a"></script>
+<script src="js/extravios.js?v=20261222a"></script>
 <script src="js/extravios-registros.js?v=20261104c"></script>
 <script src="js/usuarios-gc.js?v=20261222a"></script>
 <script src="js/nomes-padrao.js?v=20261215a"></script>
@@ -5168,27 +5172,27 @@ if (_BASE) {
 <script src="js/modals.js?v=20261105b"></script>
 <script src="js/entrar-como.js?v=20261215a"></script>
 <script src="js/alimentar.js?v=20261120b"></script>
-<script src="js/fechamento-criar.js?v=20261222a"></script>
+<script src="js/fechamento-criar.js?v=20261222b"></script>
 <script src="js/ticketlog-info.js?v=20261104c"></script>
-<script src="js/fechamento-resumo.js?v=20261113a"></script>
+<script src="js/fechamento-resumo.js?v=20261222a"></script>
 <script src="js/fechamento-cheio.js?v=20261119c"></script>
-<script src="js/fechamento-checklist.js?v=20261105b"></script>
+<script src="js/fechamento-checklist.js?v=20261222a"></script>
 <script src="js/fechamento-ajustes.js?v=20261104c"></script>
-<script src="js/fechamento-log.js?v=20261116a"></script>
-<script src="js/precificacao.js?v=20261215a"></script>
-<script src="js/fechamento-coletas.js?v=20261104a"></script>
-<script src="js/fechamento-terceirizada.js?v=20261104b"></script>
-<script src="js/fechamento-deslocamentos.js?v=20261104c"></script>
-<script src="js/fechamento-acareacoes.js?v=20261113a"></script>
+<script src="js/fechamento-log.js?v=20261222a"></script>
+<script src="js/precificacao.js?v=20261222a"></script>
+<script src="js/fechamento-coletas.js?v=20261222a"></script>
+<script src="js/fechamento-terceirizada.js?v=20261222a"></script>
+<script src="js/fechamento-deslocamentos.js?v=20261222a"></script>
+<script src="js/fechamento-acareacoes.js?v=20261222a"></script>
 <script src="js/conversoes.js?v=20261215a"></script>
-<script src="js/fechamento-perdas.js?v=20261104c"></script>
+<script src="js/fechamento-perdas.js?v=20261222a"></script>
 <script src="js/fechamento-desconsiderados.js?v=20261222a"></script>
-<script src="js/fechamento-regras.js?v=20261215a"></script>
-<script src="js/fechamento-extravios.js?v=20261210b"></script>
+<script src="js/fechamento-regras.js?v=20261222a"></script>
+<script src="js/fechamento-extravios.js?v=20261222a"></script>
 <script src="js/pedidos-ocorrencia.js?v=30260812d"></script>
 <script src="js/bipagens.js?v=20261120a"></script>
 <script src="js/pedidos.js?v=20261020a"></script>
-<script src="js/desempenho-bip.js?v=20261215a"></script>
+<script src="js/desempenho-bip.js?v=20261222a"></script>
 <script src="js/desempenho-hora.js?v=20261015a"></script>
 <script src="js/conferencias.js?v=20261102b"></script>
 <script src="js/conferencia-expedicao.js?v=20261116a"></script>
@@ -5198,9 +5202,9 @@ if (_BASE) {
 <script src="js/jadlog-anotacoes.js?v=20261105a"></script>
 <script src="js/jadlog-atribuir.js?v=20261105a"></script>
 <script src="js/conferencias-hub.js?v=20261104c"></script>
-<script src="js/antecipacoes.js?v=20261109a"></script>
-<script src="js/repasses.js?v=20261106a"></script>
-<script src="js/antecipacoes-admin.js?v=20261217a"></script>
+<script src="js/antecipacoes.js?v=20261222a"></script>
+<script src="js/repasses.js?v=20261222a"></script>
+<script src="js/antecipacoes-admin.js?v=20261222a"></script>
 <script src="js/xm-camera.js?v=20261021a"></script>
 <script src="js/baixas.js?v=20261104c"></script>
 <script src="js/custodia.js?v=20261217a"></script>
@@ -5232,7 +5236,7 @@ if (_BASE) {
 <script src="js/transferencias-admin.js?v=30260812e"></script>
 <script src="js/motorista-devolucoes.js?v=30260812d"></script>
 <script src="js/etiquetas.js?v=20261102c"></script>
-<script src="js/videira.js?v=20261104a"></script>
+<script src="js/videira.js?v=20261222a"></script>
 <script src="js/planejamento-videira.js?v=20261120a"></script>
 <script src="js/planejamento-enquete.js?v=20261104c"></script>
 <script src="js/torre.js?v=30260812d"></script>

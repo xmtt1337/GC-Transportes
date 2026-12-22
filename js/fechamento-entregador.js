@@ -613,7 +613,7 @@ async function _fsBaixarRelatorio() {
         for (const a of _rqAbasEntregador({ r: { entregador: d.entregador || "", dias: (d.performance && d.performance.dias) || [] }, pacotes, onholds })) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a.linhas), a.nome);
         if ((d.fora_prazo_cidade || []).length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(_fsAbaForaPrazo(d.fora_prazo_cidade)), "Fora do prazo (cidade)");
         if ((d.ticketlog || []).length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(_fsAbaTicketlog(d.ticketlog)), "Ticket Log");
-        XLSX.writeFile(wb, `fechamento_${d.codigo_quinzena}.xlsx`);
+        XLSX.writeFile(wb, `fechamento_${String(d.codigo_quinzena || "").replace(/\//g, "_")}.xlsx`); // "Q2Dez/2026" → "Q2Dez_2026"
     } catch (err) {
         gcAlert(err.message || "Erro ao gerar o relatório.");
     } finally {

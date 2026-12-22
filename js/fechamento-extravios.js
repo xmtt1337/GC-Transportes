@@ -25,15 +25,7 @@ function _fxChave(s) {
 
 function abrirExtraviosFechamento(event) {
     if (event) event.preventDefault();
-    const selAno = document.getElementById("fx-ano");
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 1; a <= anoAtual + 1; a++) {
-        const o = document.createElement("option");
-        o.value = a; o.textContent = a;
-        if (a === _fxAno) o.selected = true;
-        selAno.appendChild(o);
-    }
+    xmPreencherAnos(document.getElementById("fx-ano"), 1, _fxAno); // até o ano que vem (js/anos.js)
     document.getElementById("fx-mes").value = _fxMes;
     mostrarTela("tela-extravios-fechamento");
     if (_fxQuinzena) _fxCarregar();
@@ -92,7 +84,8 @@ function _fxRender() {
             <div class="cft-kpi"><div class="cft-kpi-valor${t.sem_fechamento.entregadores ? " cft-aviso" : ""}">${t.sem_fechamento.entregadores} · ${_fxNum(t.sem_fechamento.total)}</div><div class="cft-kpi-rotulo">Sem fechamento na quinzena</div></div>
             <div class="cft-kpi"><div class="cft-kpi-valor${t.sem_conversao.entregadores ? " cft-aviso" : ""}">${t.sem_conversao.entregadores} · ${_fxNum(t.sem_conversao.total)}</div><div class="cft-kpi-rotulo">Responsável sem entregador</div></div>
         </div>
-        <div class="cft-ajuda" style="margin-bottom:10px">Extravios com "Data desconto" = <b style="color:#cbd5e1">${_fxEsc(d.codigo_quinzena)}</b>.
+        <div class="cft-ajuda" style="margin-bottom:10px">Extravios com "Data desconto" desta quinzena: <b style="color:#cbd5e1">${_fxEsc(d.codigo_quinzena)}</b>.
+            Código sem ano ("Q1Jan") vale pela data do extravio — sem data, por quando entrou no sistema; escrito com o ano ("Q1Jan/2027"), não tem dúvida.
             O desconto entra no Resumo da Quinzena de quem tem fechamento.
             <a href="#" class="cft-ordem" style="color:#60a5fa" onclick="event.preventDefault();_fxAbrirFonte()">Fonte: planilha e aba</a>
             ${_fxHtmlCopia(d.copia)}
@@ -249,7 +242,8 @@ function _fxAbas() {
 function _fxExportar() {
     const wb = XLSX.utils.book_new();
     for (const a of _fxAbas()) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a.linhas), a.nome);
-    XLSX.writeFile(wb, `extravios_${_fxDados.codigo_quinzena}_${_fxAno}${_fxCategoria ? "_" + _fxCategoria : ""}${_fxFiltro ? "_" + _fxFiltro : ""}.xlsx`);
+    const cod = String(_fxDados.codigo_quinzena || "").split("/")[0]; // "Q1Jan/2027" → "Q1Jan" (o ano vai em seguida)
+    XLSX.writeFile(wb, `extravios_${cod}_${_fxAno}${_fxCategoria ? "_" + _fxCategoria : ""}${_fxFiltro ? "_" + _fxFiltro : ""}.xlsx`);
 }
 
 // ── Fonte: de qual planilha/aba vêm os extravios (vale aqui e no Resumo da Quinzena) ──

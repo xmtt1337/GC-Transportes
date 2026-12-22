@@ -11,10 +11,9 @@ function _desempInicializarAnos() {
     const sel = document.getElementById('desemp-ano');
     if (sel.options.length > 1) return;
     const ano = new Date().getFullYear();
-    sel.innerHTML = '<option value="">Todos os anos</option>';
-    for (let a = ano; a >= ano - 3; a--) {
-        sel.innerHTML += `<option value="${a}"${a === ano ? ' selected' : ''}>${a}</option>`;
-    }
+    // Do ano que vem pra trás (js/anos.js): virando o ano, o novo aparece sozinho.
+    sel.innerHTML = '<option value="">Todos os anos</option>'
+        + xmAnosDaLista(3).reverse().map(a => `<option value="${a}"${a === ano ? ' selected' : ''}>${a}</option>`).join("");
     // Pré-seleciona mês atual
     document.getElementById('desemp-mes').value = String(new Date().getMonth() + 1);
 }

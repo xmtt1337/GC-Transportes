@@ -41,14 +41,7 @@ function _arIniciarSelects() {
     const selMes = document.getElementById("ar-sel-mes");
     const selAno = document.getElementById("ar-sel-ano");
     selMes.value = _arMes;
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 1; a <= anoAtual; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === _arAno) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(selAno, 1, _arAno); // até o ano que vem (js/anos.js)
     document.getElementById("ar-btn-1q").classList.toggle("active", _arQuinzena === 1);
     document.getElementById("ar-btn-2q").classList.toggle("active", _arQuinzena === 2);
 

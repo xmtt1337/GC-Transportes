@@ -137,15 +137,7 @@ function abrirMinhasNFs(event) {
     if (event) event.preventDefault();
     mostrarTela("tela-minhas-nfs");
     const selAno  = document.getElementById("mnf-ano");
-    const anoAtual = new Date().getFullYear();
-    if (!selAno.options.length) {
-        for (let a = anoAtual - 2; a <= anoAtual; a++) {
-            const opt = document.createElement("option");
-            opt.value = a; opt.textContent = a;
-            if (a === anoAtual) opt.selected = true;
-            selAno.appendChild(opt);
-        }
-    }
+    if (!selAno.options.length) xmPreencherAnos(selAno, 2); // até o ano que vem (js/anos.js)
     _carregarMinhasNFs();
 }
 
@@ -173,7 +165,7 @@ function _carregarMinhasNFs() {
             .filter(d => (d.total_receber_num || 0) > 0 && !d.ignora_nf)
             .map(d => ({
                 mes: d.mes, ano: parseInt(ano), quinzena: d.quinzena,
-                label: `${_MNF_MESES[d.mes]} · ${d.quinzena === 1 ? "1ª Quinzena" : "2ª Quinzena"}`,
+                label: `${_MNF_MESES[d.mes]}/${ano} · ${d.quinzena === 1 ? "1ª Quinzena" : "2ª Quinzena"}`,
                 total: d.total_receber_num || 0,
                 nf: nfMap[`${d.mes}_${ano}_${d.quinzena}`] || null
             }))
@@ -228,15 +220,7 @@ function _irParaFechamentoPeriodo(mes, ano, quinzena) {
 }
 
 function _iniciarSelectsEntDash() {
-    const selAno = document.getElementById("ent-dash-ano");
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 2; a <= anoAtual; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === anoAtual) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(document.getElementById("ent-dash-ano"), 2); // até o ano que vem (js/anos.js)
 }
 
 function buscarEntDashboard() {

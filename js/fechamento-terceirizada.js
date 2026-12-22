@@ -33,8 +33,7 @@ function abrirTerceirizadaVideira(event) {
                 <option value="1"${h.quinzena === 1 ? " selected" : ""}>Q1 (1 – 15)</option><option value="2"${h.quinzena === 2 ? " selected" : ""}>Q2 (16 – fim)</option></select>
             <select class="fech-select" id="tv-mes" onchange="_tvCarregar()">${_TV_MESES.map((m, i) =>
                 `<option value="${i + 1}"${i + 1 === h.mes ? " selected" : ""}>${m}</option>`).join("")}</select>
-            <select class="fech-select" id="tv-ano" onchange="_tvCarregar()">${[h.ano - 1, h.ano, h.ano + 1].map(a =>
-                `<option value="${a}"${a === h.ano ? " selected" : ""}>${a}</option>`).join("")}</select>
+            <select class="fech-select" id="tv-ano" onchange="_tvCarregar()">${xmAnosOptions(1, h.ano)}</select>
             <span style="flex:1"></span>
             <a href="#" class="fs-fechar" onclick="event.preventDefault();_tvBaixar()">Baixar planilha</a>
         </div>

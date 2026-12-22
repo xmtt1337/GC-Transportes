@@ -61,8 +61,7 @@ function abrirDeslocamentos(event) {
                     <option value="1"${h.quinzena === 1 ? " selected" : ""}>Q1 (1 – 15)</option><option value="2"${h.quinzena === 2 ? " selected" : ""}>Q2 (16 – fim)</option></select>
                 <select class="fech-select" id="ds-mes" onchange="_dsCarregar()">${_DS_MESES.map((m, i) =>
                     `<option value="${i + 1}"${i + 1 === h.mes ? " selected" : ""}>${m}</option>`).join("")}</select>
-                <select class="fech-select" id="ds-ano" onchange="_dsCarregar()">${[h.ano - 1, h.ano].map(a =>
-                    `<option value="${a}"${a === h.ano ? " selected" : ""}>${a}</option>`).join("")}</select>
+                <select class="fech-select" id="ds-ano" onchange="_dsCarregar()">${xmAnosOptions(1, h.ano)}</select>
             </div>
             <div id="ds-lista"></div>
         </div>`;

@@ -57,8 +57,7 @@ function abrirAcareacoes(event) {
                     <option value="1"${h.quinzena === 1 ? " selected" : ""}>Q1 (1 – 15)</option><option value="2"${h.quinzena === 2 ? " selected" : ""}>Q2 (16 – fim)</option></select>
                 <select class="fech-select" id="ac-mes" onchange="_acCarregar()">${_AC_MESES.map((m, i) =>
                     `<option value="${i + 1}"${i + 1 === h.mes ? " selected" : ""}>${m}</option>`).join("")}</select>
-                <select class="fech-select" id="ac-ano" onchange="_acCarregar()">${[h.ano - 1, h.ano].map(a =>
-                    `<option value="${a}"${a === h.ano ? " selected" : ""}>${a}</option>`).join("")}</select>
+                <select class="fech-select" id="ac-ano" onchange="_acCarregar()">${xmAnosOptions(1, h.ano)}</select>
                 <span class="cft-ajuda" id="ac-status"></span>
             </div>
         </div>

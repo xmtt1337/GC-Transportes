@@ -21,15 +21,7 @@ function abrirAdminAntecipacoes(event) {
 }
 
 function _iniciarSelectsAdmAnt() {
-    const selAno   = document.getElementById("adm-ant-ano");
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 1; a <= anoAtual; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === _admAntAno) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(document.getElementById("adm-ant-ano"), 1, _admAntAno); // até o ano que vem (js/anos.js)
     document.getElementById("adm-ant-mes").value = _admAntMes;
 }
 

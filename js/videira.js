@@ -8,15 +8,7 @@ function abrirVideiraAlimentar(event) {
 }
 
 function _valiIniciarSelects() {
-    const selAno = document.getElementById("vali-ano");
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 1; a <= anoAtual + 1; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === anoAtual) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(document.getElementById("vali-ano"), 1); // até o ano que vem (js/anos.js)
     document.getElementById("vali-mes").value = new Date().getMonth() + 1;
 }
 
@@ -88,13 +80,7 @@ function abrirVideiraPainel(event) {
 function _vpIniciarSelects() {
     const selAno = document.getElementById("vp-ano");
     if (selAno.options.length > 0) return;
-    const anoAtual = new Date().getFullYear();
-    for (let a = anoAtual - 1; a <= anoAtual + 1; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === anoAtual) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(selAno, 1); // até o ano que vem (js/anos.js)
     document.getElementById("vp-mes").value = new Date().getMonth() + 1;
     selecionarQuinzenaVideira(1);
 }
@@ -127,7 +113,8 @@ function buscarPainelVideira() {
             skFim(document.getElementById("vp-empty"), data.error);
             return;
         }
-        _renderPainelVideira(data);
+        // O período escolhido vai junto: o rótulo e o nome do arquivo saem com o ano dele.
+        _renderPainelVideira(data, { mes: parseInt(mes), ano: parseInt(ano), quinzena });
     })
     .catch(() => {
         if (reqId === _vpReqId) skFim(document.getElementById("vp-empty"), "Erro ao carregar o fechamento.");
@@ -138,7 +125,7 @@ function _fmt(n) {
     return (n || 0).toLocaleString("pt-BR");
 }
 
-function _renderPainelVideira(d) {
+function _renderPainelVideira(d, per) {
     const liqNum = d.valor_total_liquido_num || 0;
     const desNum = parseFloat(String(d.valor_desconto||"").replace(/[^\d,\-]/g,"").replace(",",".")) || 0;
 
@@ -148,7 +135,7 @@ function _renderPainelVideira(d) {
             <div>
                 <div class="vp-hero-eyebrow">Resultado Líquido do Período</div>
                 <div class="vp-hero-val">${d.valor_total_liquido || "—"}</div>
-                <div class="vp-hero-sub">${d.quinzena_ref || ""}</div>
+                <div class="vp-hero-sub">${per ? xmQuinzenaRotulo(per.mes, per.ano, per.quinzena) : (d.quinzena_ref || "")}</div>
             </div>
             <div class="vp-hero-sep"></div>
             <div class="vp-hero-right">
@@ -264,17 +251,20 @@ function _renderPainelVideira(d) {
     _renderExtravios(lista, "vp-extravios-lista", true);
     window._vdExtraviosLista   = lista;
     window._vdExtraviosPeriodo = _periodoLabel;
+    window._vdExtraviosAno     = per ? per.ano : null;
 
     document.getElementById("vp-empty").style.display   = "none";
     document.getElementById("vp-content").style.display = "";
 }
 
-function _refToNomeArquivo(ref) {
+// "Q2Dez" / "Q2Dez/2026" → "Q2_Dezembro_2026". O ano é o do período aberto (ou o do código),
+// não o de hoje: baixado em janeiro, o da Q2 de dezembro saía com o ano novo.
+function _refToNomeArquivo(ref, ano) {
     const meses = {jan:"Janeiro",fev:"Fevereiro",mar:"Marco",abr:"Abril",mai:"Maio",jun:"Junho",jul:"Julho",ago:"Agosto",set:"Setembro",out:"Outubro",nov:"Novembro",dez:"Dezembro"};
-    const m = String(ref || "").trim().match(/^Q([12])([A-Za-z]{3})/i);
-    if (!m) return ref || "Periodo";
+    const m = String(ref || "").trim().match(/^Q([12])([A-Za-z]{3})(?:\/(\d{4}))?/i);
+    if (!m) return String(ref || "Periodo").replace(/[\\/:*?"<>|]/g, "-");
     const nome = meses[m[2].toLowerCase()] || m[2];
-    return `Q${m[1]}_${nome}_${new Date().getFullYear()}`;
+    return `Q${m[1]}_${nome}_${ano || m[3] || new Date().getFullYear()}`;
 }
 
 function _baixarExtraviosVdXlsx() {
@@ -293,7 +283,7 @@ function _baixarExtraviosVdXlsx() {
     const ws  = XLSX.utils.json_to_sheet(linhas);
     const wb  = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Extravios");
-    XLSX.writeFile(wb, `Extravios_Videira_${_refToNomeArquivo(periodo)}.xlsx`);
+    XLSX.writeFile(wb, `Extravios_Videira_${_refToNomeArquivo(periodo, window._vdExtraviosAno)}.xlsx`);
 }
 
 // ───── VIDEIRA — DASHBOARD ─────
@@ -360,7 +350,8 @@ function _buscarVideiraDash() {
                 const tv = d.totais_val || {};
                 return {
                     mes: p.mes, ano: p.ano, quinzena: p.quinzena,
-                    label:    `${p.quinzena}Q ${MES_NOMES[p.mes].slice(0, 3)}`,
+                    // Junta quinzenas de anos diferentes: sem o ano, "1Q Jan" de 2026 e de 2027 se confundem.
+                    label:    `${p.quinzena}Q ${MES_NOMES[p.mes].slice(0, 3)}/${String(p.ano).slice(-2)}`,
                     valor:    d.valor_total_liquido_num || 0,
                     shopee:         tq.shopee         || 0, shopee_v:         _pmoedaVd(tv.shopee),
                     imile:          tq.imile          || 0, imile_v:          _pmoedaVd(tv.imile),
@@ -389,7 +380,7 @@ function _renderVdDash(raw) {
             const k = `${d.ano}_${d.mes}`;
             if (!byMes[k]) byMes[k] = {
                 mes: d.mes, ano: d.ano, quinzena: 0,
-                label: MES_NOMES[d.mes].slice(0, 3),
+                label: `${MES_NOMES[d.mes].slice(0, 3)}/${String(d.ano).slice(-2)}`,
                 valor: 0, shopee: 0, shopee_v: 0, imile: 0, imile_v: 0,
                 anjun: 0, anjun_v: 0, jt: 0, jt_v: 0, loggi: 0, loggi_v: 0,
                 total_express: 0, total_express_v: 0, jadlog: 0, jadlog_v: 0, qtd_total: 0

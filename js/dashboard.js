@@ -6,6 +6,7 @@ let _dashGran     = "quinzena";
 let _admGrupos    = [];
 let _admAno       = new Date().getFullYear();
 let _admSelIdx    = -1;
+let _dashReq      = 0;  // descarta resposta de um ano trocado antes do fetch voltar
 
 function _admSelecionarChip(idx) {
     if (idx < 0 || idx >= _admGrupos.length) return;
@@ -241,33 +242,33 @@ function abrirDashboard(event) {
     document.getElementById("dash-empty").style.display = "";
     document.getElementById("dash-content").style.display = "none";
     mostrarTela("tela-dashboard");
+    _iniciarSelectsDash();
     buscarDashboard();
 }
 
+// Ano do dashboard (22/12/2026): era sempre o de hoje — em janeiro a tela ficava só com o ano
+// novo, sem como voltar pro anterior. Lista até o ano que vem (js/anos.js); mantém a escolha.
 function _iniciarSelectsDash() {
     const selAno = document.getElementById("dash-ano");
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 2; a <= anoAtual; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === anoAtual) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    if (!selAno) return;
+    xmPreencherAnos(selAno, 2, parseInt(selAno.value, 10) || _admAno);
 }
 
 function buscarDashboard() {
-    const ano     = new Date().getFullYear();
+    const selAno  = document.getElementById("dash-ano");
+    const ano     = (selAno && parseInt(selAno.value, 10)) || new Date().getFullYear();
     const empty   = document.getElementById("dash-empty");
     const content = document.getElementById("dash-content");
     skMostrar(empty, "dash");
     empty.style.display = "";
     content.style.display = "none";
+    const req = ++_dashReq;
 
     fetch(`${API}/admin/historico?ano=${ano}`, { headers: { "Authorization": "Bearer " + token } })
     .then(r => r.json())
     .then(dados => {
-        if (!dados.length) { skFim(empty, "Nenhum dado encontrado para este ano."); return; }
+        if (req !== _dashReq) return; // trocou de ano antes de chegar: resposta de outro ano, ignora
+        if (!Array.isArray(dados) || !dados.length) { skFim(empty, `Nenhum dado encontrado em ${ano}.`); return; }
         empty.style.display = "none";
         content.style.display = "";
 
@@ -307,7 +308,7 @@ function buscarDashboard() {
         _admGrupos = grupos;
         _admAno    = ano;
 
-        document.getElementById("dash-chart-title").textContent = _dashGran === "quinzena" ? "Pacotes por Quinzena" : "Pacotes por Mês";
+        document.getElementById("dash-chart-title").textContent = (_dashGran === "quinzena" ? "Pacotes por Quinzena" : "Pacotes por Mês") + ` · ${ano}`;
 
         // Chips de período (clicáveis → seleciona período no dashboard)
         document.getElementById("dash-pchips").innerHTML = grupos.map((g, i) =>
@@ -357,5 +358,5 @@ function buscarDashboard() {
         // Selecionar último período nos cards e KPIs
         _admSelecionarChip(grupos.length - 1);
     })
-    .catch(() => { skFim(empty, "Erro ao conectar com o servidor."); });
+    .catch(() => { if (req === _dashReq) skFim(empty, "Erro ao conectar com o servidor."); });
 }

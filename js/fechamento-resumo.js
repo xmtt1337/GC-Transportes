@@ -35,15 +35,7 @@ function _rqChave(s) {
 
 function abrirResumoQuinzena(event) {
     if (event) event.preventDefault();
-    const selAno = document.getElementById("rq-ano");
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 1; a <= anoAtual; a++) {
-        const o = document.createElement("option");
-        o.value = a; o.textContent = a;
-        if (a === _rqAno) o.selected = true;
-        selAno.appendChild(o);
-    }
+    xmPreencherAnos(document.getElementById("rq-ano"), 1, _rqAno); // até o ano que vem (js/anos.js)
     document.getElementById("rq-mes").value = _rqMes;
     mostrarTela("tela-resumo-quinzena");
     if (_rqQuinzena) _rqCarregar();
@@ -194,7 +186,7 @@ function _rqRender() {
             <thead id="rq-thead"></thead><tbody id="rq-tbody"></tbody><tfoot id="rq-tfoot"></tfoot>
         </table></div>
         <div class="cft-ajuda" style="margin-top:6px">Valor de cada transportadora = soma do "Valor motorista" dos pacotes (Shopee já pela performance consolidada).
-            Líquido = bruto + acréscimos − Ticketlog − extravios − descontos. Extravios: planilha de extravios, linhas com "Data desconto" = ${_rqEsc(d.codigo_quinzena || "")}.
+            Líquido = bruto + acréscimos − Ticketlog − extravios − descontos. Extravios: planilha de extravios, linhas com "Data desconto" desta quinzena (${_rqEsc(d.codigo_quinzena || "")}; sem ano no código, vale a data do extravio).
             Acréscimos e descontos: Fechamento › Acréscimos e Descontos. Deslocamento: Fechamento › Deslocamentos. Clique no título da coluna pra ordenar.</div>
         </div>
         <div id="rq-painel-performance" style="display:none"></div>

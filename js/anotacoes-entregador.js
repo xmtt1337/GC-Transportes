@@ -278,14 +278,7 @@ function _aqQIniciarSelects() {
     const selMes = document.getElementById("aqq-sel-mes");
     const selAno = document.getElementById("aqq-sel-ano");
     selMes.value = _aqQMes;
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 1; a <= anoAtual; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === _aqQAno) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(selAno, 1, _aqQAno); // até o ano que vem (js/anos.js)
     document.getElementById("aqq-btn-1q").classList.toggle("active", _aqQQuinzena === 1);
     document.getElementById("aqq-btn-2q").classList.toggle("active", _aqQQuinzena === 2);
 }

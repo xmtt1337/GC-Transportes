@@ -40,7 +40,8 @@ test("quinzena: rótulo, lista e versão que vale", () => {
     assert.strictEqual(ctx._prQuinzenaRotulo("2026-11-01"), "Q1 Nov/2026");
     assert.strictEqual(ctx._prQuinzenaRotulo("2000-01-01"), "Desde o início");
     const qs = plano(ctx._prQuinzenas("2026-11-01"));
-    assert.strictEqual(qs[0], "2027-05-16", "vai até 6 meses depois");
+    assert.strictEqual(qs[0], "2027-12-16", "vai até dezembro do ano que vem");
+    assert.strictEqual(plano(ctx._prQuinzenas("2027-01-01"))[0], "2028-12-16", "virando o ano, o ano seguinte aparece sozinho");
     assert.ok(qs.includes("2026-10-16") && qs.includes("2025-01-01"));
     const versoes = [{ id: 1, vale_de: "2000-01-01" }, { id: 2, vale_de: "2026-10-16" }, { id: 3, vale_de: "2026-12-01" }];
     assert.strictEqual(ctx._prVersaoQueVale(versoes, "2026-10-01").id, 1);

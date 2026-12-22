@@ -84,15 +84,7 @@ function abrirCriarFechamento(event) {
 }
 
 function _cfIniciarSelects() {
-    const selAno   = document.getElementById("cf-ano");
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 1; a <= anoAtual; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === _cfAno) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(document.getElementById("cf-ano"), 1, _cfAno); // até o ano que vem (js/anos.js)
     document.getElementById("cf-mes").value = _cfMes;
 }
 

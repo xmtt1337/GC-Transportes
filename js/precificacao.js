@@ -44,11 +44,14 @@ function _prQuinzenaRotulo(valeDe) {
     return `Q${d === "16" ? 2 : 1} ${_PR_MESES[+m - 1]}/${a}`;
 }
 
-/** Quinzenas pra escolher (de jan/2025 até 6 meses depois da atual), mais recente primeiro. */
+/**
+ * Quinzenas pra escolher, de jan/2025 até dezembro do ANO QUE VEM (em 2026 vai até Q2 Dez/2027;
+ * virando 2027, até Q2 Dez/2028 — 22/12/2026), mais recente primeiro.
+ */
 function _prQuinzenas(atual) {
-    const [aa, ma] = String(atual || "2026-01-01").split("-").map(Number);
+    const [aa] = String(atual || "2026-01-01").split("-").map(Number);
     const out = [];
-    for (let a = 2025, m = 1; a * 12 + m <= aa * 12 + ma + 6; m === 12 ? (a++, m = 1) : m++) {
+    for (let a = 2025, m = 1; a * 12 + m <= (aa + 1) * 12 + 12; m === 12 ? (a++, m = 1) : m++) {
         const mm = String(m).padStart(2, "0");
         out.push(`${a}-${mm}-01`, `${a}-${mm}-16`);
     }

@@ -53,15 +53,7 @@ function abrirExtraviosBusca(event) {
 }
 
 function _iniciarFiltrosExtrv() {
-    const sel = document.getElementById("extrv-sel-ano");
-    const ano = new Date().getFullYear();
-    sel.innerHTML = "";
-    for (let a = ano - 2; a <= ano + 1; a++) {
-        const o = document.createElement("option");
-        o.value = a; o.textContent = a;
-        if (a === ano) o.selected = true;
-        sel.appendChild(o);
-    }
+    xmPreencherAnos(document.getElementById("extrv-sel-ano"), 2); // até o ano que vem (js/anos.js)
     document.getElementById("extrv-sel-mes").value = new Date().getMonth() + 1;
 }
 

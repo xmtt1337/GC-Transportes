@@ -27,15 +27,7 @@ function _antCarregando(sim) {
 }
 
 function _iniciarSelectsAnt() {
-    const selAno   = document.getElementById("ant-ano");
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 1; a <= anoAtual; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === _antAno) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(document.getElementById("ant-ano"), 1, _antAno); // até o ano que vem (js/anos.js)
     document.getElementById("ant-mes").value = _antMes;
 }
 

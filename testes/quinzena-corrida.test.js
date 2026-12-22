@@ -84,6 +84,8 @@ function montar({ arquivos, selecionar, resposta }) {
     };
     ctx.globalThis = ctx;
     vm.createContext(ctx);
+    // A página carrega js/anos.js antes das telas (listas de ano até o ano que vem).
+    vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", "anos.js"), "utf8"), ctx, { filename: "anos.js" });
     for (const nome of arquivos) {
         const fonte = fs.readFileSync(path.join(__dirname, "..", "js", nome), "utf8");
         vm.runInContext(SK_LOGO, ctx);

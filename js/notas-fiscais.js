@@ -342,15 +342,7 @@ function _baixarNFPdf(id, numero, nome, mes, ano, quinzena) {
 }
 
 function _iniciarSelectsAdmFech() {
-    const selAno = document.getElementById("adm-fech-ano");
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 2; a <= anoAtual; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === _admFAno) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(document.getElementById("adm-fech-ano"), 2, _admFAno); // até o ano que vem (js/anos.js)
     document.getElementById("adm-fech-mes").value = _admFMes;
 }
 

@@ -37,8 +37,7 @@ function abrirLogValores(event) {
                 <option value="1"${q === 1 ? " selected" : ""}>Q1 (1 – 15)</option><option value="2"${q === 2 ? " selected" : ""}>Q2 (16 – fim)</option></select>
             <select class="fech-select" id="lv-mes" onchange="_lvCarregar()">${_LV_MESES.map((m, i) =>
                 `<option value="${i + 1}"${i === hoje.getMonth() ? " selected" : ""}>${m}</option>`).join("")}</select>
-            <select class="fech-select" id="lv-ano" onchange="_lvCarregar()">${[hoje.getFullYear() - 1, hoje.getFullYear()].map(a =>
-                `<option value="${a}"${a === hoje.getFullYear() ? " selected" : ""}>${a}</option>`).join("")}</select>
+            <select class="fech-select" id="lv-ano" onchange="_lvCarregar()">${xmAnosOptions(1, hoje.getFullYear(), hoje)}</select>
             <select class="fech-select" id="lv-ent" onchange="_lvDesenhar()"><option value="">Todos os entregadores</option></select>
             <label class="cft-ajuda" id="lv-todos-rot" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lv-todos" onchange="_lvDesenhar()"> todos os campos (não só o líquido)</label>
         </div>

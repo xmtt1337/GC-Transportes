@@ -24,14 +24,7 @@ function _iniciarSelects() {
     const selMes = document.getElementById("sel-mes");
     const selAno = document.getElementById("sel-ano");
     selMes.value = _fMes;
-    const anoAtual = new Date().getFullYear();
-    selAno.innerHTML = "";
-    for (let a = anoAtual - 2; a <= anoAtual; a++) {
-        const opt = document.createElement("option");
-        opt.value = a; opt.textContent = a;
-        if (a === _fAno) opt.selected = true;
-        selAno.appendChild(opt);
-    }
+    xmPreencherAnos(selAno, 2, _fAno); // até o ano que vem (js/anos.js)
 }
 
 function filtrarPeriodo() {

@@ -50,8 +50,7 @@ function abrirPerdasDesempenho(event) {
                     <option value="1"${h.quinzena === 1 ? " selected" : ""}>Q1 (1 – 15)</option><option value="2"${h.quinzena === 2 ? " selected" : ""}>Q2 (16 – fim)</option></select>
                 <select class="fech-select" id="pd-mes" onchange="_pdCarregar()">${_PD_MESES.map((m, i) =>
                     `<option value="${i + 1}"${i + 1 === h.mes ? " selected" : ""}>${m}</option>`).join("")}</select>
-                <select class="fech-select" id="pd-ano" onchange="_pdCarregar()">${[h.ano - 1, h.ano].map(a =>
-                    `<option value="${a}"${a === h.ano ? " selected" : ""}>${a}</option>`).join("")}</select>
+                <select class="fech-select" id="pd-ano" onchange="_pdCarregar()">${xmAnosOptions(1, h.ano)}</select>
                 <input class="cft-input" id="pd-entregador" list="pd-entregadores" placeholder="Entregador..." style="width:260px;flex:0 0 auto;margin:0" oninput="_pdRender()">
                 <datalist id="pd-entregadores"></datalist>
                 <select class="fech-select" id="pd-polo" onchange="_pdRender()"><option value="">Todos os polos</option></select>
