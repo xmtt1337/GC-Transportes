@@ -250,8 +250,10 @@ test("Usuários: o seletor de cargo só oferece o que a pessoa pode dar", () => 
     vm.createContext(ctx);
     vm.runInContext(fonte, ctx);
     const cargos = (role) => JSON.parse(JSON.stringify(ctx.gcUsrCargosQueDa(role)));
-    assert.deepStrictEqual(cargos("dev"), ["user", "admin", "diretor", "dev"]);
-    assert.deepStrictEqual(cargos("diretor"), ["user", "admin", "diretor"]);
+    // "fechamento" (faz o fechamento inteiro e aprova viagens): só o topo dá.
+    assert.deepStrictEqual(cargos("dev"), ["user", "admin", "fechamento", "diretor", "dev"]);
+    assert.deepStrictEqual(cargos("diretor"), ["user", "admin", "fechamento", "diretor"]);
+    assert.deepStrictEqual(cargos("fechamento"), []);
     assert.deepStrictEqual(cargos("admin"), ["user", "admin"]);
     assert.deepStrictEqual(cargos("finance"), ["user", "admin"]);
     assert.deepStrictEqual(cargos("user"), ["user"]);

@@ -129,6 +129,8 @@ const _ROTAS = {
     "Fechamento/CheckList":          () => abrirChecklistFechamento(),
     "Fechamento/TerceirizadaVideira": () => abrirTerceirizadaVideira(),
     "Fechamento/Deslocamentos":      () => abrirDeslocamentos(),
+    "Fechamento/Viagens":            () => abrirViagensFechamento(),
+    "Operacao/Viagens":              () => abrirViagens(),
     "Fechamento/Acareacoes":         () => abrirAcareacoes(),
     "Fechamento/Regras":             () => abrirRegrasFechamento(),
     "Fechamento/Perdas":             () => abrirPerdasDesempenho(),
@@ -301,6 +303,7 @@ const _TELA_ROTAS = {
     "tela-checklist-fechamento": "Fechamento/CheckList",
     "tela-terceirizada-videira": "Fechamento/TerceirizadaVideira",
     "tela-deslocamentos":        "Fechamento/Deslocamentos",
+    "tela-viagens":              "Operacao/Viagens", // Fechamento › Viagens passa a rota no mostrarTela
     "tela-acareacoes":           "Fechamento/Acareacoes",
     "tela-regras-fechamento":    "Fechamento/Regras",
     "tela-perdas":               "Fechamento/Perdas",

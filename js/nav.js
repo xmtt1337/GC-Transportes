@@ -83,6 +83,7 @@ const _TELA_TITULOS = {
     "tela-log-valores":          "Log de valores",
     "tela-precificacao":         "Precificação",
     "tela-deslocamentos":        "Deslocamentos",
+    "tela-viagens":              "Viagens",
     "tela-acareacoes":           "PNR abertas",
     "tela-regras-fechamento":    "Regras e configurações",
     "tela-perdas":               "Perdas por desempenho",
@@ -464,7 +465,7 @@ function _pcClickFora(e) {
     if (card && !card.contains(e.target) && !(trigger && trigger.contains(e.target))) fecharPerfilCard();
 }
 
-const _PC_ROLE_LABELS = { user: "Usuário", admin: "Administrador", dev: "Dev", diretor: "Diretor", finance: "Financeiro", sac: "SAC", entregador: "Entregador", motorista: "Motorista" };
+const _PC_ROLE_LABELS = { user: "Usuário", admin: "Administrador", dev: "Dev", diretor: "Diretor", finance: "Financeiro", fechamento: "Fechamento", sac: "SAC", entregador: "Entregador", motorista: "Motorista" };
 
 const _PC_SVG = {
     key:  `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,

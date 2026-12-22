@@ -392,6 +392,18 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
         }
     }
 
+    // Fechamento (o topo dá o cargo): faz o fechamento inteiro e aprova as viagens. Vê Fechamento,
+    // Financeiro e, de Cadastros, o que é de pagamento (Dados entregadores, Trampay, TicketLog);
+    // Entregadores, Motoristas e Usuários somem pelo data-roles. Sem Sistema e Macros.
+    if (role === "fechamento") {
+        _showOperacional();
+        _showFechamentosAdmin();
+        _showFinanceiroFiscal();
+        _showCadastros();
+        show("menu-item-ticketlog");
+        show("menu-item-log-valores");
+    }
+
     if (role === "sac") {
         _showExtravios();
         _showCadastros(); // sac fica acima do admin na gestão de entregadores
@@ -415,7 +427,7 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
     }
 
     // Cadastros > Dados entregadores (dados-entregadores.js): quem paga a quinzena.
-    if (["admin", "finance", "dev", "diretor"].includes(role)) show("menu-item-dados-entregadores");
+    if (["admin", "finance", "fechamento", "dev", "diretor"].includes(role)) show("menu-item-dados-entregadores");
 
     // Ativos (disparo e conversas): sac e o topo fazem acareação, com prazo e funil;
     // admin vê só os demais ativos. A própria tela decide o que mostrar por cargo.
@@ -440,11 +452,11 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
     if (typeof xmModulosAplicar === "function") xmModulosAplicar(data.modulos);
 
     const badgeLabels = {
-        dev: "Dev", diretor: "Diretor", admin: "Administrador", finance: "Financeiro",
+        dev: "Dev", diretor: "Diretor", admin: "Administrador", finance: "Financeiro", fechamento: "Fechamento",
         user: "Usuário", entregador: "Entregador", sac: "SAC", motorista: "Motorista"
     };
     const badgeColors = {
-        dev: "#a78bfa", diretor: "#818cf8", admin: "#fb923c", finance: "#34d399",
+        dev: "#a78bfa", diretor: "#818cf8", admin: "#fb923c", finance: "#34d399", fechamento: "#2dd4bf",
         user: "#3a86ff", entregador: "#22c55e", sac: "#06b6d4", "ADM Videira": "#e879f9", motorista: "#f59e0b"
     };
     const badge = document.getElementById("home-role-badge");

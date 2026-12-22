@@ -335,14 +335,15 @@ function _rgSalvarPolos(btn) {
 
 // ── Ticketlog ──
 function _rgHtmlTicketlog(t) {
-    const ehDev = !!window._gcUser && ["dev", "diretor"].includes(window._gcUser.role);
+    // Quem faz o fechamento: dev, diretor e o cargo "fechamento".
+    const ehDev = !!window._gcUser && ["dev", "diretor", "fechamento"].includes(window._gcUser.role);
     return `<div class="cft-regras">
         <div class="cft-pend-titulo" style="color:#e2e8f0">Ticketlog</div>
         <div class="cft-barra" style="margin:0;flex-wrap:wrap;align-items:center">
             <span class="cft-ajuda">Desconta</span>
             <input class="cft-input" id="rg-tl-pct" value="${t.percentual != null ? _rgPct(t.percentual) : ""}" inputmode="decimal"
                 style="width:70px;flex:0 0 auto;margin:0"${ehDev ? "" : " disabled"}>
-            <span class="cft-ajuda">% do abastecimento.${ehDev ? "" : " Só quem é dev muda."} A lista "Não descontar" fica em Criar Fechamento › Descontos: Ticketlog.</span>
+            <span class="cft-ajuda">% do abastecimento.${ehDev ? "" : " Só quem faz o fechamento (diretor ou cargo Fechamento) muda."} A lista "Não descontar" fica em Criar Fechamento › Descontos: Ticketlog.</span>
             ${ehDev ? `<button class="cft-btn" onclick="_rgSalvarTicketlog(this)">Salvar</button>` : ""}
         </div>
     </div>`;

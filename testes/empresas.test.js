@@ -182,7 +182,7 @@ test("endereço direto: tela desligada não abre; ligada abre", () => {
 test("toda parte do catálogo do servidor tem regra aqui, e toda regra acha algum link no menu", () => {
     const { s, menu } = carregarModulos();
     const catalogo = ["shopee", "loggi", "anjun", "imile", "jadlog", "total_express", "planejamento", "transferencias",
-        "devolucoes", "custodia", "ativos", "extravios", "fechamento", "antecipacoes", "notas_entregadores", "fiscal"];
+        "devolucoes", "custodia", "ativos", "extravios", "fechamento", "viagens", "antecipacoes", "notas_entregadores", "fiscal"];
     assert.deepStrictEqual(Object.keys(vm.runInContext("_XM_MODULOS_REGRAS", s)).sort(), [...catalogo].sort());
     for (const chave of catalogo) {
         const { s: s2, menu: m2 } = carregarModulos();

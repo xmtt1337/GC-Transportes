@@ -1,0 +1,143 @@
+// Viagens dos entregadores (Operação › Viagens e Fechamento › Viagens) e o cargo "fechamento".
+//
+// O que se protege:
+//   - o dia escolhido cai na quinzena certa; dia no futuro e dia de quinzena paga não entram;
+//     dia repetido conta uma vez; a lista fica em ordem;
+//   - filtro por situação, quinzena e busca sem acento; as contas do topo;
+//   - a tela tem as duas entradas no menu (Operação pra lançar, Fechamento pra aprovar), a
+//     rota de cada uma, a tela e o script; o js/viagens.js de devoluções continua no lugar;
+//   - "Viagem" é coluna própria no Resumo e card no fechamento do entregador;
+//   - o cargo "fechamento" aparece no seletor de Usuários (só o topo dá) e vê Fechamento,
+//     Financeiro e as partes topo do fechamento, sem Sistema e Macros.
+//
+// Dados de TESTE, inventados.
+
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const ler = (...p) => fs.readFileSync(path.join(__dirname, "..", ...p), "utf8");
+const fonte = ler("js", "fechamento-viagens.js")
+    + "\n;globalThis.__vg = { _vgQuinzenaDoDia, _vgRotuloQz, _vgPaga, _vgAdicionarDia, _vgFiltrar, _vgResumo, _vgQuinzenas, _vgNumero, _vgHojeIso };";
+const contexto = vm.createContext({ API: "https://api.teste" });
+contexto.globalThis = contexto;
+vm.runInContext(fonte, contexto, { filename: "fechamento-viagens.js" });
+const vg = contexto.__vg;
+const HOJE = new Date(2026, 11, 22); // 22/12/2026: Q2 Out paga (15/12); Q1 Nov ainda não (30/12)
+
+test("dia → quinzena, rótulo e quinzena paga (45 dias depois do fim)", () => {
+    assert.deepStrictEqual({ ...vg._vgQuinzenaDoDia("2026-12-15") }, { mes: 12, ano: 2026, quinzena: 1 });
+    assert.deepStrictEqual({ ...vg._vgQuinzenaDoDia("2026-12-16") }, { mes: 12, ano: 2026, quinzena: 2 });
+    assert.strictEqual(vg._vgQuinzenaDoDia(""), null);
+    assert.strictEqual(vg._vgRotuloQz({ mes: 11, ano: 2026, quinzena: 2 }), "Q2 Nov/2026");
+    assert.strictEqual(vg._vgPaga({ mes: 10, ano: 2026, quinzena: 2 }, HOJE), true);
+    assert.strictEqual(vg._vgPaga({ mes: 11, ano: 2026, quinzena: 1 }, HOJE), false);
+    assert.strictEqual(vg._vgPaga({ mes: 11, ano: 2026, quinzena: 1 }, new Date(2026, 11, 30)), true, "no dia do pagamento já é paga");
+    assert.strictEqual(vg._vgHojeIso(HOJE), "2026-12-22");
+});
+
+test("adicionar dia: sem repetir, em ordem; futuro e quinzena paga ficam de fora com o motivo", () => {
+    let r = vg._vgAdicionarDia([], "2026-12-10", HOJE);
+    r = vg._vgAdicionarDia(r.lista, "2026-11-20", HOJE);
+    r = vg._vgAdicionarDia(r.lista, "2026-12-10", HOJE);
+    assert.deepStrictEqual([...r.lista], ["2026-11-20", "2026-12-10"]);
+    assert.strictEqual(r.erro, null);
+    const futuro = vg._vgAdicionarDia(r.lista, "2026-12-23", HOJE);
+    assert.match(futuro.erro, /futuro/);
+    assert.deepStrictEqual([...futuro.lista], ["2026-11-20", "2026-12-10"]);
+    assert.match(vg._vgAdicionarDia([], "2026-10-20", HOJE).erro, /Q2 Out\/2026 já foi paga/);
+    assert.match(vg._vgAdicionarDia([], "", HOJE).erro, /Escolha o dia/);
+});
+
+test("valor digitado: vírgula, milhar e R$", () => {
+    assert.strictEqual(vg._vgNumero("1.200,50"), 1200.5);
+    assert.strictEqual(vg._vgNumero("R$ 80"), 80);
+    assert.strictEqual(vg._vgNumero("80,5"), 80.5);
+    assert.strictEqual(vg._vgNumero(""), null);
+    assert.strictEqual(vg._vgNumero("abc"), null);
+});
+
+const LINHAS = [
+    { id: 1, driver: "Fulano Teste - Vila", data: "2026-12-02", mes: 12, ano: 2026, quinzena: 1, quinzena_label: "Q1 Dez/2026", valor: 100, status: "pendente", descricao: "ida a Cidade A" },
+    { id: 2, driver: "Beltrano Teste - Morro", data: "2026-12-17", mes: 12, ano: 2026, quinzena: 2, quinzena_label: "Q2 Dez/2026", valor: 80.25, status: "aprovada" },
+    { id: 3, driver: "Fulano Teste - Vila", data: "2026-11-20", mes: 11, ano: 2026, quinzena: 2, quinzena_label: "Q2 Nov/2026", valor: 50, status: "recusada" },
+    { id: 4, driver: "Ciclano Teste - São João", data: "2026-12-03", mes: 12, ano: 2026, quinzena: 1, quinzena_label: "Q1 Dez/2026", valor: 20, status: "pendente" },
+];
+
+test("filtro: situação, quinzena e busca (entregador ou descrição, sem acento)", () => {
+    const ids = (f) => vg._vgFiltrar(LINHAS, f).map(l => l.id);
+    assert.deepStrictEqual(ids({ status: "", qz: "", busca: "" }), [1, 2, 3, 4]);
+    assert.deepStrictEqual(ids({ status: "pendente", qz: "", busca: "" }), [1, 4]);
+    assert.deepStrictEqual(ids({ status: "", qz: "2026-12-1", busca: "" }), [1, 4]);
+    assert.deepStrictEqual(ids({ status: "", qz: "", busca: "sao joao" }), [4]);
+    assert.deepStrictEqual(ids({ status: "", qz: "", busca: "cidade a" }), [1]);
+});
+
+test("contas do topo e quinzenas da mais nova pra mais velha", () => {
+    const r = vg._vgResumo(LINHAS);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(r)), { pendente: { n: 2, valor: 120 }, aprovada: { n: 1, valor: 80.25 }, recusada: { n: 1, valor: 50 } });
+    assert.deepStrictEqual([...vg._vgQuinzenas(LINHAS).map(q => q.label)], ["Q2 Dez/2026", "Q1 Dez/2026", "Q2 Nov/2026"]);
+});
+
+test("menu, rotas, tela e script: Operação lança, Fechamento aprova; js/viagens.js de devoluções continua", () => {
+    const html = ler("index.html");
+    assert.match(html, /<li data-roles="admin finance fechamento dev diretor"><a href="#" data-rota="Operacao\/Viagens" onclick="abrirViagens\(event\)">Viagens<\/a><\/li>/);
+    const fech = html.slice(html.indexOf('id="submenu-fechamento"'), html.indexOf("</ul>", html.indexOf('data-rota="Fechamento/Viagens"')));
+    assert.match(fech, /data-rota="Fechamento\/Viagens" onclick="abrirViagensFechamento\(event\)"/);
+    assert.match(html, /<div id="tela-viagens" class="view tela-full">\s*<div class="fech-body">\s*<div id="vg-conteudo"><\/div>/);
+    assert.match(html, /<script src="js\/fechamento-viagens\.js\?v=\d{8}[a-z]"><\/script>/);
+    assert.match(html, /<script src="js\/viagens\.js\?v=\d{8}[a-z]"><\/script>/, "o das viagens de devolução continua carregando");
+    assert.match(ler("js", "viagens.js"), /FECHAR VIAGEM \(ENTREGADOR\)/);
+    const router = ler("js", "router.js");
+    assert.match(router, /"Operacao\/Viagens":\s*\(\) => abrirViagens\(\)/);
+    assert.match(router, /"Fechamento\/Viagens":\s*\(\) => abrirViagensFechamento\(\)/);
+    assert.match(router, /"tela-viagens":\s*"Operacao\/Viagens"/);
+    assert.match(ler("js", "modulos.js"), /viagens:\s*\{ rotas: \["Operacao\/Viagens", "Fechamento\/Viagens"\] \}/);
+});
+
+test("Viagem: coluna própria no Resumo (soma no líquido do relatório) e card no fechamento do entregador", () => {
+    const resumo = ler("js", "fechamento-resumo.js");
+    assert.match(resumo, /th\("viagem", "Viagem", true\)/);
+    assert.match(resumo, /r2\(r\.bruto \+ ac \+ ds \+ vg - tlv - ex - de\)/);
+    const ent = ler("js", "fechamento-entregador.js");
+    assert.match(ent, /c\.viagem \? card\("Viagem", _fsViagemLinhas\(c\.viagem, d\.viagens\)\)/);
+    const ctx = vm.createContext({});
+    vm.runInContext(ent.slice(ent.indexOf("function _fsViagemLinhas"), ent.indexOf("/** Km por dia do deslocamento"))
+        + "\nfunction _fsR(n){return 'R$ '+Number(n).toFixed(2);}\nglobalThis.__f=_fsViagemLinhas;", ctx);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.__f(180, [{ data: "2026-12-02", valor: 100 }, { data: "2026-12-04", valor: 80 }]))),
+        [["Valor", "R$ 180.00"], ["Viagem 02/12", "R$ 100.00"], ["Viagem 04/12", "R$ 80.00"]]);
+    const cheio = ler("js", "fechamento-cheio.js");
+    assert.match(cheio, /\["viagens", "Deslocamento", "\+"\], \["viagem", "Viagem", "\+"\]/);
+    assert.match(cheio, /l\.viagens \+ l\.viagem - l\.ticketlog/);
+});
+
+test("cargo fechamento: só o topo dá; vê Fechamento, Financeiro e as partes topo do fechamento, sem Sistema", () => {
+    const html = ler("index.html");
+    for (const id of ["ngc-role", "erg-role"]) {
+        const sel = html.slice(html.indexOf(`id="${id}"`), html.indexOf("</select>", html.indexOf(`id="${id}"`)));
+        assert.match(sel, /<option value="fechamento">Fechamento<\/option>/, id);
+    }
+    const usr = ler("js", "usuarios-gc.js");
+    assert.match(usr, /dev:\s*\["user", "admin", "fechamento", "diretor", "dev"\]/);
+    assert.match(usr, /diretor: \["user", "admin", "fechamento", "diretor"\]/);
+    assert.match(usr, /finance: \["user", "admin"\]/);
+    assert.match(usr, /admin:\s*\["user", "admin"\]/);
+    const core = ler("js", "core.js");
+    const bloco = core.slice(core.indexOf('if (role === "fechamento") {'), core.indexOf('if (role === "sac") {'));
+    for (const f of ["_showFechamentosAdmin()", "_showFinanceiroFiscal()", 'show("menu-item-ticketlog")', 'show("menu-item-log-valores")']) {
+        assert.ok(bloco.includes(f), f);
+    }
+    assert.ok(!bloco.includes("_showSistema") && !bloco.includes("menu-macros"), "sem Sistema e Macros");
+    // Cadastros: o que é de pagamento fica; Entregadores, Motoristas e Usuários somem pro cargo.
+    for (const rota of ["Cadastros/Entregadores", "Cadastros/Motoristas", "Cadastros/Usuarios"]) {
+        const li = html.match(new RegExp(`<li([^>]*)><a href="#" data-rota="${rota}"`));
+        assert.ok(li && /data-roles="[^"]*"/.test(li[1]) && !/fechamento/.test(li[1]), rota);
+    }
+    for (const [arq, re] of [["fechamento-criar.js", /\["dev", "diretor", "fechamento"\]/], ["fechamento-regras.js", /\["dev", "diretor", "fechamento"\]/],
+        ["precificacao.js", /\["dev", "diretor", "fechamento"\]/], ["conversoes.js", /\["dev", "diretor", "fechamento"\]/]]) {
+        assert.match(ler("js", arq), re, arq);
+    }
+    assert.ok(!ler("js", "fechamento-regras.js").includes("Só quem é dev muda"));
+});

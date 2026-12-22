@@ -2739,6 +2739,7 @@ td.cad-nome { color: #e2e8f0; }
 .cad-cargo { font-size: 13px; font-weight: 500; }
 .cad td.cad-cargo.cargo-admin   { color: #60a5fa; }
 .cad td.cad-cargo.cargo-finance { color: #4ade80; }
+.cad td.cad-cargo.cargo-fechamento { color: #2dd4bf; }
 .cad td.cad-cargo.cargo-sac     { color: #fb923c; }
 .cad td.cad-cargo.cargo-dev     { color: #c084fc; }
 .cad td.cad-cargo.cargo-diretor { color: #a5b4fc; }

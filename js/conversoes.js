@@ -41,7 +41,8 @@ function _cvAbrirAba(aba) {
         if (el) { el.style.display = "none"; _cfAbrirConvCidades(); }
     }
     if (aba === "entregador") {
-        const dev = !!window._gcUser && ["dev", "diretor"].includes(window._gcUser.role);
+        // Conversão de nomes: quem faz o fechamento (dev, diretor e o cargo "fechamento").
+        const dev = !!window._gcUser && ["dev", "diretor", "fechamento"].includes(window._gcUser.role);
         document.getElementById("cv-entregador-aviso").style.display = dev ? "none" : "";
         document.getElementById("cv-entregador-conteudo").style.display = dev ? "" : "none";
         if (dev) { document.getElementById("cnp-busca").value = ""; _cnpCarregar(); }

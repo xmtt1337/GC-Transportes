@@ -155,7 +155,7 @@ function renderHomeActions(role) {
             fn: "abrirExtraviosDash(event)"
         });
     }
-    if (role === "dev" || role === "diretor" || role === "finance") {
+    if (role === "dev" || role === "diretor" || role === "finance" || role === "fechamento") {
         defs.push({
             color: "#14b8a6", ibg: "rgba(20,184,166,0.12)",
             icon: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/>`,
@@ -183,6 +183,16 @@ function renderHomeActions(role) {
             title: "Extravios",
             desc: "Análise e histórico de extravios.",
             fn: "abrirExtraviosDash(event)"
+        });
+    }
+    // Quem faz o fechamento aprova as viagens que o admin lança (js/fechamento-viagens.js).
+    if (role === "dev" || role === "diretor" || role === "fechamento") {
+        defs.push({
+            color: "#2dd4bf", ibg: "rgba(45,212,191,0.12)",
+            icon: `<path d="M3 17h18"/><path d="M5 17l2-6h10l2 6"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>`,
+            title: "Viagens",
+            desc: "Aprovar as viagens dos entregadores.",
+            fn: "abrirViagensFechamento(event)"
         });
     }
     if (role === "user") {

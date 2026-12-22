@@ -144,6 +144,7 @@ function _fsHtmlGeral(d) {
             ${col ? card("Coletas", [["Coletas", col.quantidade.toLocaleString("pt-BR")], ["Por coleta", _fsR(col.valor)], ["Valor", _fsR(col.total)]]) : ""}
             ${card("Deslocamento", [["Valor", _fsR(c.deslocamento)]].concat(d.deslocamento ? [["Dias", `${d.deslocamento.dias} × ${_fsR(d.deslocamento.valor_dia)}`]]
                 .concat(_fsKm(d.deslocamento)) : []))}
+            ${c.viagem ? card("Viagem", _fsViagemLinhas(c.viagem, d.viagens)) : ""}
         </div>
 
         <div class="painel-section-title">Descontos</div>
@@ -278,6 +279,15 @@ function _fsHtmlPagamento(d) {
         <div class="extr-endereco" style="margin:10px 12px 4px;color:#cbd5e1;font-size:13px">${linha}</div>
         <div class="extr-endereco" style="margin:0 12px 12px">O pagamento sai 45 dias depois do fim da quinzena (${fim}). Quem antecipa recebe antes a parte antecipada.</div>
     </div></div>`;
+}
+
+/**
+ * Viagens aprovadas da quinzena (Fechamento › Viagens): o total e cada dia com o valor.
+ * @return {Array<[string, string]>} linhas do card
+ */
+function _fsViagemLinhas(total, viagens) {
+    const dia = (iso) => { const [, m, d] = String(iso || "").split("-"); return d ? `${d}/${m}` : String(iso || ""); };
+    return [["Valor", _fsR(total)]].concat((viagens || []).map(v => [`Viagem ${dia(v.data)}`, _fsR(v.valor)]));
 }
 
 /** Km por dia do deslocamento (asfalto e chão), só os que tem. */

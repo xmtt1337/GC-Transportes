@@ -27,7 +27,8 @@ function _prHeaders(json) {
     if (json) h["Content-Type"] = "application/json";
     return h;
 }
-function _prDev() { return !!(window._gcUser && ["dev", "diretor"].includes(window._gcUser.role)); }
+// Mexer na precificação: quem faz o fechamento (dev, diretor e o cargo "fechamento").
+function _prDev() { return !!(window._gcUser && ["dev", "diretor", "fechamento"].includes(window._gcUser.role)); }
 function _prMoeda(n) {
     return n === null || n === undefined || n === "" ? "—" : Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }

@@ -13,9 +13,10 @@ let _chFiltros = { transportadora: null, cidade: null, polo: null }; // null = t
 const _CH_LINHAS = [
     ["cheio", "Valor cheio", ""], ["fora_prazo", "Fora do prazo", "−"], ["ocorrencias", "Ocorrências", "−"], ["pod", "POD", "−"],
     ["pnr", "PNR acima do limite", "−"], ["bruto", "Bruto", "="], ["coletas", "Coletas", "+"], ["acrescimos", "Acréscimos", "+"],
-    ["viagens", "Viagens", "+"], ["ticketlog", "Ticketlog", "−"], ["extravios", "Extravios", "−"], ["descontos", "Descontos", "−"], ["liquido", "Líquido", "="],
+    ["viagens", "Deslocamento", "+"], ["viagem", "Viagem", "+"], ["ticketlog", "Ticketlog", "−"], ["extravios", "Extravios", "−"], ["descontos", "Descontos", "−"], ["liquido", "Líquido", "="],
 ];
-const _CH_AJUSTES = ["coletas", "acrescimos", "viagens", "ticketlog", "extravios", "descontos"];
+// "viagens" é o deslocamento (o nome ficou); "viagem" são as aprovadas em Fechamento › Viagens.
+const _CH_AJUSTES = ["coletas", "acrescimos", "viagens", "viagem", "ticketlog", "extravios", "descontos"];
 const _chR2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
 /**
@@ -33,7 +34,7 @@ function _chAgregar(dados, filtros, blocos) {
     const por = new Map();
     const pegar = (nome, semConv) => {
         if (!por.has(nome)) por.set(nome, { entregador: nome, sem_conversao: !!semConv, pacotes: 0, bruto: 0, fora_prazo: 0, ocorrencias: 0, pod: 0, pnr: 0,
-            coletas: 0, acrescimos: 0, viagens: 0, ticketlog: 0, extravios: 0, descontos: 0 });
+            coletas: 0, acrescimos: 0, viagens: 0, viagem: 0, ticketlog: 0, extravios: 0, descontos: 0 });
         return por.get(nome);
     };
     for (const g of dados.grupos || []) {
@@ -56,7 +57,7 @@ function _chAgregar(dados, filtros, blocos) {
     const linhas = [...por.values()].map(l => {
         for (const k of Object.keys(l)) if (typeof l[k] === "number" && k !== "pacotes") l[k] = _chR2(l[k]);
         l.cheio = _chR2(l.bruto + l.fora_prazo + l.ocorrencias + l.pod + l.pnr);
-        l.liquido = _chR2(l.bruto + l.coletas + l.acrescimos + l.viagens - l.ticketlog - l.extravios - l.descontos);
+        l.liquido = _chR2(l.bruto + l.coletas + l.acrescimos + l.viagens + l.viagem - l.ticketlog - l.extravios - l.descontos);
         return l;
     }).sort((a, b) => (a.sem_conversao - b.sem_conversao) || a.entregador.localeCompare(b.entregador, "pt-BR"));
     const total = { pacotes: linhas.filter(l => l.bloco !== "terceirizada").reduce((s, l) => s + l.pacotes, 0),
@@ -89,7 +90,7 @@ function _chHtmlTopo(dados, blocos, codigo) {
     const cores = new Map((typeof _CF_TRANSPORTADORAS !== "undefined" ? _CF_TRANSPORTADORAS : []).map(x => [x.label, x.cor]));
     const ts = [...porT.values()].sort((a, b) => b.valor - a.valor);
     return `<div class="rq-topo"><div class="rq-conta">
-            ${item("Bruto (R$)", t.bruto)}${op("+")}${item("Coletas", t.coletas, "cft-pos")}${op("+")}${item("Acréscimos", t.acrescimos, "cft-pos")}${op("+")}${item("Deslocamento", t.viagens, "cft-pos")}
+            ${item("Bruto (R$)", t.bruto)}${op("+")}${item("Coletas", t.coletas, "cft-pos")}${op("+")}${item("Acréscimos", t.acrescimos, "cft-pos")}${op("+")}${item("Deslocamento", t.viagens, "cft-pos")}${t.viagem ? `${op("+")}${item("Viagem", t.viagem, "cft-pos")}` : ""}
             ${op("−")}${item("Ticketlog", t.ticketlog, "cft-neg")}${op("−")}${item(`Extravios · ${_rqEsc(codigo || "")}`, t.extravios, "cft-neg")}${op("−")}${item("Descontos", t.descontos, "cft-neg")}${op("=")}
             <div class="rq-conta-item rq-conta-total"><span class="rq-conta-rot">Líquido (R$)</span><span class="rq-conta-val cft-pos">${_rqNum(t.liquido)}</span></div>
         </div>
@@ -197,7 +198,7 @@ function _chTextoResumo(t, { mes, ano, quinzena }) {
     const desc = _CH_DESC_RESUMO.filter(([c]) => t[c]);
     const totalDesc = _chR2(desc.reduce((s, [c]) => s + t[c], 0));
     const saldoLanc = _chR2((t.acrescimos || 0) - (t.descontos || 0));
-    const adic = [["Coletas", _chR2(t.coletas)], ["Deslocamento (viagens)", _chR2(t.viagens)],
+    const adic = [["Coletas", _chR2(t.coletas)], ["Deslocamento (viagens)", _chR2(t.viagens)], ["Viagens aprovadas", _chR2(t.viagem)],
         ["Acréscimos menos descontos lançados", saldoLanc]].filter(([, v]) => v);
     const totalAdic = _chR2(adic.reduce((s, [, v]) => s + v, 0));
     const pct = _chPct(totalDesc, t.cheio);

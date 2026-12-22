@@ -41,6 +41,7 @@ const _XM_MODULOS_REGRAS = {
                                   "TorreControle/TotalExpress/Extravios", "Fechamento/Extravios"] },
     fechamento:         { rotas: ["Fechamento/", "Fechamentos/Meus", "Fechamentos/Dashboard", "Videira/",
                                   "Financeiro/Pagamentos", "Pagamentos/Repasse"] },
+    viagens:            { rotas: ["Operacao/Viagens", "Fechamento/Viagens"] },
     antecipacoes:       { rotas: ["Financeiro/Antecipacoes", "Adiantamentos/"] },
     notas_entregadores: { rotas: ["Financeiro/NotasFiscais", "Financeiro/ConferenciaNF", "Fechamentos/NotasFiscais"] },
     fiscal:             { rotas: ["Fiscal/", "Financeiro/Faturas"] },

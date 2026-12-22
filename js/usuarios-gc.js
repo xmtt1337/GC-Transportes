@@ -1,13 +1,14 @@
 // ───── USUÁRIOS GC TRANSPORTES ─────
 
-const GC_ROLE_LABELS = { admin: "Administrador", finance: "Financeiro", sac: "SAC", user: "Usuário", diretor: "Diretor", dev: "Dev" };
+const GC_ROLE_LABELS = { admin: "Administrador", finance: "Financeiro", fechamento: "Fechamento", sac: "SAC", user: "Usuário", diretor: "Diretor", dev: "Dev" };
 
 // Cargos desta tela que quem olha pode dar — a mesma tabela do servidor (_rolesPermitidos,
 // que confere de novo). Dev é o dono do sistema: só outro dev cria; diretor é o topo da
-// empresa: o dev e o diretor criam.
+// empresa: o dev e o diretor criam. Fechamento (faz o fechamento inteiro e aprova viagens):
+// só o topo dá, e só o topo mexe na conta.
 const _GC_CARGOS_QUE_DA = {
-    dev:     ["user", "admin", "diretor", "dev"],
-    diretor: ["user", "admin", "diretor"],
+    dev:     ["user", "admin", "fechamento", "diretor", "dev"],
+    diretor: ["user", "admin", "fechamento", "diretor"],
     finance: ["user", "admin"],
     admin:   ["user", "admin"],
     user:    ["user"],
@@ -128,7 +129,7 @@ function _carregarUsuariosGC() {
             // As quatro ações num menu só, como em Entregadores — antes eram quatro botões
             // coloridos por linha. Deletar fica por último, em vermelho.
             return `<tr class="${u.active ? "" : "cad-inativo"}">
-                <td>${_cadPessoaHtml(u, ['dev','diretor','finance','sac'].includes(u.role) ? '••••••' : undefined)}</td>
+                <td>${_cadPessoaHtml(u, ['dev','diretor','finance','fechamento','sac'].includes(u.role) ? '••••••' : undefined)}</td>
                 <td class="cad-cargo cargo-${_cadEsc(u.role)}">${_cadEsc(rl)}</td>
                 <td class="cad-polo" data-rotulo="Polo">${_gcPoloLabel(u.polo) ? _cadEsc(_gcPoloLabel(u.polo)) : `<span class="cad-vazio">Sem polo</span>`}</td>
                 <td>${_cadStatusHtml(u)}</td>

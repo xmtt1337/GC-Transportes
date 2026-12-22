@@ -337,7 +337,8 @@ function _cfCarregarTicketlog(msg) {
     const el = document.getElementById("cf-ticketlog");
     if (!_cfQuinzena) { el.innerHTML = `<div class="cft-ajuda">Escolha a quinzena primeiro.</div>`; return; }
     el.innerHTML = skLogo();
-    const ehDev = !!window._gcUser && ["dev", "diretor"].includes(window._gcUser.role);
+    // Quem faz o fechamento: dev, diretor e o cargo "fechamento".
+    const ehDev = !!window._gcUser && ["dev", "diretor", "fechamento"].includes(window._gcUser.role);
     fetch(`${_CF_API()}/ticketlog?${_cfQs()}`, { headers: _cfHeaders() })
     .then(r => r.json())
     .then(d => {

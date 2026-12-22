@@ -76,7 +76,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261222a">
+<link rel="stylesheet" href="style.css?v=20261222b">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -174,6 +174,8 @@ if (_BASE) {
                  transportadoras: não é de uma só. -->
             <li><a href="#" data-rota="Shopee/ConfEntregadores" onclick="abrirShopeeConfEntregadores(event)">Conferência dos entregadores</a></li>
             <li><a href="#" data-rota="Pedidos/Pesquisar" onclick="abrirPesquisarPedidos(event)">Histórico de pedidos</a></li>
+            <!-- Viagens dos entregadores: o admin lança, quem faz o fechamento aprova (js/fechamento-viagens.js). -->
+            <li data-roles="admin finance fechamento dev diretor"><a href="#" data-rota="Operacao/Viagens" onclick="abrirViagens(event)">Viagens</a></li>
             <li id="menu-item-pacotes-faltantes-op" style="display:none"><a href="#" data-rota="Ocorrencias/PacotesFaltantes" onclick="abrirPacotesFaltantes(event)">Registro de Pacotes Faltantes</a></li>
             <li class="subgroup-header" onclick="toggleSubGroup(this)">
                 Devoluções <span class="subgroup-arrow">▾</span>
@@ -474,6 +476,7 @@ if (_BASE) {
             <li><a href="#" data-rota="Fechamento/Resumo" onclick="abrirResumoQuinzena(event)">Resumo da Quinzena</a></li>
             <li><a href="#" data-rota="Fechamento/Ajustes" onclick="abrirAjustesFechamento(event)">Acréscimos e Descontos</a></li>
             <li><a href="#" data-rota="Fechamento/Deslocamentos" onclick="abrirDeslocamentos(event)">Deslocamentos</a></li>
+            <li><a href="#" data-rota="Fechamento/Viagens" onclick="abrirViagensFechamento(event)">Viagens</a></li>
             <li><a href="#" data-rota="Fechamento/Coletas" onclick="abrirColetasFechamento(event)">Coletas</a></li>
             <li><a href="#" data-rota="Fechamento/TerceirizadaVideira" onclick="abrirTerceirizadaVideira(event)">Terceirizada Videira</a></li>
             <li><a href="#" data-rota="Fechamento/Acareacoes" onclick="abrirAcareacoes(event)">PNR abertas</a></li>
@@ -482,7 +485,7 @@ if (_BASE) {
             <li><a href="#" data-rota="Fechamento/Extravios" onclick="abrirExtraviosFechamento(event)">Fechamento de Extravios</a></li>
             <li><a href="#" data-rota="Fechamento/Regras" onclick="abrirRegrasFechamento(event)">Regras e configurações</a></li>
             <li><a href="#" data-rota="Fechamento/Precificacao" onclick="abrirPrecificacao(event)">Precificação</a></li>
-            <!-- Log de valores: só dev (core.js). js/fechamento-log.js -->
+            <!-- Log de valores: só quem faz o fechamento (core.js). js/fechamento-log.js -->
             <li id="menu-item-log-valores" style="display:none"><a href="#" data-rota="Fechamento/LogValores" onclick="abrirLogValores(event)">Log de valores</a></li>
             <li><a href="#" data-rota="Fechamento/Conversoes" onclick="abrirConversoes(event)">Conversões</a></li>
             <li><a href="#" data-rota="Fechamento/CheckList" onclick="abrirChecklistFechamento(event)">Check List</a></li>
@@ -550,10 +553,10 @@ if (_BASE) {
                 Sistema <span class="subgroup-arrow">▾</span>
             </li>
             <ul class="sub-submenu" id="subgroup-gc">
-                <li><a href="#" data-rota="Cadastros/Entregadores" onclick="abrirAdminUsuarios(event)">Entregadores</a></li>
+                <li data-roles="user admin finance dev diretor sac"><a href="#" data-rota="Cadastros/Entregadores" onclick="abrirAdminUsuarios(event)">Entregadores</a></li>
                 <li id="menu-item-dados-entregadores" style="display:none"><a href="#" data-rota="Cadastros/DadosEntregadores" onclick="abrirDadosEntregadores(event)">Dados entregadores</a></li>
-                <li><a href="#" data-rota="Cadastros/Motoristas" onclick="abrirAdminMotoristas(event)">Motoristas</a></li>
-                <li><a href="#" data-rota="Cadastros/Usuarios" onclick="abrirAdminUsuariosGC(event)">Usuários</a></li>
+                <li data-roles="user admin finance dev diretor sac"><a href="#" data-rota="Cadastros/Motoristas" onclick="abrirAdminMotoristas(event)">Motoristas</a></li>
+                <li data-roles="user admin finance dev diretor sac"><a href="#" data-rota="Cadastros/Usuarios" onclick="abrirAdminUsuariosGC(event)">Usuários</a></li>
                 <li id="menu-item-anotacoes-relatorio" style="display:none"><a href="#" data-rota="Cadastros/AnotacoesRelatorio" onclick="abrirAnotacoesRelatorio(event)">Anotações de Quantidade</a></li>
             </ul>
             <li class="subgroup-header" onclick="toggleSubGroup(this)">
@@ -562,7 +565,7 @@ if (_BASE) {
             <ul class="sub-submenu" id="subgroup-trampay">
                 <li><a href="#" data-rota="Cadastros/TrampayEntregadores" onclick="abrirEntregadoresTrampay(event)">Entregadores</a></li>
             </ul>
-            <!-- Só dev: cartões Ticketlog (combustível) e o valor de cada um. -->
+            <!-- Só quem faz o fechamento: cartões Ticketlog (combustível) e o valor de cada um. -->
             <li id="menu-item-ticketlog" style="display:none"><a href="#" data-rota="TicketLog/Informacoes" onclick="abrirTicketlogInfo(event)">TicketLog</a></li>
         </ul>
 
@@ -5131,20 +5134,20 @@ if (_BASE) {
     </div>
 </div>
 
-<script src="js/core.js?v=20261215b"></script>
+<script src="js/core.js?v=20261222a"></script>
 <script src="js/anos.js?v=20261222a"></script>
 <script src="js/col-filtro.js?v=20261016c"></script>
-<script src="js/router.js?v=20261222a"></script>
+<script src="js/router.js?v=20261222b"></script>
 <script src="js/sidebar.js?v=20261210a"></script>
-<script src="js/nav.js?v=20261215c"></script>
+<script src="js/nav.js?v=20261222a"></script>
 <script src="js/bases.js?v=20261215a"></script>
-<script src="js/modulos.js?v=20261217a"></script>
+<script src="js/modulos.js?v=20261222a"></script>
 <script src="js/empresas.js?v=20261215a"></script>
 <script src="js/atendimento.js?v=20261215a"></script>
-<script src="js/atendimento-admin.js?v=20261215a"></script>
+<script src="js/atendimento-admin.js?v=20261222a"></script>
 <script src="js/fechamentos.js?v=20261222a"></script>
-<script src="js/fechamento-entregador.js?v=20261222a"></script>
-<script src="js/admin.js?v=20261222a"></script>
+<script src="js/fechamento-entregador.js?v=20261222b"></script>
+<script src="js/admin.js?v=20261222b"></script>
 <script src="js/financeiro-busca.js?v=20261217a"></script>
 <script src="js/conf-nf.js?v=20261222a"></script>
 <script src="js/trampay.js?v=20261105b"></script>
@@ -5161,7 +5164,7 @@ if (_BASE) {
 <script src="js/nota-fiscal.js?v=20261116a"></script>
 <script src="js/extravios.js?v=20261222a"></script>
 <script src="js/extravios-registros.js?v=20261104c"></script>
-<script src="js/usuarios-gc.js?v=20261222a"></script>
+<script src="js/usuarios-gc.js?v=20261222b"></script>
 <script src="js/nomes-padrao.js?v=20261215a"></script>
 <script src="js/entregador-telefone.js?v=20261215a"></script>
 <script src="js/macros.js?v=20261215a"></script>
@@ -5170,24 +5173,25 @@ if (_BASE) {
 <script src="js/stuck-ativo.js?v=20260929a"></script>
 <script src="js/whatsapp-conversa.js?v=20261215a"></script>
 <script src="js/modals.js?v=20261105b"></script>
-<script src="js/entrar-como.js?v=20261215a"></script>
+<script src="js/entrar-como.js?v=20261222a"></script>
 <script src="js/alimentar.js?v=20261120b"></script>
-<script src="js/fechamento-criar.js?v=20261222b"></script>
+<script src="js/fechamento-criar.js?v=20261222c"></script>
 <script src="js/ticketlog-info.js?v=20261104c"></script>
-<script src="js/fechamento-resumo.js?v=20261222a"></script>
-<script src="js/fechamento-cheio.js?v=20261119c"></script>
+<script src="js/fechamento-resumo.js?v=20261222b"></script>
+<script src="js/fechamento-cheio.js?v=20261222a"></script>
 <script src="js/fechamento-checklist.js?v=20261222a"></script>
 <script src="js/fechamento-ajustes.js?v=20261104c"></script>
 <script src="js/fechamento-log.js?v=20261222a"></script>
-<script src="js/precificacao.js?v=20261222a"></script>
+<script src="js/precificacao.js?v=20261222b"></script>
 <script src="js/fechamento-coletas.js?v=20261222a"></script>
 <script src="js/fechamento-terceirizada.js?v=20261222a"></script>
 <script src="js/fechamento-deslocamentos.js?v=20261222a"></script>
+<script src="js/fechamento-viagens.js?v=20261222a"></script>
 <script src="js/fechamento-acareacoes.js?v=20261222a"></script>
-<script src="js/conversoes.js?v=20261215a"></script>
+<script src="js/conversoes.js?v=20261222a"></script>
 <script src="js/fechamento-perdas.js?v=20261222a"></script>
 <script src="js/fechamento-desconsiderados.js?v=20261222a"></script>
-<script src="js/fechamento-regras.js?v=20261222a"></script>
+<script src="js/fechamento-regras.js?v=20261222b"></script>
 <script src="js/fechamento-extravios.js?v=20261222a"></script>
 <script src="js/pedidos-ocorrencia.js?v=30260812d"></script>
 <script src="js/bipagens.js?v=20261120a"></script>
@@ -5213,7 +5217,7 @@ if (_BASE) {
 <script src="js/shopee-polo.js?v=20261215a"></script>
 <script src="js/perfil-conta.js?v=20261015c"></script>
 <script src="js/dados-pagamento.js?v=20261109a"></script>
-<script src="js/dados-entregadores.js?v=20261215a"></script>
+<script src="js/dados-entregadores.js?v=20261222a"></script>
 <script src="js/shopee.js?v=20261215a"></script>
 <script src="js/shopee-romaneiro.js?v=20261215a"></script>
 <script src="js/shopee-at.js?v=20261214a"></script>
@@ -5486,6 +5490,13 @@ if (_BASE) {
 </div><!-- /tela-extravios-fechamento -->
 
 <!-- TELA FECHAMENTO › ACRÉSCIMOS E DESCONTOS -->
+<!-- TELA VIAGENS DOS ENTREGADORES (Operação › Viagens e Fechamento › Viagens; js/fechamento-viagens.js) -->
+<div id="tela-viagens" class="view tela-full">
+    <div class="fech-body">
+        <div id="vg-conteudo"></div>
+    </div>
+</div>
+
 <div id="tela-deslocamentos" class="view tela-full">
     <div class="fech-body">
         <div id="ds-conteudo"></div>
@@ -5520,7 +5531,7 @@ if (_BASE) {
         <div class="filtro-tabs" id="cv-abas" style="margin-bottom:14px"></div>
         <div id="cv-painel-principal"><div id="cv-principal"></div></div>
         <div id="cv-painel-entregador" style="display:none">
-            <div class="cft-ajuda" id="cv-entregador-aviso" style="display:none">Só dev edita a Conversão de nomes (Usuário → Entregador).</div>
+            <div class="cft-ajuda" id="cv-entregador-aviso" style="display:none">Só quem faz o fechamento (diretor ou cargo Fechamento) edita a Conversão de nomes (Usuário → Entregador).</div>
             <div id="cv-entregador-conteudo">
             <div class="fech-header">
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
@@ -5913,6 +5924,7 @@ if (_BASE) {
                 <select class="usr-modal-input" id="ngc-role" style="cursor:pointer">
                     <option value="user">Usuário</option>
                     <option value="admin">Administrador</option>
+                    <option value="fechamento">Fechamento</option>
                     <option value="diretor">Diretor</option>
                     <option value="dev">Dev</option>
                 </select>
@@ -5971,6 +5983,7 @@ if (_BASE) {
             <select class="usr-modal-input" id="erg-role" style="cursor:pointer">
                 <option value="user">Usuário</option>
                 <option value="admin">Administrador</option>
+                <option value="fechamento">Fechamento</option>
                 <option value="diretor">Diretor</option>
                 <option value="dev">Dev</option>
             </select>

@@ -6,7 +6,7 @@
 // está, com o "Voltar para a minha conta". O que se faz lá fica no nome da pessoa.
 
 const _GC_COMO_CARGOS = {
-    diretor: "Diretor", admin: "Admin", finance: "Financeiro", sac: "SAC",
+    diretor: "Diretor", admin: "Admin", finance: "Financeiro", fechamento: "Fechamento", sac: "SAC",
     user: "Usuário", entregador: "Entregador", motorista: "Motorista",
 };
 
