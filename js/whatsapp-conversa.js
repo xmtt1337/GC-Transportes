@@ -817,7 +817,7 @@ function _wacAbrirConversa(numero, pedido, resolvido) {
     }, 30000);
 }
 
-// 5549999276131 → +55 49 99927-6131
+// 5549900000000 → +55 49 90000-0000
 function _wacFormatarNumero(numero) {
     const n = String(numero).replace(/\D/g, "");
     const m = n.match(/^55(\d{2})(\d{4,5})(\d{4})$/);

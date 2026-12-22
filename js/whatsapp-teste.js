@@ -106,7 +106,7 @@ function _waCarregarStatus() {
 
 // ── Telefone: máscara e validação ──
 // Guarda só os dígitos locais (DDD + número). O "55" é sempre nosso, nunca do que
-// foi digitado — colar "49 99927-6131" ou "5549999276131" dá no mesmo resultado.
+// foi digitado — colar "49 90000-0000" ou "5549900000000" dá no mesmo resultado.
 function _waDigitosLocais(valor) {
     // Tira o "+55" que a própria máscara escreve — senão, a cada tecla ele seria lido
     // como se fosse digitado e o número iria acumulando 55 na frente.
@@ -138,7 +138,7 @@ function _waMascaraTelefone(input) {
 function _waValidarTelefone(valor) {
     const d = _waDigitosLocais(valor);
     if (!d)               return { ok: false, erro: "Informe o número do cliente." };
-    if (d.length < 10)    return { ok: false, erro: "Número incompleto. Use DDD + número, ex: 49 9 9927-6131." };
+    if (d.length < 10)    return { ok: false, erro: "Número incompleto. Use DDD + número, ex: 49 9 0000-0000." };
     const ddd = parseInt(d.slice(0, 2), 10);
     if (ddd < 11 || ddd > 99) return { ok: false, erro: `DDD inválido (${d.slice(0, 2)}).` };
     if (d.length === 11 && d[2] !== "9") return { ok: false, erro: "Celular com 9 dígitos precisa começar com 9 depois do DDD." };
@@ -441,7 +441,7 @@ function _waBulkCsvEscapar(v) {
 function _waBulkBaixarModelo() {
     const cfg = WA_REC_TEMPLATES[_waRecCategoria];
     const colunas = _waBulkColunas();
-    const exemplo = ["+55 49 9 9927-6131", ...cfg.campos.map(c => "exemplo " + c.label.toLowerCase())];
+    const exemplo = ["+55 49 9 0000-0000", ...cfg.campos.map(c => "exemplo " + c.label.toLowerCase())];
     // BOM na frente pro Excel abrir os acentos corretamente.
     const csv = "﻿" + [colunas, exemplo].map(l => l.map(_waBulkCsvEscapar).join(",")).join("\r\n") + "\r\n";
 

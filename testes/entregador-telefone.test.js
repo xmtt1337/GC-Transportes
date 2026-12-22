@@ -18,7 +18,7 @@ vm.runInContext(fonte + "\n;globalThis.__etf = { formatar: _etfFormatarNumero };
 const api = ctx.__etf;
 
 test("formata celular de 11 digitos", () => {
-  assert.strictEqual(api.formatar("5549999276131"), "+55 49 9 9927-6131");
+  assert.strictEqual(api.formatar("5549900000000"), "+55 49 9 0000-0000");
 });
 
 test("formata fixo de 10 digitos", () => {

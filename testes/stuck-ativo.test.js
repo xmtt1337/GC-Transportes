@@ -125,7 +125,7 @@ const assentar = async () => { for (let i = 0; i < 4; i++) await new Promise(r =
  * entra aqui: ele tem que já estar no campo, vindo da linha. Sem prazo: o ativo do
  * Stuck/Backlog nunca manda prazo — isso é só de extravio (acareação).
  */
-function preencher(elementos, { numero = "49999276131", nome = "Maria Teste" } = {}) {
+function preencher(elementos, { numero = "49900000000", nome = "Maria Teste" } = {}) {
     elementos["sst-ativo-numero"].value = numero;
     elementos["sst-ativo-campo-nome_cliente"].value = nome;
 }
@@ -151,7 +151,7 @@ test("envio: telefone incompleto barra antes de qualquer coisa", () => {
 
 test("envio: prazo é obrigatório só pra quem faz acareação (sac e dev)", () => {
     const { ctx, cfg } = carregar();
-    const base = { cfg, valores: { nome_cliente: "Maria", codigo_pedido: "BR1" }, numero: "49999276131" };
+    const base = { cfg, valores: { nome_cliente: "Maria", codigo_pedido: "BR1" }, numero: "49900000000" };
 
     assert.strictEqual(plano(ctx._waRecMontarEnvio({ ...base, prazo: NaN, role: "sac" })).erro, "Informe o prazo em horas.");
     assert.strictEqual(plano(ctx._waRecMontarEnvio({ ...base, prazo: 0, role: "dev" })).erro, "Informe o prazo em horas.");
@@ -165,7 +165,7 @@ test("envio: prazo de sac/dev vai no corpo", () => {
     const { ctx, cfg } = carregar();
     const r = plano(ctx._waRecMontarEnvio({
         cfg, valores: { nome_cliente: "Maria", codigo_pedido: "BR1" },
-        numero: "49999276131", prazo: 72, role: "sac",
+        numero: "49900000000", prazo: 72, role: "sac",
     }));
     assert.strictEqual(r.corpo.prazo_horas, 72);
 });
@@ -174,7 +174,7 @@ test("envio: campo em branco é apontado pelo rótulo", () => {
     const { ctx, cfg } = carregar();
     const r = plano(ctx._waRecMontarEnvio({
         cfg, valores: { nome_cliente: "", codigo_pedido: "BR1" },
-        numero: "49999276131", prazo: 48, role: "admin",
+        numero: "49900000000", prazo: 48, role: "admin",
     }));
     assert.strictEqual(r.erro, "Preencha: Nome do cliente");
 });
@@ -183,9 +183,9 @@ test("envio: corpo usa o template aprovado da Shopee, com o pedido e a transport
     const { ctx, cfg } = carregar();
     const r = plano(ctx._waRecMontarEnvio({
         cfg, valores: { nome_cliente: "Maria Teste", codigo_pedido: "BR2600000001TESTE" },
-        numero: "+55 49 9 9927-6131", prazo: 48, role: "admin",
+        numero: "+55 49 9 0000-0000", prazo: 48, role: "admin",
     }));
-    assert.strictEqual(r.corpo.numero, "5549999276131");
+    assert.strictEqual(r.corpo.numero, "5549900000000");
     assert.strictEqual(r.corpo.template, "confirmacao_entrega");
     assert.deepStrictEqual(r.corpo.parametros, ["Maria Teste", "BR2600000001TESTE"]);
     assert.strictEqual(r.corpo.pedido, "BR2600000001TESTE");
@@ -264,7 +264,7 @@ test("card: linha sem código não abre nada", () => {
 test("card: reabrir limpa o número, a mensagem e destrava o botão", () => {
     const { ctx, elementos } = carregar();
     ctx._sstAbrirAtivo(botaoDaLinha("BR1TESTE"));
-    elementos["sst-ativo-numero"].value = "49999276131";
+    elementos["sst-ativo-numero"].value = "49900000000";
     elementos["sst-ativo-btn-enviar"].disabled = true;
     elementos["sst-ativo-msg"].innerText = "Enviado!";
 
@@ -288,7 +288,7 @@ test("enviar: manda o corpo certo pra /admin/whatsapp/enviar, com o token", asyn
     assert.strictEqual(envios(fetches)[0].opts.method, "POST");
     assert.strictEqual(envios(fetches)[0].opts.headers.Authorization, "Bearer tok-teste");
     const corpo = JSON.parse(envios(fetches)[0].opts.body);
-    assert.strictEqual(corpo.numero, "5549999276131");
+    assert.strictEqual(corpo.numero, "5549900000000");
     assert.strictEqual(corpo.template, "confirmacao_entrega");
     assert.deepStrictEqual(corpo.parametros, ["Maria Teste", "BR2600000001TESTE"]);
     assert.strictEqual(corpo.pedido, "BR2600000001TESTE");
@@ -504,10 +504,10 @@ test("card: reabrir um pedido aguardando preenche número e nome do último envi
     const { ctx, api, elementos } = carregar();
     api.semearEstado("BR1TESTE", {
         estado: "aguardando", enviado_em: "2026-09-25T14:03:00.000Z",
-        numero: "5549999276131", nome_cliente: "Maria Antiga",
+        numero: "5549900000000", nome_cliente: "Maria Antiga",
     });
     ctx._sstAbrirAtivo(botaoDaLinha("BR1TESTE"));
-    assert.strictEqual(elementos["sst-ativo-numero"].value, "+55 49 9 9927-6131");
+    assert.strictEqual(elementos["sst-ativo-numero"].value, "+55 49 9 0000-0000");
     assert.strictEqual(elementos["sst-ativo-campo-nome_cliente"].value, "Maria Antiga");
 });
 
@@ -515,7 +515,7 @@ test("card: ativo semeado do Backlog (sem número ainda) busca e completa os cam
     const { ctx, api, elementos } = carregar({
         resposta: {
             ok: true,
-            body: { estados: { BR1TESTE: { estado: "aguardando", enviado_em: "x", numero: "5549999276131", nome_cliente: "Maria Backlog" } } },
+            body: { estados: { BR1TESTE: { estado: "aguardando", enviado_em: "x", numero: "5549900000000", nome_cliente: "Maria Backlog" } } },
         },
     });
     // como o Backlog semeia: tem estado, mas ainda sem número/nome
@@ -524,7 +524,7 @@ test("card: ativo semeado do Backlog (sem número ainda) busca e completa os cam
     assert.strictEqual(elementos["sst-ativo-numero"].value, "", "abre em branco enquanto a busca não volta");
 
     await assentar();
-    assert.strictEqual(elementos["sst-ativo-numero"].value, "+55 49 9 9927-6131");
+    assert.strictEqual(elementos["sst-ativo-numero"].value, "+55 49 9 0000-0000");
     assert.strictEqual(elementos["sst-ativo-campo-nome_cliente"].value, "Maria Backlog");
 });
 
@@ -532,7 +532,7 @@ test("card: a busca de completar não pisa no que a pessoa já tinha digitado", 
     const { ctx, api, elementos } = carregar({
         resposta: {
             ok: true,
-            body: { estados: { BR1TESTE: { estado: "aguardando", enviado_em: "x", numero: "5549999276131", nome_cliente: "Maria Backlog" } } },
+            body: { estados: { BR1TESTE: { estado: "aguardando", enviado_em: "x", numero: "5549900000000", nome_cliente: "Maria Backlog" } } },
         },
     });
     api.semearEstado("BR1TESTE", { estado: "aguardando", enviado_em: "2026-09-20T00:00:00.000Z" });
