@@ -1,6 +1,6 @@
 // ───── VIAGENS DOS ENTREGADORES ─────
-// Operação › Viagens: o admin lança o entregador, os dias em que ele viajou e o valor de cada
-// viagem. Fechamento › Viagens: quem faz o fechamento (dev, diretor e o cargo "fechamento")
+// Operação › Viagens: o admin lança uma viagem por vez (um entregador, um dia, o valor).
+// Fechamento › Viagens: quem faz o fechamento (dev, diretor e o cargo "fechamento")
 // aprova, recusa ou muda o valor. Só a aprovada entra no fechamento: coluna "Viagem" do Resumo
 // da Quinzena (soma no líquido) e linha "Viagem" no fechamento do entregador, na quinzena do
 // dia. Quinzena já paga (45 dias depois do fim) não recebe nem muda viagem.
@@ -10,7 +10,6 @@ const _VG_MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set"
 const _VG_SITUACAO = { pendente: "Aguardando", aprovada: "Aprovada", recusada: "Recusada" };
 let _vgDados = null;          // o que veio do servidor
 let _vgEntregadores = null;   // nomes pro campo do entregador
-let _vgDias = [];             // dias escolhidos no lançamento ("AAAA-MM-DD")
 let _vgJanela = 120;          // dias pra trás na lista
 let _vgModo = "operacao";     // "operacao" (lançar) ou "fechamento" (aprovar)
 let _vgMotivoTmp = "";
@@ -62,17 +61,27 @@ function _vgNumero(v) {
 }
 
 /**
- * Põe um dia na lista do lançamento (sem repetir, em ordem). Dia no futuro ou de quinzena paga
- * não entra: volta { lista, erro }.
+ * O dia da viagem pode ser lançado? Dia no futuro ou de quinzena paga não. Volta a quinzena do
+ * dia (pra mostrar "vai pro fechamento da Q2 Dez/2026") ou o erro.
+ * @return {{qz: {mes, ano, quinzena}|null, erro: string|null}}
  */
-function _vgAdicionarDia(lista, iso, hoje) {
-    const atual = (lista || []).slice();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return { lista: atual, erro: "Escolha o dia." };
-    if (iso > _vgHojeIso(hoje)) return { lista: atual, erro: "Dia no futuro: lance depois que a viagem acontecer." };
+function _vgChecarDia(iso, hoje) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return { qz: null, erro: "Escolha o dia da viagem." };
+    if (iso > _vgHojeIso(hoje)) return { qz: null, erro: "Dia no futuro: lance depois que a viagem acontecer." };
     const qz = _vgQuinzenaDoDia(iso);
-    if (_vgPaga(qz, hoje)) return { lista: atual, erro: `A ${_vgRotuloQz(qz)} já foi paga: não recebe viagem nova.` };
-    if (!atual.includes(iso)) atual.push(iso);
-    return { lista: atual.sort(), erro: null };
+    if (_vgPaga(qz, hoje)) return { qz, erro: `A ${_vgRotuloQz(qz)} já foi paga: não recebe viagem nova.` };
+    return { qz, erro: null };
+}
+
+/**
+ * O entregador digitado é um da lista? Volta o nome como está na lista (com a grafia certa),
+ * ou null. Sem lista carregada, aceita o que foi digitado (o servidor confere o resto).
+ */
+function _vgEntregadorDaLista(nome, lista) {
+    const n = _vgNorm(nome).replace(/\s+/g, " ");
+    if (!n) return null;
+    if (!lista || !lista.length) return String(nome).trim();
+    return lista.find(x => _vgNorm(x).replace(/\s+/g, " ") === n) || null;
 }
 
 /** Filtra a lista. f = { status: "pendente"|"aprovada"|"recusada"|"", qz: "ano-mes-q"|"", busca } */
@@ -112,25 +121,26 @@ function _vgAbrir(event, modo) {
     _vgModo = modo;
     mostrarTela("tela-viagens", modo === "fechamento" ? "Fechamento/Viagens" : "Operacao/Viagens");
     const hoje = _vgHojeIso();
+    // Um lançamento por vez: um entregador, um dia, o valor. Cada campo com o nome em cima.
     const lancar = `
         <div class="cft-pend-titulo" style="color:#e2e8f0">Lançar viagem</div>
-        <div class="cft-ajuda" style="margin-bottom:8px">Cada dia vira uma viagem e vai pro fechamento da quinzena daquele dia.
-            Quinzena já paga não recebe viagem nova. <span id="vg-quem-aprova"></span></div>
+        <div class="cft-ajuda" style="margin-bottom:10px">Uma viagem por vez: o entregador, o dia e o valor. Ela vai pro fechamento da quinzena do dia.
+            <span id="vg-quem-aprova"></span></div>
         <datalist id="vg-entregadores"></datalist>
-        <div class="cft-barra" style="margin:0 0 8px;flex-wrap:wrap">
-            <input class="cft-input" id="vg-driver" list="vg-entregadores" placeholder="Entregador..." style="width:300px;flex:0 0 auto;margin:0" onfocus="_vgGarantirEntregadores()">
-            <input class="cft-input" id="vg-valor" inputmode="decimal" placeholder="Valor por viagem (R$)" style="width:170px;flex:0 0 auto;margin:0" oninput="_vgPintarDias()">
-            <input class="cft-input" id="vg-desc" placeholder="Descrição (opcional): de onde até onde" maxlength="300" style="min-width:220px;flex:1;margin:0">
+        <div class="vg-form">
+            <label class="vg-campo vg-campo-ent"><span class="cft-rotulo">Entregador</span>
+                <input class="cft-input" id="vg-driver" list="vg-entregadores" placeholder="Comece a digitar o nome" autocomplete="off" onfocus="_vgGarantirEntregadores()"></label>
+            <label class="vg-campo"><span class="cft-rotulo">Dia da viagem</span>
+                <input class="cft-input" type="date" id="vg-dia" max="${hoje}" onchange="_vgMostrarQuinzena()"></label>
+            <label class="vg-campo"><span class="cft-rotulo">Valor (R$)</span>
+                <input class="cft-input" id="vg-valor" inputmode="decimal" placeholder="0,00"></label>
+            <label class="vg-campo vg-campo-desc"><span class="cft-rotulo">Descrição (opcional)</span>
+                <input class="cft-input" id="vg-desc" placeholder="De onde até onde" maxlength="300"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();_vgLancar();}"></label>
         </div>
-        <div class="cft-barra" style="margin:0 0 8px;flex-wrap:wrap;align-items:center">
-            <label class="cft-rotulo" for="vg-dia">Dia da viagem</label>
-            <input class="cft-input" type="date" id="vg-dia" max="${hoje}" style="width:160px;flex:0 0 auto;margin:0"
-                onkeydown="if(event.key==='Enter'){event.preventDefault();_vgAddDia();}">
-            <button class="cft-btn" onclick="_vgAddDia()">Adicionar dia</button>
-            <span id="vg-dias" class="cft-ajuda"></span>
-        </div>
-        <div class="cft-barra" style="margin:0;flex-wrap:wrap;align-items:center">
-            <button class="cft-btn primario" id="vg-btn-lancar" onclick="_vgLancar()">Lançar</button>
+        <div class="vg-acoes">
+            <button class="cft-btn primario" id="vg-btn-lancar" onclick="_vgLancar()">Lançar viagem</button>
+            <span class="cft-ajuda" id="vg-qz"></span>
             <span class="cft-ajuda" id="vg-status"></span>
         </div>`;
     document.getElementById("vg-conteudo").innerHTML = `
@@ -156,8 +166,6 @@ function _vgAbrir(event, modo) {
             </div>
             <div id="vg-lista"></div>
         </div>`;
-    _vgDias = [];
-    _vgPintarDias();
     _vgGarantirEntregadores();
     if (_vgDados) _vgRender();
     _vgCarregar();
@@ -173,64 +181,44 @@ function _vgGarantirEntregadores() {
         .then(d => { _vgEntregadores = d.nomes || []; pintar(); }).catch(() => {});
 }
 
-function _vgAddDia() {
-    const inp = document.getElementById("vg-dia");
-    const r = _vgAdicionarDia(_vgDias, inp.value);
-    const st = document.getElementById("vg-status");
-    if (r.erro) { st.innerHTML = `<span class="cft-erro-txt" style="color:#f87171">${_vgEsc(r.erro)}</span>`; return; }
-    _vgDias = r.lista;
-    st.innerText = "";
-    inp.value = "";
-    _vgPintarDias();
-}
-function _vgTirarDia(iso) {
-    _vgDias = _vgDias.filter(d => d !== iso);
-    _vgPintarDias();
-}
-function _vgPintarDias() {
-    const el = document.getElementById("vg-dias");
+/** Embaixo do formulário: pra qual quinzena vai o dia escolhido (ou por que não vai). */
+function _vgMostrarQuinzena() {
+    const el = document.getElementById("vg-qz");
+    const dia = (document.getElementById("vg-dia") || {}).value;
     if (!el) return;
-    el.innerHTML = _vgDias.length
-        ? _vgDias.map(d => `<span style="display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;border:1px solid #334155;border-radius:6px;color:#e2e8f0">
-            ${_vgDiaBr(d)} <span style="color:#94a3b8">${_vgRotuloQz(_vgQuinzenaDoDia(d))}</span>
-            <button class="cft-btn" style="padding:0 4px;margin-left:4px" title="Tirar este dia" onclick="_vgTirarDia('${d}')">×</button></span>`).join("")
-        : "Nenhum dia escolhido.";
-    const btn = document.getElementById("vg-btn-lancar");
-    if (btn) {
-        const v = _vgNumero((document.getElementById("vg-valor") || {}).value);
-        const n = _vgDias.length;
-        btn.innerText = n ? `Lançar ${n} ${n === 1 ? "viagem" : "viagens"}${v > 0 ? ` (${_vgR(v * n)})` : ""}` : "Lançar";
-    }
+    if (!dia) { el.innerHTML = ""; return; }
+    const r = _vgChecarDia(dia);
+    el.innerHTML = r.erro ? `<span style="color:#f87171">${_vgEsc(r.erro)}</span>` : `Vai pro fechamento da <b>${_vgEsc(_vgRotuloQz(r.qz))}</b>.`;
 }
 
 async function _vgLancar() {
     const st = document.getElementById("vg-status");
-    const dia = document.getElementById("vg-dia");
-    // Escolheu o dia e não clicou em "Adicionar dia": vale também.
-    if (dia && dia.value && !_vgDias.includes(dia.value)) {
-        const r = _vgAdicionarDia(_vgDias, dia.value);
-        if (r.erro) { st.innerHTML = `<span style="color:#f87171">${_vgEsc(r.erro)}</span>`; return; }
-        _vgDias = r.lista;
-        dia.value = "";
-        _vgPintarDias();
-    }
-    const corpo = { driver: document.getElementById("vg-driver").value, datas: _vgDias,
-        valor: document.getElementById("vg-valor").value, descricao: document.getElementById("vg-desc").value };
-    const btn = document.getElementById("vg-btn-lancar");
+    const erro = (msg) => { st.innerHTML = `<span style="color:#f87171">${_vgEsc(msg)}</span>`; };
+    const campo = (id) => document.getElementById(id);
+    const driver = _vgEntregadorDaLista(campo("vg-driver").value, _vgEntregadores);
+    if (!driver) { erro(campo("vg-driver").value.trim() ? "Escolha o entregador da lista (comece a digitar o nome e clique nele)." : "Escolha o entregador."); campo("vg-driver").focus(); return; }
+    const dia = campo("vg-dia").value;
+    const chk = _vgChecarDia(dia);
+    if (chk.erro) { erro(chk.erro); campo("vg-dia").focus(); return; }
+    const valor = _vgNumero(campo("vg-valor").value);
+    if (!(valor > 0)) { erro("Informe o valor da viagem."); campo("vg-valor").focus(); return; }
+    const btn = campo("vg-btn-lancar");
     btn.disabled = true;
+    st.innerText = "";
     try {
-        const r = await fetch(`${_VG_API()}/viagens`, { method: "POST", headers: _vgHeaders(true), body: JSON.stringify(corpo) });
+        const r = await fetch(`${_VG_API()}/viagens`, { method: "POST", headers: _vgHeaders(true),
+            body: JSON.stringify({ driver, datas: [dia], valor, descricao: campo("vg-desc").value }) });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) { st.innerHTML = `<span style="color:#f87171">${_vgEsc(d.error || "Erro ao lançar.")}</span>`; return; }
-        const partes = [];
-        if (d.inseridas) partes.push(`${d.inseridas} ${d.inseridas === 1 ? "viagem lançada" : "viagens lançadas"}${d.status === "aprovada" ? " já aprovada(s)" : ", aguardando aprovação"}.`);
-        if ((d.ja_lancadas || []).length) partes.push(`Já estava(m) lançada(s) pra esse entregador: ${d.ja_lancadas.map(_vgDiaBr).join(", ")}.`);
-        st.innerText = partes.join(" ") || "Nada novo pra lançar.";
-        _vgDias = [];
-        _vgPintarDias();
+        if (!r.ok) { erro(d.error || "Erro ao lançar."); return; }
+        if (!d.inseridas) { erro(`${driver} já tem viagem lançada em ${_vgDiaBr(dia)}.`); return; }
+        st.innerHTML = `<span style="color:#4ade80">Viagem de ${_vgEsc(driver)} em ${_vgDiaBr(dia)} (${_vgR(valor)}) lançada${d.status === "aprovada" ? " e já aprovada" : ", aguardando aprovação"}.</span>`;
+        // Um por vez: limpa tudo pro próximo lançamento.
+        for (const id of ["vg-driver", "vg-dia", "vg-valor", "vg-desc"]) campo(id).value = "";
+        _vgMostrarQuinzena();
+        campo("vg-driver").focus();
         _vgCarregar();
     } catch (_) {
-        st.innerHTML = `<span style="color:#f87171">Erro ao lançar.</span>`;
+        erro("Erro ao lançar.");
     } finally { btn.disabled = false; }
 }
 
@@ -253,7 +241,7 @@ function _vgRender() {
     const decide = !!_vgDados.pode_decidir;
     const quem = document.getElementById("vg-quem-aprova");
     if (quem) quem.innerText = decide ? "Você faz o fechamento: o que você lançar já entra aprovado."
-        : "Quem faz o fechamento aprova ou recusa; só a aprovada entra no fechamento do entregador.";
+        : "Quem aprova ou recusa é o diretor ou o cargo Fechamento, em Fechamento › Viagens; só a aprovada entra no fechamento do entregador.";
     // Quinzenas do filtro, mantendo a escolhida.
     const selQz = document.getElementById("vg-f-qz");
     const qzAtual = selQz.value;

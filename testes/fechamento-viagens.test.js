@@ -1,8 +1,9 @@
 // Viagens dos entregadores (Operação › Viagens e Fechamento › Viagens) e o cargo "fechamento".
 //
 // O que se protege:
-//   - o dia escolhido cai na quinzena certa; dia no futuro e dia de quinzena paga não entram;
-//     dia repetido conta uma vez; a lista fica em ordem;
+//   - um lançamento por vez (um entregador, um dia): o dia cai na quinzena certa; dia no futuro
+//     e dia de quinzena paga não entram; entregador só da lista (com a grafia dela) — antes os
+//     dias escolhidos iam todos pro último entregador digitado;
 //   - filtro por situação, quinzena e busca sem acento; as contas do topo;
 //   - a tela tem as duas entradas no menu (Operação pra lançar, Fechamento pra aprovar), a
 //     rota de cada uma, a tela e o script; o js/viagens.js de devoluções continua no lugar;
@@ -20,7 +21,7 @@ const vm = require("node:vm");
 
 const ler = (...p) => fs.readFileSync(path.join(__dirname, "..", ...p), "utf8");
 const fonte = ler("js", "fechamento-viagens.js")
-    + "\n;globalThis.__vg = { _vgQuinzenaDoDia, _vgRotuloQz, _vgPaga, _vgAdicionarDia, _vgFiltrar, _vgResumo, _vgQuinzenas, _vgNumero, _vgHojeIso };";
+    + "\n;globalThis.__vg = { _vgQuinzenaDoDia, _vgRotuloQz, _vgPaga, _vgChecarDia, _vgEntregadorDaLista, _vgFiltrar, _vgResumo, _vgQuinzenas, _vgNumero, _vgHojeIso };";
 const contexto = vm.createContext({ API: "https://api.teste" });
 contexto.globalThis = contexto;
 vm.runInContext(fonte, contexto, { filename: "fechamento-viagens.js" });
@@ -38,17 +39,34 @@ test("dia → quinzena, rótulo e quinzena paga (45 dias depois do fim)", () => 
     assert.strictEqual(vg._vgHojeIso(HOJE), "2026-12-22");
 });
 
-test("adicionar dia: sem repetir, em ordem; futuro e quinzena paga ficam de fora com o motivo", () => {
-    let r = vg._vgAdicionarDia([], "2026-12-10", HOJE);
-    r = vg._vgAdicionarDia(r.lista, "2026-11-20", HOJE);
-    r = vg._vgAdicionarDia(r.lista, "2026-12-10", HOJE);
-    assert.deepStrictEqual([...r.lista], ["2026-11-20", "2026-12-10"]);
-    assert.strictEqual(r.erro, null);
-    const futuro = vg._vgAdicionarDia(r.lista, "2026-12-23", HOJE);
-    assert.match(futuro.erro, /futuro/);
-    assert.deepStrictEqual([...futuro.lista], ["2026-11-20", "2026-12-10"]);
-    assert.match(vg._vgAdicionarDia([], "2026-10-20", HOJE).erro, /Q2 Out\/2026 já foi paga/);
-    assert.match(vg._vgAdicionarDia([], "", HOJE).erro, /Escolha o dia/);
+test("dia da viagem: vale até hoje e fora de quinzena paga; volta a quinzena do dia", () => {
+    const ok = vg._vgChecarDia("2026-12-16", HOJE);
+    assert.strictEqual(ok.erro, null);
+    assert.strictEqual(vg._vgRotuloQz(ok.qz), "Q2 Dez/2026");
+    assert.strictEqual(vg._vgChecarDia("2026-12-22", HOJE).erro, null, "hoje vale");
+    assert.match(vg._vgChecarDia("2026-12-23", HOJE).erro, /futuro/);
+    assert.match(vg._vgChecarDia("2026-10-20", HOJE).erro, /Q2 Out\/2026 já foi paga/);
+    assert.strictEqual(vg._vgChecarDia("2026-11-10", HOJE).erro, null, "Q1 Nov ainda não foi paga em 22/12");
+    assert.match(vg._vgChecarDia("", HOJE).erro, /Escolha o dia/);
+});
+
+test("entregador: só da lista, com a grafia dela (sem acento, caixa ou espaço sobrando)", () => {
+    const lista = ["Fulano Teste - São João", "Beltrano Teste - Morro"];
+    assert.strictEqual(vg._vgEntregadorDaLista("  fulano   teste - sao joao ", lista), "Fulano Teste - São João");
+    assert.strictEqual(vg._vgEntregadorDaLista("Fulano", lista), null, "meio nome não vale");
+    assert.strictEqual(vg._vgEntregadorDaLista("", lista), null);
+    assert.strictEqual(vg._vgEntregadorDaLista("Nome Qualquer", []), "Nome Qualquer", "sem lista carregada, o servidor confere");
+});
+
+test("formulário: um lançamento por vez (um entregador, um dia), cada campo com o nome em cima", () => {
+    const js = ler("js", "fechamento-viagens.js");
+    assert.ok(!/Adicionar dia/.test(js), "não junta vários dias num lançamento");
+    assert.match(js, /datas: \[dia\]/);
+    for (const rot of ["Entregador", "Dia da viagem", "Valor \\(R\\$\\)", "Descrição \\(opcional\\)"]) {
+        assert.match(js, new RegExp(`<span class="cft-rotulo">${rot}</span>`), rot);
+    }
+    assert.match(js, /Fechamento › Viagens/, "diz pro admin onde aprova");
+    assert.match(ler("style.css"), /\.vg-form \{ display: grid;/);
 });
 
 test("valor digitado: vírgula, milhar e R$", () => {
