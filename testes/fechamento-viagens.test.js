@@ -66,6 +66,9 @@ test("formulário: um lançamento por vez (um entregador, um dia), cada campo co
         assert.match(js, new RegExp(`<span class="cft-rotulo">${rot}</span>`), rot);
     }
     assert.match(js, /Fechamento › Viagens/, "diz pro admin onde aprova");
+    // Sem cor de enfeite (pedido de 22/12): contagem, situação e "lançada" em texto normal;
+    // vermelho só no erro e no Apagar.
+    assert.ok(!/#4ade80|#fbbf24|#34d399/.test(js), "voltou cor de enfeite na tela de Viagens");
     assert.match(ler("style.css"), /\.vg-form \{ display: grid;/);
 });
 

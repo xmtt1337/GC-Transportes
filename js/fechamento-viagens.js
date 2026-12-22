@@ -124,8 +124,7 @@ function _vgAbrir(event, modo) {
     // Um lançamento por vez: um entregador, um dia, o valor. Cada campo com o nome em cima.
     const lancar = `
         <div class="cft-pend-titulo" style="color:#e2e8f0">Lançar viagem</div>
-        <div class="cft-ajuda" style="margin-bottom:10px">Uma viagem por vez: o entregador, o dia e o valor. Ela vai pro fechamento da quinzena do dia.
-            <span id="vg-quem-aprova"></span></div>
+        <div class="cft-ajuda" id="vg-quem-aprova" style="margin-bottom:10px"></div>
         <datalist id="vg-entregadores"></datalist>
         <div class="vg-form">
             <label class="vg-campo vg-campo-ent"><span class="cft-rotulo">Entregador</span>
@@ -188,7 +187,7 @@ function _vgMostrarQuinzena() {
     if (!el) return;
     if (!dia) { el.innerHTML = ""; return; }
     const r = _vgChecarDia(dia);
-    el.innerHTML = r.erro ? `<span style="color:#f87171">${_vgEsc(r.erro)}</span>` : `Vai pro fechamento da <b>${_vgEsc(_vgRotuloQz(r.qz))}</b>.`;
+    el.innerHTML = r.erro ? `<span style="color:#f87171">${_vgEsc(r.erro)}</span>` : _vgEsc(_vgRotuloQz(r.qz));
 }
 
 async function _vgLancar() {
@@ -211,7 +210,7 @@ async function _vgLancar() {
         const d = await r.json().catch(() => ({}));
         if (!r.ok) { erro(d.error || "Erro ao lançar."); return; }
         if (!d.inseridas) { erro(`${driver} já tem viagem lançada em ${_vgDiaBr(dia)}.`); return; }
-        st.innerHTML = `<span style="color:#4ade80">Viagem de ${_vgEsc(driver)} em ${_vgDiaBr(dia)} (${_vgR(valor)}) lançada${d.status === "aprovada" ? " e já aprovada" : ", aguardando aprovação"}.</span>`;
+        st.innerText = `Lançada: ${driver}, ${_vgDiaBr(dia)}, ${_vgR(valor)}${d.status === "aprovada" ? " (aprovada)" : ""}.`;
         // Um por vez: limpa tudo pro próximo lançamento.
         for (const id of ["vg-driver", "vg-dia", "vg-valor", "vg-desc"]) campo(id).value = "";
         _vgMostrarQuinzena();
@@ -240,8 +239,7 @@ function _vgRender() {
     if (!el || !_vgDados) return;
     const decide = !!_vgDados.pode_decidir;
     const quem = document.getElementById("vg-quem-aprova");
-    if (quem) quem.innerText = decide ? "Você faz o fechamento: o que você lançar já entra aprovado."
-        : "Quem aprova ou recusa é o diretor ou o cargo Fechamento, em Fechamento › Viagens; só a aprovada entra no fechamento do entregador.";
+    if (quem) quem.innerText = decide ? "O que você lançar já entra aprovado." : "A aprovação é feita em Fechamento › Viagens.";
     // Quinzenas do filtro, mantendo a escolhida.
     const selQz = document.getElementById("vg-f-qz");
     const qzAtual = selQz.value;
@@ -253,23 +251,18 @@ function _vgRender() {
     const aprovaveis = linhas.filter(l => l.status === "pendente" && l.pode_decidir);
     el.innerHTML = `
         <div class="cft-ajuda" style="margin-bottom:6px">
-            <span style="color:#fbbf24">${res.pendente.n} aguardando</span> (${_vgR(res.pendente.valor)}) ·
-            <span style="color:#4ade80">${res.aprovada.n} ${res.aprovada.n === 1 ? "aprovada" : "aprovadas"}</span> (${_vgR(res.aprovada.valor)}) ·
-            <span style="color:#f87171">${res.recusada.n} ${res.recusada.n === 1 ? "recusada" : "recusadas"}</span>
-            ${decide && aprovaveis.length > 1 ? ` · <button class="cft-btn" onclick="_vgAprovarTodas()">Aprovar as ${aprovaveis.length} da lista</button>` : ""}
+            Aguardando: ${res.pendente.n} (${_vgR(res.pendente.valor)}) &nbsp; Aprovadas: ${res.aprovada.n} (${_vgR(res.aprovada.valor)}) &nbsp; Recusadas: ${res.recusada.n}
+            ${decide && aprovaveis.length > 1 ? ` &nbsp; <button class="cft-btn" onclick="_vgAprovarTodas()">Aprovar todas da lista (${aprovaveis.length})</button>` : ""}
         </div>
         <div class="cft-tabela-wrap" style="max-height:620px;overflow-y:auto"><table class="cft-tabela">
             <thead><tr><th>Dia</th><th>Quinzena</th><th>Entregador</th><th style="text-align:right">Valor</th><th>Descrição</th>
                 <th>Lançada por</th><th>Situação</th><th></th></tr></thead>
             <tbody>${linhas.length ? linhas.map(l => _vgLinhaHtml(l)).join("")
                 : `<tr><td colspan="8" class="cft-vazio" style="padding:14px">Nenhuma viagem${f.status ? " nessa situação" : ""}.</td></tr>`}</tbody>
-        </table></div>
-        <div class="cft-ajuda" style="margin-top:6px">A aprovada entra no Resumo da Quinzena (coluna Viagem, soma no líquido) e no fechamento do entregador.
-            As que aguardam aprovação aparecem sempre, de qualquer data.</div>`;
+        </table></div>`;
 }
 
 function _vgLinhaHtml(l) {
-    const cor = { pendente: "#fbbf24", aprovada: "#4ade80", recusada: "#f87171" }[l.status] || "#e2e8f0";
     const detalhe = l.status === "recusada" ? (l.motivo ? `<div class="cft-ajuda">${_vgEsc(l.motivo)}</div>` : "")
         : l.status === "aprovada" && l.decidido_por_nome ? `<div class="cft-ajuda">por ${_vgEsc(l.decidido_por_nome)}</div>` : "";
     const valor = l.pode_decidir && l.status !== "recusada"
@@ -291,7 +284,7 @@ function _vgLinhaHtml(l) {
         <td class="num">${valor}${l.valor_lancado != null ? `<div class="cft-ajuda">lançado ${_vgR(l.valor_lancado)}</div>` : ""}</td>
         <td style="white-space:normal" class="cft-ajuda">${_vgEsc(l.descricao || "")}</td>
         <td>${_vgEsc(l.lancado_por_nome || "—")}</td>
-        <td><span style="color:${cor}">${_VG_SITUACAO[l.status] || _vgEsc(l.status)}</span>${detalhe}</td>
+        <td>${_VG_SITUACAO[l.status] || _vgEsc(l.status)}${detalhe}</td>
         <td style="white-space:nowrap">${acoes.join(" ")}</td>
     </tr>`;
 }
