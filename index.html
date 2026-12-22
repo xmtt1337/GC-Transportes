@@ -478,6 +478,7 @@ if (_BASE) {
             <li><a href="#" data-rota="Fechamento/TerceirizadaVideira" onclick="abrirTerceirizadaVideira(event)">Terceirizada Videira</a></li>
             <li><a href="#" data-rota="Fechamento/Acareacoes" onclick="abrirAcareacoes(event)">PNR abertas</a></li>
             <li><a href="#" data-rota="Fechamento/Perdas" onclick="abrirPerdasDesempenho(event)">Perdas por desempenho</a></li>
+            <li><a href="#" data-rota="Fechamento/Desconsiderados" onclick="abrirPacotesDesconsiderados(event)">Pacotes desconsiderados</a></li>
             <li><a href="#" data-rota="Fechamento/Extravios" onclick="abrirExtraviosFechamento(event)">Fechamento de Extravios</a></li>
             <li><a href="#" data-rota="Fechamento/Regras" onclick="abrirRegrasFechamento(event)">Regras e configurações</a></li>
             <li><a href="#" data-rota="Fechamento/Precificacao" onclick="abrirPrecificacao(event)">Precificação</a></li>
@@ -5129,7 +5130,7 @@ if (_BASE) {
 
 <script src="js/core.js?v=20261215b"></script>
 <script src="js/col-filtro.js?v=20261016c"></script>
-<script src="js/router.js?v=20261215a"></script>
+<script src="js/router.js?v=20261222a"></script>
 <script src="js/sidebar.js?v=20261210a"></script>
 <script src="js/nav.js?v=20261215c"></script>
 <script src="js/bases.js?v=20261215a"></script>
@@ -5181,6 +5182,7 @@ if (_BASE) {
 <script src="js/fechamento-acareacoes.js?v=20261113a"></script>
 <script src="js/conversoes.js?v=20261215a"></script>
 <script src="js/fechamento-perdas.js?v=20261104c"></script>
+<script src="js/fechamento-desconsiderados.js?v=20261222a"></script>
 <script src="js/fechamento-regras.js?v=20261215a"></script>
 <script src="js/fechamento-extravios.js?v=20261210b"></script>
 <script src="js/pedidos-ocorrencia.js?v=30260812d"></script>
@@ -5499,6 +5501,13 @@ if (_BASE) {
         <div id="pd-conteudo"></div>
     </div>
 </div><!-- /tela-perdas -->
+
+<!-- TELA FECHAMENTO › PACOTES DESCONSIDERADOS (todas as quinzenas; js/fechamento-desconsiderados.js) -->
+<div id="tela-pacotes-desconsiderados" class="view tela-full">
+    <div class="fech-body">
+        <div id="pdg-conteudo"></div>
+    </div>
+</div><!-- /tela-pacotes-desconsiderados -->
 
 <!-- TELA FECHAMENTO › CONVERSÕES (abas: Usuário → Usuário principal, Usuário → Entregador = a antiga
      Conversão de nomes, só dev; Cidade = editor #cf-cidades do fechamento-criar.js) -->
