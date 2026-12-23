@@ -39,6 +39,8 @@ Conferir
 Limites
   - Extensao NOVA (que o Chrome ainda nao tem) precisa de um "Carregar sem compactacao" na mao: a
     XM - Atualizador avisa com uma notificacao.
+  - Rodada que travar (visto uma vez no teste de 23/12/2026) e encerrada pela rodada seguinte depois
+    de 10 minutos; so processo com o iniciar.ps1 do proprio Espelho na linha de comando.
   - Nao usa a API do GitHub para saber se mudou (le o mesmo endereco que o git usa); a API so e
     chamada quando o master muda (60 por hora sem login, sobra muito).
 

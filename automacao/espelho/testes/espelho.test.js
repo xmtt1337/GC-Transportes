@@ -267,6 +267,32 @@ test('espelho: GitHub sem entregar arquivo para em 5 seguidos, nao apaga nada e 
   }
 });
 
+// Rodada agendada presa (23/12/2026: o agendador mata o conhost no tempo limite e o PowerShell
+// filho fica, segurando a trava): a rodada seguinte encerra a presa, so ela.
+test('espelho: encerra a rodada agendada presa deste Espelho e nao toca em outro PowerShell', { skip: !ehWindows && 'so no Windows' }, async () => {
+  const d = montar();
+  const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+  const dormir = (marca) => spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `Start-Sleep -Seconds 120 # ${marca}`], { stdio: 'ignore' });
+  const preso = dormir(path.join(d.estado, 'iniciar.ps1'));
+  const outro = dormir(path.join(d.tmp, 'outro-estado', 'iniciar.ps1'));
+  try {
+    await new Promise((ok) => setTimeout(ok, 1500));
+    assert.ok(vivo(preso.pid) && vivo(outro.pid));
+    publicar(d, 'dddddddddddddddddddddddddddddddddddddddd', { 'x/um.txt': 'um' });
+    const s = rodar(d, ['-MinutosPreso', '0']);
+    assert.match(s, /rodada anterior presa desde .*powershell\.exe/);
+    await new Promise((ok) => setTimeout(ok, 500));
+    assert.ok(!vivo(preso.pid), 'a presa foi encerrada');
+    assert.ok(vivo(outro.pid), 'o PowerShell de outra pasta de estado continua');
+    assert.ok(existe(d.raiz, 'x', 'um.txt'), 'e a rodada seguiu');
+    const s2 = rodar(d, ['-Completo']);
+    assert.doesNotMatch(s2, /presa/, 'com o limite normal (10 min) nada e encerrado');
+  } finally {
+    for (const p of [preso, outro]) { try { p.kill(); } catch { /* ja saiu */ } }
+    fs.rmSync(d.tmp, { recursive: true, force: true });
+  }
+});
+
 test('espelho: o hash do disco e o mesmo do git (nao baixa de novo o que ja esta igual)', { skip: !ehWindows && 'so no Windows' }, () => {
   const d = montar();
   try {

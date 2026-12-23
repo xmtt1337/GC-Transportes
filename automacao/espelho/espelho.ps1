@@ -58,7 +58,9 @@ param(
     [string]$TesteAtalhos,
     # Com -TesteArvore: baixa por HTTP deste endereco (servidor do teste no lugar do
     # raw.githubusercontent.com e da API), em vez de copiar de -TesteFonte.
-    [string]$TesteRaw
+    [string]$TesteRaw,
+    # Rodada agendada rodando ha mais que isso esta presa: a proxima encerra (teste usa 0).
+    [int]$MinutosPreso = 10
 )
 
 $ErrorActionPreference = 'Stop'
@@ -631,10 +633,34 @@ try {
         (New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 2))
     )
     $config = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
-        -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 15) -Hidden
+        -MultipleInstances Parallel -ExecutionTimeLimit (New-TimeSpan -Minutes 15) -Hidden
     $quem = New-ScheduledTaskPrincipal -UserId $usuario -LogonType Interactive -RunLevel Limited
     Register-ScheduledTask -TaskName $NomeTarefa -Action $acao -Trigger $gatilhos -Settings $config -Principal $quem `
         -Description 'Deixa C:\Macros igual ao automacao/ do GitHub (XM). automacao/espelho/espelho.ps1' -Force | Out-Null
+}
+
+# ---------------------------------------------------------------------------- rodada presa
+
+# Uma rodada do agendador que travou (visto em 23/12/2026: PowerShell parado, sem rede, por 8+
+# minutos) seguraria a trava para sempre: o agendador mata o conhost no tempo limite, mas o
+# PowerShell filho fica vivo. Toda rodada encerra as rodadas agendadas DESTE Espelho (linha de
+# comando com o iniciar.ps1 desta pasta de estado) que estao rodando ha mais de $MinutosPreso
+# minutos. Nunca mexe em outro PowerShell.
+function Encerrar-Presos {
+    # o caminho como foi dado e o normalizado (GetFullPath expande nome curto, como RECEBI~1)
+    $inis = @(((Join-Path $Estado 'iniciar.ps1').ToLower()), (Normal (Join-Path $Estado 'iniciar.ps1'))) | Select-Object -Unique
+    $limite = (Get-Date).AddMinutes(-$MinutosPreso)
+    $presos = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='conhost.exe'" -ErrorAction SilentlyContinue |
+        Where-Object {
+            $cmd = ([string]$_.CommandLine).ToLower()
+            $_.ProcessId -ne $PID -and $_.CreationDate -and $_.CreationDate -le $limite -and @($inis | Where-Object { $cmd.Contains($_) }).Count
+        })
+    foreach ($p in $presos) {
+        try {
+            Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop
+            Log ("rodada anterior presa desde {0:HH:mm} ({1} {2}): encerrada" -f $p.CreationDate, $p.Name, $p.ProcessId)
+        } catch { }
+    }
 }
 
 # ---------------------------------------------------------------------------- entrada
@@ -644,6 +670,8 @@ if ($Desinstalar) {
     Write-Host "Tarefa '$NomeTarefa' removida. Os arquivos em $Raiz ficaram."
     return
 }
+
+Encerrar-Presos
 
 # Uma rodada por vez (o agendador e um -Completo na mao podem coincidir).
 $trava = New-Object System.Threading.Mutex($false, $(if ($Testando) { 'Local\XM_Espelho_Teste' } else { 'Local\XM_Espelho_' + (Sha-Texto (Normal $Estado)).Substring(0, 8) }))
