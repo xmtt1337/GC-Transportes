@@ -623,6 +623,12 @@ function Instalar-Tarefa([string]$nome = $NomeTarefa, [string]$caminho = '\') {
         throw "nao consegui baixar $principal; a tarefa nao foi instalada, rode o bloco de instalacao de novo"
     }
     $a = Acao-Da-Tarefa $nome
+    if ($Testando) {
+        # sem Agendador nos testes: o que seria registrado vai para um arquivo
+        Gravar-Texto (Join-Path $Estado 'tarefa-teste.txt') "$nome`n$($a.Execute)`n$($a.Argument)"
+        Remove-Item -LiteralPath (Join-Path $Estado 'iniciar.ps1') -Force -ErrorAction SilentlyContinue
+        return
+    }
     $acao = New-ScheduledTaskAction -Execute $a.Execute -Argument $a.Argument
     $usuario = [Security.Principal.WindowsIdentity]::GetCurrent().Name
     $gatilhos = @(
@@ -683,8 +689,8 @@ function Eh-Rodada-Agendada([string]$cmd) {
     return $false
 }
 
-function Encerrar-Presos {
-    $limite = (Get-Date).AddMinutes(-$MinutosPreso)
+function Encerrar-Presos([int]$minutos = $MinutosPreso) {
+    $limite = (Get-Date).AddMinutes(-$minutos)
     $presos = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='conhost.exe'" -ErrorAction SilentlyContinue |
         Where-Object {
             $_.ProcessId -ne $PID -and $_.CreationDate -and $_.CreationDate -le $limite -and (Eh-Rodada-Agendada ([string]$_.CommandLine))
@@ -712,13 +718,21 @@ if ($TesteMostrarTarefa) {
     return
 }
 
-Encerrar-Presos
+# Instalando, qualquer rodada agendada deste Espelho sai, de qualquer idade: a instalacao a
+# substitui. Sem isso, uma rodada suspensa pelo Avast (ver LEIA-ME) seguraria a trava e a
+# instalacao desistiria calada depois de 2 minutos.
+Encerrar-Presos $(if ($Instalar) { 0 } else { $MinutosPreso })
 
 # Uma rodada por vez (o agendador e um -Completo na mao podem coincidir).
 $trava = New-Object System.Threading.Mutex($false, $(if ($Testando) { 'Local\XM_Espelho_Teste' } else { 'Local\XM_Espelho_' + (Sha-Texto (Normal $Estado)).Substring(0, 8) }))
 $temTrava = $false
 try { $temTrava = $trava.WaitOne($(if ($Instalar -or $Completo) { 120000 } else { 0 })) } catch [System.Threading.AbandonedMutexException] { $temTrava = $true }
-if (-not $temTrava) { return }
+if (-not $temTrava) {
+    if ($Instalar -or $Completo) {
+        Log 'outra rodada do Espelho esta rodando ha mais de 2 minutos e nao saiu; nada foi feito. Se o Avast abriu um aviso, responda e rode de novo.'
+    }
+    return
+}
 try {
     if ($Instalar) {
         if (-not (Test-Path -LiteralPath $Raiz)) { New-Item -ItemType Directory -Force -Path $Raiz | Out-Null }

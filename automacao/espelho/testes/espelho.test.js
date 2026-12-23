@@ -351,6 +351,52 @@ test('espelho: encerra a rodada agendada presa deste Espelho e nao toca em outro
   }
 });
 
+// Na LEANDROXM (com Avast) ha sempre uma rodada suspensa e recente segurando a trava: sem
+// encerra-la, a instalacao esperava 2 minutos e saia calada.
+test('espelho: instalar encerra a rodada agendada de qualquer idade, poe a tarefa nova e apaga o iniciar.ps1', { skip: !ehWindows && 'so no Windows' }, async () => {
+  const d = montar();
+  const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+  const dormir = (marca) => spawn('powershell.exe', [`-NoProfile -NonInteractive -Command Start-Sleep -Seconds 120 # ${marca}`],
+    { stdio: 'ignore', windowsVerbatimArguments: true });
+  const acao = acaoDaTarefa(d.raiz, d.estado);
+  const recente = dormir(acao.argumento);
+  const outro = dormir(acaoDaTarefa(d.raiz, path.join(d.tmp, 'outro-estado')).argumento);
+  try {
+    fs.mkdirSync(d.estado, { recursive: true });
+    fs.writeFileSync(path.join(d.estado, 'iniciar.ps1'), '# antigo');
+    await new Promise((ok) => setTimeout(ok, 1500));
+    assert.ok(vivo(recente.pid) && vivo(outro.pid));
+    publicar(d, 'ffffffffffffffffffffffffffffffffffffffff', { 'espelho/espelho.ps1': '# copia', 'x/um.txt': 'um' });
+    const s = rodar(d, ['-Instalar']);   // -MinutosPreso fica no normal (10)
+    await new Promise((ok) => setTimeout(ok, 500));
+    assert.ok(!vivo(recente.pid), 'a rodada recente saiu');
+    assert.ok(vivo(outro.pid), 'a de outra pasta de estado continua');
+    assert.match(s, /instalado/);
+    assert.ok(existe(d.raiz, 'x', 'um.txt'));
+    assert.deepStrictEqual(ler(d.estado, 'tarefa-teste.txt').split('\n'), ['XM Espelho', acao.programa, acao.argumento]);
+    assert.ok(!existe(d.estado, 'iniciar.ps1'), 'o lancador antigo sumiu');
+  } finally {
+    for (const p of [recente, outro]) { try { p.kill(); } catch { /* ja saiu */ } }
+    fs.rmSync(d.tmp, { recursive: true, force: true });
+  }
+});
+
+test('espelho: sem o espelho.ps1 baixado, instalar nao poe tarefa nenhuma e diz o que fazer', { skip: !ehWindows && 'so no Windows' }, () => {
+  const d = montar();
+  try {
+    publicar(d, 'abababababababababababababababababababab', { 'x/um.txt': 'um' });
+    const r = spawnSync('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', SCRIPT,
+      '-Raiz', d.raiz, '-Estado', d.estado, '-TesteArvore', d.arvore, '-TesteFonte', d.fonte,
+      '-TesteKit', d.kit, '-TesteChrome', d.chrome, '-TesteAtalhos', d.desktop, '-Instalar',
+    ], { encoding: 'utf8' });
+    assert.match(r.stdout, /erro: nao consegui baixar .*espelho\.ps1.*rode o bloco de instalacao de novo/);
+    assert.ok(!existe(d.estado, 'tarefa-teste.txt'));
+  } finally {
+    fs.rmSync(d.tmp, { recursive: true, force: true });
+  }
+});
+
 test('espelho: o iniciar.ps1 de instalacao antiga fica para a rodada agendada trocar (o teste nao mexe no Agendador)', { skip: !ehWindows && 'so no Windows' }, () => {
   const d = montar();
   try {
