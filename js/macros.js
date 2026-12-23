@@ -364,6 +364,7 @@ function _macHtmlLista(grupos) {
                 const sel = a.id === _macSelecionado;
                 const r = a.tipo === "pendente" ? { tom: "mudo", texto: "Ainda não integrado" }
                     : !a.m ? { tom: "mudo", texto: "Indisponível no momento" }
+                    : a.m.formato === "email" ? (a.m.ativo ? { tom: "ok", texto: "Configurado" } : { tom: "mudo", texto: "Sem e-mail de destino" })
                     : a.m.ativo ? { tom: "ok", texto: "Ativo" } : { tom: "mudo", texto: "Desligado" };
                 return `<button type="button" class="macl-item${sel ? " sel" : ""}${a.tipo === "pendente" ? " pendente" : ""}" ${sel ? 'aria-current="true"' : ""}
                             onclick="_macSelecionar('${_macEsc(a.id)}')">
@@ -482,7 +483,8 @@ function _macCabecalhoHtml(item) {
     } else if (item.tipo === "colcfg") {
         sub = "Configuração das sessões e abrir uma sessão nova num computador e polo.";
     }
-    const liga = item.tipo === "aviso" && item.m
+    // Relatório por e-mail não tem interruptor: com destino ele manda, sem destino não.
+    const liga = item.tipo === "aviso" && item.m && item.m.formato !== "email"
         ? `<label class="macd-liga"><span>${item.m.ativo ? "Ligado" : "Desligado"}</span>
             <button type="button" class="gc-toggle mac-toggle${item.m.ativo ? " gc-toggle--on" : ""}" role="switch" aria-checked="${item.m.ativo ? "true" : "false"}"
                     title="${item.m.ativo ? "Desligar" : "Ligar"}" onclick="_macAlternarAtivo('${_macEsc(item.m.chave)}', this)"><span class="gc-toggle__knob"></span></button></label>`
@@ -676,6 +678,7 @@ function _macVivoSessaoHtml(item) {
 }
 
 function _macVivoAvisoHtml(item, m) {
+    if (m.formato === "email") return "";
     if (m.formato === "intervalo_janela") {
         return `<div class="macd-grade">
             ${_macCampoHtml("Executar em", "No servidor", "Não depende de computador nem do Chrome ligado.")}
@@ -761,6 +764,20 @@ function _macConfigHtml(item) {
                 <button class="usr-modal-btn-primary" id="mac-pla-salvar" onclick="_macSalvarPlanejamento()">Salvar</button></div>
         </div>`;
     }
+    if (item.tipo === "aviso" && item.m && item.m.formato === "email") {
+        // Sem bloco "vivo" acima: sem a linha de cima, senão ficam duas seguidas sob o título.
+        return `<div class="macd-bloco" style="margin-top:0;border-top:none">
+            <div class="macd-rotulo">E-mail de destino</div>
+            <div id="mac-email-lista"></div>
+            <button type="button" class="mac-adicionar" id="mac-email-mais" onclick="_macEmailAdicionar()">+ Adicionar e-mail</button>
+            <div class="macd-salvar"><div class="usr-modal-error" id="mac-email-erro"></div>
+                <button class="usr-modal-btn-primary" id="mac-email-salvar" onclick="_macSalvarEmail()">Salvar</button></div>
+        </div>
+        ${item.m.historico ? `<div class="macd-bloco">
+            <div class="macd-rotulo">Últimos envios</div>
+            <div id="mac-email-envios" class="mac-hist-lista macd-hist">${skLogo(true)}</div>
+        </div>` : ""}`;
+    }
     if (item.tipo === "aviso" && item.m) {
         return `<div class="macd-bloco">
             <div class="macd-rotulo">Rodadas</div>
@@ -779,7 +796,105 @@ function _macPrepararConfig(item) {
     else if (item.tipo === "novo") _macAbrirAgenda(item.qual, null, null);
     else if (item.tipo === "colcfg") _macAbrirConfigurarColador(item.qual);
     else if (item.tipo === "aviso" && item.m && item.m.formato === "intervalo_janela") _macAbrirConfigurarPlanejamento(item.chave);
+    else if (item.tipo === "aviso" && item.m && item.m.formato === "email") _macAbrirEmail(item);
     else if (item.tipo === "aviso" && item.m) _macAbrirConfigurar(item.chave);
+}
+
+// ── Relatório por e-mail (formato "email") ──
+// Os destinos são uma regra da empresa (item.m.regra, ex.: onhold.email_destino): salvar grava
+// a regra, e quem manda o relatório (o XM - OnHold) passa a usar na hora.
+let _macEmails = [];   // cópia de trabalho dos e-mails abertos
+const _MAC_MAX_EMAILS = 5;
+
+function _macAbrirEmail(item) {
+    _macChaveEditando = item.chave;
+    _macEmails = (item.m.destinos || []).slice();
+    if (!_macEmails.length) _macEmails.push("");
+    _macEmailDesenhar();
+    _macCarregarEnvios(item.m);
+}
+
+function _macEmailDesenhar() {
+    const el = document.getElementById("mac-email-lista");
+    if (!el) return;
+    el.innerHTML = _macEmails.map((e, i) => `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <input type="email" class="usr-modal-input" style="flex:1;min-width:0" value="${_macEsc(e)}" placeholder="nome@empresa.com.br"
+                   aria-label="E-mail de destino ${i + 1}" oninput="_macEmails[${i}] = this.value">
+            <button type="button" class="mac-remover" onclick="_macEmailTirar(${i})">Remover</button>
+        </div>`).join("");
+    const mais = document.getElementById("mac-email-mais");
+    if (mais) mais.style.display = _macEmails.length >= _MAC_MAX_EMAILS ? "none" : "";
+}
+
+function _macEmailAdicionar() {
+    if (_macEmails.length >= _MAC_MAX_EMAILS) return;
+    _macEmails.push("");
+    _macEmailDesenhar();
+    const campos = document.querySelectorAll("#mac-email-lista input");
+    if (campos.length) campos[campos.length - 1].focus();
+}
+
+function _macEmailTirar(i) {
+    _macEmails.splice(i, 1);
+    if (!_macEmails.length) _macEmails.push("");
+    _macEmailDesenhar();
+}
+
+function _macSalvarEmail() {
+    const erro = document.getElementById("mac-email-erro");
+    const btn = document.getElementById("mac-email-salvar");
+    const m = _macLista.find(x => x.chave === _macChaveEditando);
+    if (!erro || !btn || !m || !m.regra) return;
+    erro.innerText = "";
+    const valor = _macEmails.map(e => String(e || "").trim()).filter(Boolean);
+    btn.disabled = true;
+    btn.textContent = "Salvando...";
+    _macPedir("PUT", `/admin/empresa/config/${encodeURIComponent(m.regra)}`, { valor })
+        .then(({ ok, d }) => {
+            btn.disabled = false;
+            btn.textContent = "Salvar";
+            if (!ok) { erro.innerText = d.error || "Não foi possível salvar."; return; }
+            m.destinos = Array.isArray(d.valor) ? d.valor : valor;
+            m.ativo = m.destinos.length > 0;
+            _macEmails = m.destinos.length ? m.destinos.slice() : [""];
+            _macEmailDesenhar();
+            _macMostrarSalvo("mac-email-erro");
+            _macCarregarLista(true);
+        })
+        .catch(() => {
+            btn.disabled = false;
+            btn.textContent = "Salvar";
+            erro.innerText = "Erro ao conectar com o servidor.";
+        });
+}
+
+const _macEmQuando = em => {
+    const d = new Date(em);
+    return isNaN(d) ? "" : d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "");
+};
+
+function _macCarregarEnvios(m) {
+    if (!m.historico || !document.getElementById("mac-email-envios")) return;
+    const chave = m.chave;
+    _macPedir("GET", m.historico)
+        .then(({ ok, d }) => {
+            const el = document.getElementById("mac-email-envios");
+            if (!el || _macChaveEditando !== chave) return;
+            if (!ok) { el.innerHTML = `<div class="mac-ag-vazio">${_macEsc(d.error || "Não foi possível carregar.")}</div>`; return; }
+            const envios = d.envios || [];
+            el.innerHTML = envios.length ? envios.map(e => `
+                <div class="mac-hist-linha mac-hist-${e.ok ? "ok" : "erro"}">
+                    <span class="mac-cmd-ponto"></span>
+                    <span class="mac-hist-quando">${_macEsc(_macEmQuando(e.em))}</span>
+                    <span class="mac-hist-corpo">${e.ok ? `${Number(e.total) || 0} pedido(s)` : "o serviço de e-mail recusou"}
+                        <span class="mac-hist-onde">${[e.quem_nome, e.computador, (e.destinos || []).join(", ")].filter(Boolean).map(_macEsc).join(" · ")}</span></span>
+                </div>`).join("") : `<div class="mac-ag-vazio">Nenhum envio ainda.</div>`;
+        })
+        .catch(() => {
+            const el = document.getElementById("mac-email-envios");
+            if (el) el.innerHTML = `<div class="mac-ag-vazio">Erro ao conectar com o servidor.</div>`;
+        });
 }
 
 function _macMostrarSalvo(idErro, texto) {

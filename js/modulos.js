@@ -35,6 +35,9 @@ const _XM_MODULOS_REGRAS = {
     transferencias:     { rotas: ["Transferencias/", "TorreControle/Transferencias"] },
     devolucoes:         { rotas: ["Operacao/Devolucoes", "Devolucoes/", "DevolucoesMotorista/"] },
     custodia:           { rotas: ["Custodia/"] },
+    // Sem tela própria: é o programa XM - OnHold + um item em Macros, que o servidor já tira
+    // da lista (e recusa o envio) quando a empresa não usa.
+    onhold:             { rotas: [] },
     ativos:             { rotas: ["Ativos/"] },
     extravios:          { rotas: ["Extravios/", "TorreControle/Shopee/Extravios", "TorreControle/Loggi/Extravios",
                                   "TorreControle/Anjun/Extravios", "TorreControle/Imile/Extravios",

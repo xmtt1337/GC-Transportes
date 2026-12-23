@@ -182,9 +182,12 @@ test("endereço direto: tela desligada não abre; ligada abre", () => {
 test("toda parte do catálogo do servidor tem regra aqui, e toda regra acha algum link no menu", () => {
     const { s, menu } = carregarModulos();
     const catalogo = ["shopee", "loggi", "anjun", "imile", "jadlog", "total_express", "planejamento", "transferencias",
-        "devolucoes", "custodia", "ativos", "extravios", "fechamento", "viagens", "antecipacoes", "notas_entregadores", "fiscal"];
+        "devolucoes", "custodia", "onhold", "ativos", "extravios", "fechamento", "viagens", "antecipacoes", "notas_entregadores", "fiscal"];
+    // Partes sem link no menu: o servidor some com elas (onhold = item de Macros + programa XM - OnHold).
+    const semMenu = ["onhold"];
     assert.deepStrictEqual(Object.keys(vm.runInContext("_XM_MODULOS_REGRAS", s)).sort(), [...catalogo].sort());
-    for (const chave of catalogo) {
+    for (const chave of semMenu) assert.deepStrictEqual([...vm.runInContext(`_XM_MODULOS_REGRAS.${chave}.rotas`, s)], [], chave);
+    for (const chave of catalogo.filter(c => !semMenu.includes(c))) {
         const { s: s2, menu: m2 } = carregarModulos();
         s2.xmModulosAplicar({ ...TUDO, [chave]: false });
         assert.ok(m2.todos.some(x => x.classes.has("xm-sem-modulo")), `${chave} desligado esconde alguma coisa`);
