@@ -19,7 +19,13 @@ Instalar (uma vez por computador, sem ser administrador)
   "Instalar XM Espelho (uma vez).txt":
 
     [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
-    & ([scriptblock]::Create((Invoke-RestMethod 'https://raw.githubusercontent.com/xmtt1337/GC-Transportes/master/automacao/espelho/espelho.ps1'))) -Instalar
+    New-Item -ItemType Directory -Force -Path 'C:\Macros\espelho' | Out-Null
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/xmtt1337/GC-Transportes/master/automacao/espelho/espelho.ps1' -OutFile 'C:\Macros\espelho\espelho.ps1'
+    powershell -NoProfile -ExecutionPolicy RemoteSigned -File 'C:\Macros\espelho\espelho.ps1' -Instalar
+
+  A tarefa "XM Espelho" chama direto o C:\Macros\espelho\espelho.ps1, que o proprio Espelho
+  mantem em dia. Instalacao de antes de 23/12/2026 (tarefa chamando %LOCALAPPDATA%\XM Espelho\
+  iniciar.ps1) e trocada sozinha na primeira rodada da versao nova.
 
   Depois, UMA vez no Chrome: chrome://extensions > Modo do desenvolvedor > Carregar sem compactacao
   > C:\Macros\xm-atualizador\extensao. Ela e quem recarrega as outras.
@@ -33,14 +39,21 @@ Onde vai cada coisa
 
 Conferir
   Registro:  %LOCALAPPDATA%\XM Espelho\espelho.log   (uma linha por commit que mudou algo)
-  Rodar agora, conferindo tudo:  powershell -ExecutionPolicy Bypass -File C:\Macros\espelho\espelho.ps1 -Completo
+  Rodar agora, conferindo tudo:  powershell -ExecutionPolicy RemoteSigned -File C:\Macros\espelho\espelho.ps1 -Completo
   Tirar do agendador (os arquivos ficam):  ... espelho.ps1 -Desinstalar
 
 Limites
   - Extensao NOVA (que o Chrome ainda nao tem) precisa de um "Carregar sem compactacao" na mao: a
     XM - Atualizador avisa com uma notificacao.
-  - Rodada que travar (visto uma vez no teste de 23/12/2026) e encerrada pela rodada seguinte depois
-    de 10 minutos; so processo com o iniciar.ps1 do proprio Espelho na linha de comando.
+  - Rodada que travar (visto no teste de 23/12/2026) e encerrada pela rodada seguinte depois de 10
+    minutos; so processo com o -Estado e o -Tarefa do proprio Espelho na linha de comando (ou o
+    iniciar.ps1 das instalacoes antigas).
+  - Avast: a protecao por comportamento (deteccao "IDP") suspende a rodada e abre um aviso; ela fica
+    parada ate alguem responder, e "Remover" apaga o arquivo do Espelho. Visto em 23/12/2026 nesta
+    versao e na anterior. Em computador com Avast: Menu > Configuracoes > Geral > Excecoes, adicionar
+    C:\Macros e %LOCALAPPDATA%\XM Espelho.
+  - Um push que quebre o espelho.ps1 para o Espelho naquele computador: rode o bloco de instalacao
+    de novo (ate 23/12/2026 ele baixava o espelho.ps1 e rodava da memoria, o que o Avast barrou).
   - Nao usa a API do GitHub para saber se mudou (le o mesmo endereco que o git usa); a API so e
     chamada quando o master muda (60 por hora sem login, sobra muito).
 

@@ -267,28 +267,100 @@ test('espelho: GitHub sem entregar arquivo para em 5 seguidos, nao apaga nada e 
   }
 });
 
+// O programa e a linha de comando que -Instalar poe na tarefa do Agendador.
+function acaoDaTarefa(raiz, estado, extra = []) {
+  const r = spawnSync('powershell.exe', [
+    '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', SCRIPT,
+    '-Raiz', raiz, '-Estado', estado, '-TesteMostrarTarefa', ...extra,
+  ], { encoding: 'utf8' });
+  assert.strictEqual(r.status, 0, r.stderr || r.stdout);
+  const [programa, argumento] = r.stdout.trim().split(/\r?\n/);
+  // so a parte do PowerShell (sem o "--headless powershell.exe" do conhost)
+  const m = /^(?:--headless "[^"]+" |-WindowStyle Hidden )(.*)$/.exec(argumento);
+  assert.ok(m, argumento);
+  return { programa, argumento, ps: m[1] };
+}
+
+// 23/12/2026: o Avast apagou o iniciar.ps1 que a tarefa chamava (IDP.HELU.PSD11), porque ele
+// baixava o espelho.ps1 e rodava da memoria, com a politica de execucao desligada.
+test('espelho: nada e baixado e rodado da memoria, nem com a politica de execucao desligada', () => {
+  const codigo = fs.readFileSync(SCRIPT, 'utf8').split(/\r?\n/).filter((l) => !/^\s*#/.test(l)).join('\n');
+  assert.doesNotMatch(codigo, /scriptblock\]::Create/i);
+  assert.doesNotMatch(codigo, /Invoke-Expression|\biex\b/i);
+  assert.doesNotMatch(codigo, /ExecutionPolicy\s+Bypass/i);
+});
+
+test('espelho: a tarefa chama o espelho.ps1 direto e devolve os mesmos parametros', { skip: !ehWindows && 'so no Windows' }, () => {
+  // caminho longo: o tmpdir pode vir com nome curto (RECEBI~1), que o GetFullPath expande
+  const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'xm-espelho tarefa-')));
+  try {
+    const raiz = path.join(tmp, 'Macros com espaco');
+    const estado = path.join(tmp, 'XM Espelho');
+    const a = acaoDaTarefa(raiz + '\\', estado, ['-Tarefa', 'XM Espelho (teste)', '-Isolado']);
+    assert.ok(a.ps.includes(`-File "${path.join(raiz, 'espelho', 'espelho.ps1')}"`), a.ps);
+    assert.ok(a.ps.includes(`-Raiz "${raiz}"`), 'sem a barra do fim (\\" fecharia as aspas)');
+    assert.ok(a.ps.includes(`-Estado "${estado}"`), a.ps);
+    assert.ok(a.ps.includes('-Tarefa "XM Espelho (teste)"'), a.ps);
+    assert.ok(/ -Isolado$/.test(a.ps), a.ps);
+    assert.ok(a.ps.includes('-ExecutionPolicy RemoteSigned'), a.ps);
+    assert.doesNotMatch(a.argumento, /iniciar\.ps1|Bypass/i);
+    // O PowerShell le essa linha de comando e chega nos mesmos -Raiz, -Estado, -Tarefa e -Isolado.
+    const r = spawnSync('powershell.exe', [`${a.ps.replace(/ -File "[^"]+"/, ` -File "${SCRIPT}"`)} -TesteMostrarTarefa`],
+      { encoding: 'utf8', windowsVerbatimArguments: true });
+    assert.strictEqual(r.status, 0, r.stderr || r.stdout);
+    assert.strictEqual(r.stdout.trim().split(/\r?\n/)[1], a.argumento);
+    // sem -Isolado e com a tarefa de verdade
+    assert.ok(/-Tarefa "XM Espelho"$/.test(acaoDaTarefa(raiz, estado).ps));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 // Rodada agendada presa (23/12/2026: o agendador mata o conhost no tempo limite e o PowerShell
 // filho fica, segurando a trava): a rodada seguinte encerra a presa, so ela.
 test('espelho: encerra a rodada agendada presa deste Espelho e nao toca em outro PowerShell', { skip: !ehWindows && 'so no Windows' }, async () => {
   const d = montar();
   const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
-  const dormir = (marca) => spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `Start-Sleep -Seconds 120 # ${marca}`], { stdio: 'ignore' });
-  const preso = dormir(path.join(d.estado, 'iniciar.ps1'));
-  const outro = dormir(path.join(d.tmp, 'outro-estado', 'iniciar.ps1'));
+  // a marca vai crua na linha de comando (com as aspas), como o Agendador poe
+  const dormir = (marca) => spawn('powershell.exe', [`-NoProfile -NonInteractive -Command Start-Sleep -Seconds 120 # ${marca}`],
+    { stdio: 'ignore', windowsVerbatimArguments: true });
+  const preso = dormir(acaoDaTarefa(d.raiz, d.estado).argumento);
+  const antigo = dormir(`-File "${path.join(d.estado, 'iniciar.ps1')}"`);   // instalacao de antes de 23/12
+  const outro = dormir(acaoDaTarefa(d.raiz, path.join(d.tmp, 'outro-estado')).argumento);
+  const outraTarefa = dormir(acaoDaTarefa(d.raiz, d.estado, ['-Tarefa', 'XM Espelho (teste)']).argumento);
+  const naMao = dormir(`-File "${path.join(d.raiz, 'espelho', 'espelho.ps1')}" -Completo`);
+  const todos = [preso, antigo, outro, outraTarefa, naMao];
   try {
     await new Promise((ok) => setTimeout(ok, 1500));
-    assert.ok(vivo(preso.pid) && vivo(outro.pid));
+    assert.ok(todos.every((p) => vivo(p.pid)));
     publicar(d, 'dddddddddddddddddddddddddddddddddddddddd', { 'x/um.txt': 'um' });
     const s = rodar(d, ['-MinutosPreso', '0']);
     assert.match(s, /rodada anterior presa desde .*powershell\.exe/);
     await new Promise((ok) => setTimeout(ok, 500));
     assert.ok(!vivo(preso.pid), 'a presa foi encerrada');
+    assert.ok(!vivo(antigo.pid), 'a presa da instalacao antiga (iniciar.ps1) tambem');
     assert.ok(vivo(outro.pid), 'o PowerShell de outra pasta de estado continua');
+    assert.ok(vivo(outraTarefa.pid), 'o de outra tarefa (teste de ponta a ponta) continua');
+    assert.ok(vivo(naMao.pid), 'o rodado na mao continua');
     assert.ok(existe(d.raiz, 'x', 'um.txt'), 'e a rodada seguiu');
     const s2 = rodar(d, ['-Completo']);
     assert.doesNotMatch(s2, /presa/, 'com o limite normal (10 min) nada e encerrado');
   } finally {
-    for (const p of [preso, outro]) { try { p.kill(); } catch { /* ja saiu */ } }
+    for (const p of todos) { try { p.kill(); } catch { /* ja saiu */ } }
+    fs.rmSync(d.tmp, { recursive: true, force: true });
+  }
+});
+
+test('espelho: o iniciar.ps1 de instalacao antiga fica para a rodada agendada trocar (o teste nao mexe no Agendador)', { skip: !ehWindows && 'so no Windows' }, () => {
+  const d = montar();
+  try {
+    fs.mkdirSync(d.estado, { recursive: true });
+    fs.writeFileSync(path.join(d.estado, 'iniciar.ps1'), '# antigo');
+    publicar(d, 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', { 'x/um.txt': 'um' });
+    const s = rodar(d);
+    assert.doesNotMatch(s, /tarefa/);
+    assert.ok(existe(d.estado, 'iniciar.ps1'));
+  } finally {
     fs.rmSync(d.tmp, { recursive: true, force: true });
   }
 });

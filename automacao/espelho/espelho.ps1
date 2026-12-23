@@ -59,6 +59,8 @@ param(
     # Com -TesteArvore: baixa por HTTP deste endereco (servidor do teste no lugar do
     # raw.githubusercontent.com e da API), em vez de copiar de -TesteFonte.
     [string]$TesteRaw,
+    # Para os testes: mostra o programa e a linha de comando que -Instalar poe na tarefa, e sai.
+    [switch]$TesteMostrarTarefa,
     # Rodada agendada rodando ha mais que isso esta presa: a proxima encerra (teste usa 0).
     [int]$MinutosPreso = 10
 )
@@ -590,43 +592,38 @@ function Rodar {
 
 # ---------------------------------------------------------------------------- instalar
 
-function Instalar-Tarefa {
-    $iniciar = Join-Path $Estado 'iniciar.ps1'
-    $principal = Join-Path $Raiz 'espelho\espelho.ps1'
-    # O agendador roda este arquivo, que nao muda: ele chama a copia do Espelho que o proprio
-    # Espelho mantem em dia. Se essa copia quebrar (um push com erro), pega a do GitHub, e o
-    # conserto chega do mesmo jeito.
-    $codigo = @"
-# XM Espelho: o Agendador de Tarefas roda isto a cada 2 minutos. Gerado por espelho.ps1 -Instalar.
-`$ErrorActionPreference = 'Stop'
-`$ProgressPreference = 'SilentlyContinue'
-`$principal = '$principal'
-`$params = @{ Raiz = '$Raiz'; Estado = '$Estado'$(if ($Isolado) { '; Isolado = $true' }) }
-try {
-    if (-not (Test-Path -LiteralPath `$principal)) { throw 'sem a copia local' }
-    & `$principal @params
-} catch {
-    try {
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        `$texto = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -Headers @{ 'User-Agent' = 'xm-espelho' } -Uri 'https://raw.githubusercontent.com/$Repo/$Ramo/$Pasta/espelho/espelho.ps1').Content
-        & ([scriptblock]::Create(`$texto)) @params
-    } catch {
-        Add-Content -Path (Join-Path '$Estado' 'espelho.log') -Value ("{0}  iniciar: {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), `$_.Exception.Message)
-    }
-}
-"@
-    Gravar-Texto $iniciar $codigo
-
+# O Agendador chama direto a copia do Espelho que o proprio Espelho mantem em dia
+# ($Raiz\espelho\espelho.ps1). Ate 23/12/2026 chamava um iniciar.ps1 gerado aqui que, se essa copia
+# falhasse, baixava o espelho.ps1 do GitHub e rodava da memoria, com a politica de execucao
+# desligada: o Avast apagou o iniciar.ps1 como ameaca (IDP.HELU.PSD11, deteccao por
+# comportamento). Agora nada e baixado e rodado da memoria, e a politica e RemoteSigned (basta:
+# arquivo baixado pelo Invoke-WebRequest nao fica marcado como vindo da internet).
+# Preco: um push que quebre o espelho.ps1 para o Espelho naquela maquina, e o conserto precisa
+# do bloco de instalacao de novo.
+# Na linha de comando so vao parametros que existem desde a primeira versao (-Raiz, -Estado,
+# -Tarefa, -Isolado). Nunca tirar nenhum deles: a tarefa ja instalada passaria a falhar.
+function Acao-Da-Tarefa([string]$nome) {
+    $raizCheia = [IO.Path]::GetFullPath($Raiz).TrimEnd('\')
+    $estadoCheio = [IO.Path]::GetFullPath($Estado).TrimEnd('\')
+    $principal = Join-Path $raizCheia 'espelho\espelho.ps1'
     $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $argsPs = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$iniciar`""
+    $argsPs = "-NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File `"$principal`" -Raiz `"$raizCheia`" -Estado `"$estadoCheio`" -Tarefa `"$nome`""
+    if ($Isolado) { $argsPs += ' -Isolado' }
     # conhost --headless: sem janela nenhuma, nem piscando, nem no Terminal do Windows 11.
     $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
-    $build = [Environment]::OSVersion.Version.Build
-    if ((Test-Path $conhost) -and $build -ge 18362) {
-        $acao = New-ScheduledTaskAction -Execute $conhost -Argument "--headless `"$ps`" $argsPs"
-    } else {
-        $acao = New-ScheduledTaskAction -Execute $ps -Argument "-WindowStyle Hidden $argsPs"
+    if ((Test-Path $conhost) -and [Environment]::OSVersion.Version.Build -ge 18362) {
+        return @{ Execute = $conhost; Argument = "--headless `"$ps`" $argsPs" }
     }
+    return @{ Execute = $ps; Argument = "-WindowStyle Hidden $argsPs" }
+}
+
+function Instalar-Tarefa([string]$nome = $NomeTarefa, [string]$caminho = '\') {
+    $principal = Join-Path $Raiz 'espelho\espelho.ps1'
+    if (-not (Test-Path -LiteralPath $principal)) {
+        throw "nao consegui baixar $principal; a tarefa nao foi instalada, rode o bloco de instalacao de novo"
+    }
+    $a = Acao-Da-Tarefa $nome
+    $acao = New-ScheduledTaskAction -Execute $a.Execute -Argument $a.Argument
     $usuario = [Security.Principal.WindowsIdentity]::GetCurrent().Name
     $gatilhos = @(
         (New-ScheduledTaskTrigger -AtLogOn -User $usuario),
@@ -635,25 +632,62 @@ try {
     $config = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
         -MultipleInstances Parallel -ExecutionTimeLimit (New-TimeSpan -Minutes 15) -Hidden
     $quem = New-ScheduledTaskPrincipal -UserId $usuario -LogonType Interactive -RunLevel Limited
-    Register-ScheduledTask -TaskName $NomeTarefa -Action $acao -Trigger $gatilhos -Settings $config -Principal $quem `
+    Register-ScheduledTask -TaskName $nome -TaskPath $caminho -Action $acao -Trigger $gatilhos -Settings $config -Principal $quem `
         -Description 'Deixa C:\Macros igual ao automacao/ do GitHub (XM). automacao/espelho/espelho.ps1' -Force | Out-Null
+    # o lancador das instalacoes antigas (ver Acao-Da-Tarefa)
+    Remove-Item -LiteralPath (Join-Path $Estado 'iniciar.ps1') -Force -ErrorAction SilentlyContinue
+}
+
+# Instalacao de antes de 23/12/2026: a tarefa chama o iniciar.ps1 (ver Acao-Da-Tarefa), que roda
+# esta copia. Ela troca a tarefa para chamar o espelho.ps1 direto, com o mesmo nome (o teste de
+# ponta a ponta usa outro, e o iniciar.ps1 nao passava -Tarefa), e apaga o iniciar.ps1. Se o
+# Avast ja apagou o iniciar.ps1, a tarefa nao roda mais nada: so o bloco de instalacao conserta.
+function Trocar-Tarefa-Antiga {
+    $iniciar = Join-Path $Estado 'iniciar.ps1'
+    if ($Testando -or -not (Test-Path -LiteralPath $iniciar)) { return }
+    $marcas = @($iniciar.ToLower(), (Normal $iniciar)) | Select-Object -Unique
+    try {
+        $tarefas = @(Get-ScheduledTask -ErrorAction Stop | Where-Object {
+            $args1 = (@($_.Actions | ForEach-Object { [string]$_.Arguments }) -join ' ').ToLower()
+            @($marcas | Where-Object { $args1.Contains($_) }).Count
+        })
+    } catch { Log "nao consegui ler o Agendador para trocar o iniciar.ps1: $($_.Exception.Message)"; return }
+    if (-not $tarefas.Count) {
+        Remove-Item -LiteralPath $iniciar -Force -ErrorAction SilentlyContinue
+        return
+    }
+    foreach ($t in $tarefas) {
+        try {
+            Instalar-Tarefa $t.TaskName $t.TaskPath
+            Log "tarefa '$($t.TaskName)': agora chama o espelho.ps1 direto, sem o iniciar.ps1"
+        } catch { Log "nao consegui trocar a tarefa '$($t.TaskName)': $($_.Exception.Message) (tento de novo na proxima)" }
+    }
 }
 
 # ---------------------------------------------------------------------------- rodada presa
 
 # Uma rodada do agendador que travou (visto em 23/12/2026: PowerShell parado, sem rede, por 8+
 # minutos) seguraria a trava para sempre: o agendador mata o conhost no tempo limite, mas o
-# PowerShell filho fica vivo. Toda rodada encerra as rodadas agendadas DESTE Espelho (linha de
-# comando com o iniciar.ps1 desta pasta de estado) que estao rodando ha mais de $MinutosPreso
-# minutos. Nunca mexe em outro PowerShell.
-function Encerrar-Presos {
+# PowerShell filho fica vivo. Toda rodada encerra as rodadas agendadas DESTE Espelho que estao
+# rodando ha mais de $MinutosPreso minutos. Nunca mexe em outro PowerShell.
+# Rodada agendada = linha de comando com -Estado "<esta pasta de estado>" e -Tarefa "<esta
+# tarefa>" (ver Acao-Da-Tarefa) ou, nas instalacoes antigas, com o iniciar.ps1 desta pasta.
+function Eh-Rodada-Agendada([string]$cmd) {
+    $cmd = $cmd.ToLower()
+    $tarefa = "-tarefa `"$($NomeTarefa.ToLower())`""
     # o caminho como foi dado e o normalizado (GetFullPath expande nome curto, como RECEBI~1)
-    $inis = @(((Join-Path $Estado 'iniciar.ps1').ToLower()), (Normal (Join-Path $Estado 'iniciar.ps1'))) | Select-Object -Unique
+    foreach ($e in (@($Estado.TrimEnd('\').ToLower(), (Normal $Estado)) | Select-Object -Unique)) {
+        if ($cmd.Contains("-estado `"$e`"") -and $cmd.Contains($tarefa)) { return $true }
+        if ($cmd.Contains("$e\iniciar.ps1")) { return $true }
+    }
+    return $false
+}
+
+function Encerrar-Presos {
     $limite = (Get-Date).AddMinutes(-$MinutosPreso)
     $presos = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='conhost.exe'" -ErrorAction SilentlyContinue |
         Where-Object {
-            $cmd = ([string]$_.CommandLine).ToLower()
-            $_.ProcessId -ne $PID -and $_.CreationDate -and $_.CreationDate -le $limite -and @($inis | Where-Object { $cmd.Contains($_) }).Count
+            $_.ProcessId -ne $PID -and $_.CreationDate -and $_.CreationDate -le $limite -and (Eh-Rodada-Agendada ([string]$_.CommandLine))
         })
     foreach ($p in $presos) {
         try {
@@ -668,6 +702,13 @@ function Encerrar-Presos {
 if ($Desinstalar) {
     Unregister-ScheduledTask -TaskName $NomeTarefa -Confirm:$false -ErrorAction SilentlyContinue
     Write-Host "Tarefa '$NomeTarefa' removida. Os arquivos em $Raiz ficaram."
+    return
+}
+
+if ($TesteMostrarTarefa) {
+    $a = Acao-Da-Tarefa $NomeTarefa
+    Write-Host $a.Execute
+    Write-Host $a.Argument
     return
 }
 
@@ -687,6 +728,7 @@ try {
         Instalar-Tarefa
         Log "instalado: a tarefa '$NomeTarefa' roda a cada 2 minutos"
     } else {
+        Trocar-Tarefa-Antiga
         Rodar
     }
 } catch {
