@@ -3,6 +3,7 @@
 // O token do sistema fica em storage.session (some quando o Chrome fecha) e so este arquivo
 // e a pagina de login enxergam. O painel na Anjun pede o entregador responsavel por mensagem
 // e recebe so os nomes.
+importScripts('xm-recarregar.js'); // a XM - Atualizador recarrega esta extensao quando chega versao nova
 
 const BACKEND = 'https://sistema-backend-i4uh.onrender.com';
 

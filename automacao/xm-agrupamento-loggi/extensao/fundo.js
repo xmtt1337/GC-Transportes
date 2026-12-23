@@ -3,6 +3,7 @@
 // O link vem do botao "Baixar relatório" da tela Na base (o mesmo arquivo que o botao baixa) e
 // carrega a sessao da conta Loggi: e usado so nesta busca e esquecido, nunca guardado. Da resposta
 // saem so codigo, ID, cidade, prazo, "Chegou em" e status (regras.linhasNaBase).
+importScripts('xm-recarregar.js'); // a XM - Atualizador recarrega esta extensao quando chega versao nova
 
 importScripts('regras.js');
 const R = self.XMAgrupamento;

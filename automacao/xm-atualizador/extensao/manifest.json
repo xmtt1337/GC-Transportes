@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "XM - Atualizador",
+  "version": "1.0",
+  "description": "Recarrega as extensoes XM deste computador quando o XM Espelho baixa versao nova do GitHub, e da F5 nas paginas delas. Nunca fecha o Chrome.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5kLl1dUKNz2fVPPBb3A+mTrpb99y4ZW7qtJykKoYCDUIUhZT2FDdzUgw69RHIxcTCZemoyP87gSnqnU4D7UYS02TJ2xAP24LKce07arPWWk5MW6yD6BdnMrKx8p2WU8SqO9YsJ0BRZBcVKeSW6ook2zGc9nd/mNuQzqBPKWkwAWPlxXftAexQqZuAUJYtwAGRwwnICTMhyal4phNgL6BvqodafaHvaY41/+G8E12ES6mp3h+7vYU/waBiyGsyKD9om2QLxSVFjmZ2YtblGSgLgITc12TZZb81KVaLvFJZmCAX7321IhCJxk+Qxe6ZCTFu5iT/zH6rbcMRs7s9HEFIwIDAQAB",
+  "permissions": [
+    "management",
+    "alarms",
+    "storage",
+    "tabs",
+    "notifications"
+  ],
+  "background": {
+    "service_worker": "fundo.js"
+  },
+  "icons": {
+    "16": "img/icone-16.png",
+    "32": "img/icone-32.png",
+    "48": "img/icone-48.png",
+    "128": "img/icone-128.png"
+  }
+}

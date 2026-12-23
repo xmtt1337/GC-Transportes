@@ -1,0 +1,29 @@
+XM - Atualizador
+================
+
+Extensao do Chrome que recarrega as outras extensoes XM quando o XM Espelho (automacao/espelho)
+baixa uma versao nova. Extensao "sem compactacao" nao se recarrega sozinha: sem ela, a versao
+nova so valeria depois de clicar em Recarregar em chrome://extensions ou reabrir o Chrome.
+
+Carregar uma vez: chrome://extensions > Modo do desenvolvedor > Carregar sem compactacao >
+C:\Macros\xm-atualizador\extensao. O id e sempre hpleehpoamadmkkgcpjaophljliomccp (chave fixa no
+manifest).
+
+Como funciona
+  1. O Espelho escreve extensao\xm-estado.json: para cada extensao XM, nome, versao e um carimbo
+     (hash dos arquivos dela).
+  2. A cada minuto a XM - Atualizador le esse arquivo. Carimbo mudou -> recarrega aquela extensao:
+     - pede para ela mesma se recarregar (xm-recarregar.js, que toda extensao XM carrega no
+       service worker; so atende o id da XM - Atualizador);
+     - extensao antiga, ainda sem o xm-recarregar.js: desliga e liga (o Chrome rele os arquivos;
+       o manifest so na proxima abertura do Chrome);
+     - depois, F5 nas abas das paginas dela.
+  3. Extensao desligada por alguem continua desligada. Extensao nova (o Chrome nao tem) gera uma
+     notificacao pedindo para carregar.
+  Nunca fecha o Chrome.
+
+xm-recarregar.js: copia IGUAL em todas as extensoes (os testes conferem). Extensao nova: copiar
+para a pasta dela e chamar no service worker (importScripts('xm-recarregar.js') ou
+"background": { "service_worker": "xm-recarregar.js" }).
+
+Testes: node --test automacao/xm-atualizador/testes/

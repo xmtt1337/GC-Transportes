@@ -8,6 +8,7 @@
 // - O CSV do export de pedidos do SPX e baixado e lido aqui (o link assinado aponta para
 //   *.susercontent.com): comprador, CEP, motorista e sort code voltam para a pagina. Nada vai ao
 //   sistema nem para a pasta Downloads.
+importScripts('xm-recarregar.js'); // a XM - Atualizador recarrega esta extensao quando chega versao nova
 
 importScripts('regras.js');
 

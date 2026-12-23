@@ -3,6 +3,7 @@
 //   desligado -> sem selo
 // O estado fica em chrome.storage.local "ligado" (padrao: ligado). A tela (coletas.js) ouve a
 // mudanca na hora, sem precisar dar F5.
+importScripts('xm-recarregar.js'); // a XM - Atualizador recarrega esta extensao quando chega versao nova
 
 const COR = '#00BAFF';
 

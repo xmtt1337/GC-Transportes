@@ -1,11 +1,14 @@
 {
   "manifest_version": 3,
   "name": "XM - Baixas Anjun",
-  "version": "1.2",
+  "version": "1.3",
   "description": "Dá baixa nos pacotes da Anjun um por vez, com a etiqueta achada nos PDFs como foto.",
   "permissions": [
     "storage"
   ],
+  "background": {
+    "service_worker": "xm-recarregar.js"
+  },
   "content_scripts": [
     {
       "matches": [

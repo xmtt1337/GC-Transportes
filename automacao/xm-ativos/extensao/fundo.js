@@ -6,6 +6,7 @@
 //   Dele so sai, por BR, o nome do destinatario. Nada vai para a pasta Downloads.
 // - O disparo vai ao sistema (/macros/whatsapp/enviar), que manda pelo WABA e grava a conversa:
 //   ela aparece no sistema como qualquer ativo.
+importScripts('xm-recarregar.js'); // a XM - Atualizador recarrega esta extensao quando chega versao nova
 
 // O login e o disparo sao os mesmos nas tres transportadoras; as regras da Shopee (que tambem le
 // o CSV do export do SPX) servem para todas.

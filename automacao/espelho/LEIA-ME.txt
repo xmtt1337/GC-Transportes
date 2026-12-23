@@ -1,0 +1,47 @@
+XM Espelho
+==========
+
+Deixa C:\Macros igual a pasta automacao/ do GitHub (xmtt1337/GC-Transportes, ramo master), sozinho,
+a cada 2 minutos, sem janela. Desde 23/12/2026 substitui os blocos "Atualizar ..." de
+Desktop\XM - Comandos de console\PowerShell (outra maquina).
+
+  - arquivo novo no automacao/   -> aparece no computador
+  - arquivo alterado             -> e atualizado
+  - arquivo que saiu do automacao/ -> some do computador (so o que o Espelho colocou: arquivo que
+    alguem salvou na pasta fica; pasta dentro de repositorio git nunca e tocada)
+  - extensao do Chrome alterada  -> a XM - Atualizador recarrega a extensao e da F5 nas paginas
+    dela (nunca fecha o Chrome)
+  - vigia (alimentacao) alterado -> se estava rodando, reinicia
+  - pasta com xm-atalho.json     -> cria o atalho na Area de Trabalho uma vez (se apagar, nao volta)
+
+Instalar (uma vez por computador, sem ser administrador)
+  O bloco esta em Desktop\XM - Comandos de console\PowerShell (outra maquina)\
+  "Instalar XM Espelho (uma vez).txt":
+
+    [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
+    & ([scriptblock]::Create((Invoke-RestMethod 'https://raw.githubusercontent.com/xmtt1337/GC-Transportes/master/automacao/espelho/espelho.ps1'))) -Instalar
+
+  Depois, UMA vez no Chrome: chrome://extensions > Modo do desenvolvedor > Carregar sem compactacao
+  > C:\Macros\xm-atualizador\extensao. Ela e quem recarrega as outras.
+
+Onde vai cada coisa
+  automacao/alimentacao/...  -> a pasta do kit que ja existe (Desktop\Macro\Macros\alimentacao-shopee
+                                ou C:\Macros\alimentacao-shopee); sem kit, C:\Macros\alimentacao-shopee
+  automacao/<resto>          -> C:\Macros\<resto>
+  extensao que o Chrome carrega de outra pasta (mesmo nome no manifest) -> essa pasta tambem
+  pastas "testes" e "__pycache__" ficam de fora
+
+Conferir
+  Registro:  %LOCALAPPDATA%\XM Espelho\espelho.log   (uma linha por commit que mudou algo)
+  Rodar agora, conferindo tudo:  powershell -ExecutionPolicy Bypass -File C:\Macros\espelho\espelho.ps1 -Completo
+  Tirar do agendador (os arquivos ficam):  ... espelho.ps1 -Desinstalar
+
+Limites
+  - Extensao NOVA (que o Chrome ainda nao tem) precisa de um "Carregar sem compactacao" na mao: a
+    XM - Atualizador avisa com uma notificacao.
+  - Nao usa a API do GitHub para saber se mudou (le o mesmo endereco que o git usa); a API so e
+    chamada quando o master muda (60 por hora sem login, sobra muito).
+
+Testes: node --test automacao/espelho/testes/espelho.test.js
+Teste de ponta a ponta num computador que ja tem as ferramentas: -Isolado (nao mexe no kit, no
+Chrome nem no vigia de verdade) com -Raiz, -Estado e -Tarefa proprios.

@@ -2,6 +2,7 @@
 // quem já estava com o SPX aberto instala a extensão e nada acontece, sem
 // nenhum erro na tela — some só depois de um F5 que ninguém adivinha.
 // Aqui a gente injeta na mão nas abas do SPX que já estiverem abertas.
+importScripts('xm-recarregar.js'); // a XM - Atualizador recarrega esta extensao quando chega versao nova
 
 const SPX = 'https://spx.shopee.com.br/*';
 

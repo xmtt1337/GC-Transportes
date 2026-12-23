@@ -5,6 +5,7 @@
 // site nao alcancam. O bipe entra numa fila no storage.local e sai em lote; sem internet
 // ou sem login, espera e tenta de novo (a cada minuto, e logo depois do login). Cada bipe
 // tem um id proprio: reenviar nao grava duas vezes.
+importScripts('xm-recarregar.js'); // a XM - Atualizador recarrega esta extensao quando chega versao nova
 
 importScripts('regras.js');
 

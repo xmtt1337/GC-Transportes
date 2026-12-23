@@ -14,6 +14,7 @@
 //
 // Ele tambem e quem abre o SPX: o content script nao pode, porque morre junto
 // com o reload, e o popup fecha antes de a pagina carregar.
+importScripts('xm-recarregar.js'); // a XM - Atualizador recarrega esta extensao quando chega versao nova
 
 // A conta dos horarios mora na logica, junto com o resto do que da pra testar
 // sem navegador - agendar pra hora errada e erro que so aparece no dia

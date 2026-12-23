@@ -1,0 +1,25 @@
+XM - OnHold
+===========
+
+Junta os exports de pedidos do SPX (export_forward_order, .csv ou .zip) da pasta Downloads, separa
+os pedidos em OnHold, gera a planilha e manda para o sistema, que envia por e-mail. Substitui o
+Sleen_OnHolds.exe / GerarOnHolds1.12.py (23/12/2026), que tinha a senha de um Gmail dentro.
+
+Usar: duplo clique no atalho "XM - OnHold" da Area de Trabalho (o XM Espelho cria; ou OnHold.bat).
+  - Precisa so do Python (sem pandas nem outra biblioteca).
+  - Login: o mesmo do vigia (%APPDATA%\XM_Vigia\config.json); sem vigia, pergunta uma vez e
+    guarda em %APPDATA%\XM_OnHold\config.json.
+  - Le a coluna "Status" pelo nome (o SPX ja mudou a ordem das colunas). Arquivo que nao e export
+    do SPX e ignorado.
+  - Pedido repetido entre arquivos sai uma vez so; vale o status do arquivo mais novo.
+  - Arquivo com exatamente 10.000 linhas (o limite do export do SPX) sem a parte seguinte: avisa
+    que pode ter faltado pedido.
+  - A planilha fica tambem na Area de Trabalho (onhold_dd-mm-aaaa_HH-MM.xlsx).
+  - Deu certo: a janela fecha sozinha em 10 s. Deu errado: espera ENTER, no maximo 5 minutos.
+
+Para onde vai o e-mail: o sistema decide, por empresa, em Macros > Relatorio de OnHold (ate 5
+e-mails). O envio e pelo Brevo do sistema; os ultimos envios aparecem na mesma tela. Empresa que
+nao usa o modulo "Relatorio de OnHold" (Sistema > Empresas > O que usa) e recusada.
+
+Opcoes: --pasta <onde estao os exports>  --saida <onde salvar a planilha>  --sem-enviar
+Testes: python -m unittest discover -s automacao/onhold/testes
