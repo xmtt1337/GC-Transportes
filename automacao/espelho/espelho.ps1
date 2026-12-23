@@ -55,7 +55,10 @@ param(
     [string]$TesteFonte,
     [string]$TesteKit,
     [string]$TesteChrome,   # pastas separadas por |
-    [string]$TesteAtalhos
+    [string]$TesteAtalhos,
+    # Com -TesteArvore: baixa por HTTP deste endereco (servidor do teste no lugar do
+    # raw.githubusercontent.com e da API), em vez de copiar de -TesteFonte.
+    [string]$TesteRaw
 )
 
 $ErrorActionPreference = 'Stop'
@@ -64,7 +67,16 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 
 $Testando = [bool]$TesteArvore
 $Cab = @{ 'User-Agent' = 'xm-espelho' }
+# Cuidado: o PowerShell nao diferencia maiuscula de minuscula no nome da variavel. Um $pasta
+# dentro de funcao cobre este $Pasta (foi o que quebrou o download na primeira instalacao real).
 $Pasta = 'automacao'
+$BaseRaw = 'https://raw.githubusercontent.com'
+$BaseApi = 'https://api.github.com'
+if ($Testando -and $TesteRaw) { $BaseRaw = $TesteRaw.TrimEnd('/'); $BaseApi = $TesteRaw.TrimEnd('/') + '/api' }
+# Tantos arquivos seguidos sem conseguir baixar: para a rodada (o resto fica para a proxima),
+# em vez de insistir arquivo por arquivo e gastar o limite da API.
+$MaxFalhasSeguidas = 5
+$script:FalhasSeguidas = 0
 # Sem commit novo, confere os arquivos do disco de hora em hora (alguem apagou um arquivo,
 # o Chrome passou a carregar a extensao de outra pasta...).
 $MinutosEntreCompletos = 60
@@ -197,7 +209,7 @@ function Pedir-Ref {
 function Pedir-Arvore([string]$ref) {
     try {
         $a = Invoke-RestMethod -Headers $Cab -TimeoutSec 60 `
-            -Uri "https://api.github.com/repos/$Repo/git/trees/$ref`:$Pasta`?recursive=1"
+            -Uri "$BaseApi/repos/$Repo/git/trees/$ref`:$Pasta`?recursive=1"
     } catch {
         $resp = $_.Exception.Response
         if ($resp -and ([int]$resp.StatusCode -eq 403 -or [int]$resp.StatusCode -eq 429)) {
@@ -215,24 +227,43 @@ function Pedir-Arvore([string]$ref) {
     return @{ sha = [string]$a.sha; itens = $itens }
 }
 
+function Url-Do-Arquivo([string]$ref, [string]$rel) {
+    $caminho = (("$Pasta/$rel" -split '/') | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'
+    return "$BaseRaw/$Repo/$ref/$caminho"
+}
+
 function Baixar([string]$ref, [string]$rel, [string]$destino) {
-    $pasta = Split-Path -Parent $destino
-    if (-not (Test-Path -LiteralPath $pasta)) { New-Item -ItemType Directory -Force -Path $pasta | Out-Null }
+    $dirDestino = Split-Path -Parent $destino
+    if (-not (Test-Path -LiteralPath $dirDestino)) { New-Item -ItemType Directory -Force -Path $dirDestino | Out-Null }
     $tmp = "$destino.baixando"
-    if ($Testando) {
+    if ($Testando -and -not $TesteRaw) {
         Copy-Item -LiteralPath (Join-Path $TesteFonte ($rel -replace '/', '\')) -Destination $tmp -Force
     } else {
+        if ($script:FalhasSeguidas -ge $MaxFalhasSeguidas) {
+            $pulado = New-Object Exception 'pulado (o GitHub nao esta entregando arquivos agora)'
+            $pulado.Data['pulado'] = $true
+            throw $pulado
+        }
         $caminho = (("$Pasta/$rel" -split '/') | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'
         # raw pelo commit (nao muda) duas vezes e, se o raw cair, a API (outro servidor).
+        $url = Url-Do-Arquivo $ref $rel
         $fontes = @(
-            @{ Uri = "https://raw.githubusercontent.com/$Repo/$ref/$caminho"; Cab = $Cab },
-            @{ Uri = "https://raw.githubusercontent.com/$Repo/$ref/$caminho"; Cab = $Cab },
-            @{ Uri = "https://api.github.com/repos/$Repo/contents/$caminho`?ref=$ref"; Cab = $Cab + @{ 'Accept' = 'application/vnd.github.raw' } }
+            @{ Uri = $url; Cab = $Cab },
+            @{ Uri = $url; Cab = $Cab },
+            @{ Uri = "$BaseApi/repos/$Repo/contents/$caminho`?ref=$ref"; Cab = $Cab + @{ 'Accept' = 'application/vnd.github.raw' } }
         )
         for ($n = 0; $n -lt $fontes.Count; $n++) {
             try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -Headers $fontes[$n].Cab -Uri $fontes[$n].Uri -OutFile $tmp; break }
-            catch { if ($n -eq $fontes.Count - 1) { throw } ; Start-Sleep -Seconds 3 }
+            catch {
+                if ($n -eq $fontes.Count - 1) {
+                    $script:FalhasSeguidas++
+                    Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+                    throw
+                }
+                Start-Sleep -Seconds $(if ($Testando) { 0 } else { 3 })
+            }
         }
+        $script:FalhasSeguidas = 0
     }
     Move-Item -Force -LiteralPath $tmp -Destination $destino
 }
@@ -338,6 +369,7 @@ function Alvo-Do-Atalho([string]$lnk) {
 # ---------------------------------------------------------------------------- a sincronizacao
 
 function Sincronizar($s, [string]$ref, $itens) {
+    $script:FalhasSeguidas = 0
     $kitAntigo = $s.kit
     $kit = Achar-Kit $s
     $s.kit = $kit
@@ -370,7 +402,7 @@ function Sincronizar($s, [string]$ref, $itens) {
                 $mexidos.Add($d.rel)
             }
             $s.arquivos[$dest] = $d.sha
-        } catch { $falhas++; Log "  falhou $($d.rel): $($_.Exception.Message)" }
+        } catch { $falhas++; if (-not $_.Exception.Data['pulado']) { Log "  falhou $($d.rel): $($_.Exception.Message)" } }
     }
 
     # Copias extras: extensao que o Chrome carrega de outra pasta, com o mesmo nome no manifest.
@@ -398,8 +430,12 @@ function Sincronizar($s, [string]$ref, $itens) {
                     $mexidos.Add($i.p)
                 }
                 $s.arquivos[$dest] = $i.s
-            } catch { $falhas++; Log "  falhou $($i.p) em $p : $($_.Exception.Message)" }
+            } catch { $falhas++; if (-not $_.Exception.Data['pulado']) { Log "  falhou $($i.p) em $p : $($_.Exception.Message)" } }
         }
+    }
+
+    if ($script:FalhasSeguidas -ge $MaxFalhasSeguidas) {
+        Log "  o GitHub nao entregou $MaxFalhasSeguidas arquivos seguidos: parei, o resto fica para a proxima rodada"
     }
 
     # O que saiu do repositorio: so arquivo que o Espelho colocou, e so dentro das pastas dele.

@@ -8,7 +8,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { spawnSync } = require('node:child_process');
+const http = require('node:http');
+const { spawnSync, spawn } = require('node:child_process');
 
 const SCRIPT = path.join(__dirname, '..', 'espelho.ps1');
 const ehWindows = process.platform === 'win32';
@@ -182,6 +183,86 @@ test('espelho: novo, alterado, removido; nunca apaga o que nao colocou', { skip:
     assert.strictEqual(ler(d.raiz, 'xm-novo', 'meu.txt'), 'meu');
     assert.ok(!estadoAtualizador(d).extensoes.some((e) => e.nome === 'XM - Novo'));
   } finally {
+    fs.rmSync(d.tmp, { recursive: true, force: true });
+  }
+});
+
+// Download de verdade por HTTP: um servidor local no lugar do raw.githubusercontent.com e da API.
+// Foi o que faltou testar: na primeira instalacao real todo arquivo deu 404 (o endereco saia com
+// a pasta do disco no lugar de "automacao/") e o espelho insistiu ate gastar o limite da API.
+function servidorGitHub(d, ref) {
+  const pedidos = [];
+  const srv = { fora: false, pedidos };
+  srv.http = http.createServer((req, res) => {
+    const url = decodeURIComponent(req.url.split('?')[0]);
+    pedidos.push(url);
+    const prefixo = `/xmtt1337/GC-Transportes/${ref}/automacao/`;
+    const f = url.startsWith(prefixo) ? path.join(d.fonte, ...url.slice(prefixo.length).split('/')) : null;
+    if (srv.fora || !f || !fs.existsSync(f)) { res.statusCode = 404; res.end('404: Not Found'); return; }
+    res.end(fs.readFileSync(f));
+  });
+  return new Promise((ok) => srv.http.listen(0, '127.0.0.1', () => { srv.base = `http://127.0.0.1:${srv.http.address().port}`; ok(srv); }));
+}
+
+// Como rodar(), mas sem travar o node (o servidor acima precisa responder enquanto o PowerShell roda).
+function rodarAsync(d, extra = []) {
+  return new Promise((ok, falha) => {
+    const p = spawn('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', SCRIPT,
+      '-Raiz', d.raiz, '-Estado', d.estado, '-TesteArvore', d.arvore, '-TesteFonte', path.join(d.tmp, 'nao-existe'),
+      '-TesteKit', d.kit, '-TesteChrome', '', '-TesteAtalhos', d.desktop, ...extra,
+    ]);
+    let saida = '';
+    p.stdout.on('data', (b) => { saida += b; });
+    p.stderr.on('data', (b) => { saida += b; });
+    p.on('error', falha);
+    p.on('close', (codigo) => (codigo === 0 && !/^erro:/m.test(saida) ? ok(saida) : falha(new Error(saida))));
+  });
+}
+
+test('espelho: baixa do raw pelo commit, no endereco certo (com espaco e acento)', { skip: !ehWindows && 'so no Windows' }, async () => {
+  const d = montar();
+  const ref = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+  const srv = await servidorGitHub(d, ref);
+  try {
+    publicar(d, ref, { 'x/um arquivo.txt': 'oi', 'x/conferências.js': 'js', 'alimentacao/rodar_vigia.bat': '@echo off' });
+    await rodarAsync(d, ['-TesteRaw', srv.base]);
+    assert.strictEqual(ler(d.raiz, 'x', 'um arquivo.txt'), 'oi');
+    assert.strictEqual(ler(d.raiz, 'x', 'conferências.js'), 'js');
+    assert.strictEqual(ler(d.kit, 'rodar_vigia.bat'), '@echo off');
+    assert.ok(srv.pedidos.includes(`/xmtt1337/GC-Transportes/${ref}/automacao/x/um arquivo.txt`), srv.pedidos.join('\n'));
+    assert.strictEqual(srv.pedidos.length, 3, 'um pedido por arquivo, sem tentar de novo');
+  } finally {
+    srv.http.close();
+    fs.rmSync(d.tmp, { recursive: true, force: true });
+  }
+});
+
+test('espelho: GitHub sem entregar arquivo para em 5 seguidos, nao apaga nada e completa na rodada seguinte', { skip: !ehWindows && 'so no Windows' }, async () => {
+  const d = montar();
+  const ref = 'cccccccccccccccccccccccccccccccccccccccc';
+  const srv = await servidorGitHub(d, ref);
+  try {
+    const arquivos = {};
+    for (let i = 0; i < 12; i++) arquivos[`lote/a${String(i).padStart(2, '0')}.txt`] = `conteudo ${i}`;
+    publicar(d, ref, arquivos);
+    fs.mkdirSync(path.join(d.raiz, 'lote'), { recursive: true });
+    fs.writeFileSync(path.join(d.raiz, 'lote', 'a00.txt'), 'versao velha');
+
+    srv.fora = true;
+    const s1 = await rodarAsync(d, ['-TesteRaw', srv.base]);
+    assert.match(s1, /nao entregou 5 arquivos seguidos: parei/);
+    assert.ok(srv.pedidos.length <= 5 * 3, `parou cedo (${srv.pedidos.length} pedidos)`);
+    assert.strictEqual((s1.match(/falhou /g) || []).length, 5, 'so as 5 primeiras falhas no registro');
+    assert.strictEqual(ler(d.raiz, 'lote', 'a00.txt'), 'versao velha', 'nada some quando o download falha');
+    assert.ok(!fs.readdirSync(path.join(d.raiz, 'lote')).some((n) => n.endsWith('.baixando')), 'sem arquivo pela metade');
+
+    srv.fora = false;
+    srv.pedidos.length = 0;
+    await rodarAsync(d, ['-TesteRaw', srv.base]); // sem -Completo: a rodada que falhou ficou pendente
+    for (let i = 0; i < 12; i++) assert.strictEqual(ler(d.raiz, 'lote', `a${String(i).padStart(2, '0')}.txt`), `conteudo ${i}`);
+  } finally {
+    srv.http.close();
     fs.rmSync(d.tmp, { recursive: true, force: true });
   }
 });
