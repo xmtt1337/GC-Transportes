@@ -1,6 +1,6 @@
 // ───── FECHAMENTO › REGRAS E CONFIGURAÇÕES ─────
 // Tudo que mexe no valor da quinzena num lugar só: PNR abertas (limite por usuário e regra
-// do valor fixo), exceções por entregador, polos da performance, valores fixos, sábado/
+// do valor fixo), exceções por entregador ou cidade, polos da performance, valores fixos, sábado/
 // domingo, Ticketlog, deslocamento e fonte dos extravios — e o histórico de cada mudança.
 // Valores fixos e sábado/domingo usam os editores de fechamento-criar.js (#cf-fixos e
 // #cf-regras moram nesta tela). Backend: /regras (modules/fechamento-transportadoras/regras.js).
@@ -8,6 +8,7 @@ const _RG_API = () => `${API}/admin/fechamento-transportadoras`;
 const _RG_MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 let _rgDados = null;
 let _rgEntregadores = null;
+let _rgCidadesPod = null;
 
 function _rgEsc(t) {
     return String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -146,7 +147,7 @@ function _rgCarregarPod() {
                 <th style="text-align:right">Good Pod</th><th style="text-align:right">Pacotes</th><th style="text-align:right">Desconto</th><th>Situação</th></tr></thead>
                 <tbody>${linhas.map(x => `<tr><td>${dia(x.semana_inicio)} a ${dia(x.semana_fim)}</td><td>${_rgEsc(x.usuario)}</td><td>${_rgEsc(x.cidade || "—")}</td>
                     <td class="num">${num(x.good)}%</td><td class="num">${x.pacotes}</td><td class="num">${x.valor ? "−" + num(x.valor) : "—"}</td>
-                    <td>${x.situacao === "desconta" ? "desconta" : `<span class="cft-aviso">${_rgEsc(x.situacao)}${(x.cidades_entrega || []).length ? " (entregou em " + _rgEsc(x.cidades_entrega.join(", ")) + ")" : ""}</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+                    <td>${x.situacao === "desconta" || /^exceção/.test(x.situacao) ? _rgEsc(x.situacao) : `<span class="cft-aviso">${_rgEsc(x.situacao)}${(x.cidades_entrega || []).length ? " (entregou em " + _rgEsc(x.cidades_entrega.join(", ")) + ")" : ""}</span>`}</td></tr>`).join("")}</tbody></table></div>`;
     }).catch(() => { el.innerHTML = `<div class="cft-erro">Erro ao carregar a conferência do POD.</div>`; });
 }
 
@@ -256,8 +257,8 @@ function _rgHtmlExcecoes(d) {
     const lista = d.excecoes || [];
     const tipos = d.tipos_excecao || {};
     return `<div class="cft-regras">
-        <div class="cft-pend-titulo" style="color:#e2e8f0">Exceções por entregador</div>
-        <div class="cft-ajuda" style="margin-bottom:8px">Regra que vale só pra um entregador, por cima das gerais. Início e fim são opcionais
+        <div class="cft-pend-titulo" style="color:#e2e8f0">Exceções</div>
+        <div class="cft-ajuda" style="margin-bottom:8px">Regra que vale só pra um entregador ou uma cidade, por cima das gerais. Início e fim são opcionais
             (sem data = vale sempre). "Limite de PNR próprio": só cai quando passar desse número no dia — sem fixo conta por usuário;
             com fixo soma os usuários, no lugar do % das baixas.</div>
         ${lista.length ? `<div class="cft-tabela-wrap"><table class="cft-tabela"><tbody>${lista.map(e => `<tr>
@@ -267,9 +268,10 @@ function _rgHtmlExcecoes(d) {
                 onclick="event.preventDefault();_rgRemoverExcecao(${Number(e.id)})">remover</a></td>
         </tr>`).join("")}</tbody></table></div>` : `<div class="cft-ajuda" style="margin-bottom:8px">Nenhuma exceção.</div>`}
         <datalist id="rg-entregadores">${(_rgEntregadores || []).map(n => `<option value="${_rgEsc(n)}">`).join("")}</datalist>
+        <datalist id="rg-cidades-pod">${(_rgCidadesPod || []).map(n => `<option value="${_rgEsc(n)}">`).join("")}</datalist>
         <div class="cft-barra" style="margin:8px 0 0;flex-wrap:wrap">
             <input class="cft-input" id="rg-exc-entregador" list="rg-entregadores" placeholder="Entregador..." style="width:300px;flex:0 0 auto;margin:0"
-                onfocus="_rgGarantirEntregadores()">
+                onfocus="_rgGarantirListaExcecao()">
             <select class="fech-select" id="rg-exc-tipo" onchange="_rgTipoExcecao()">${Object.entries(tipos).map(([k, t]) =>
                 `<option value="${_rgEsc(k)}">${_rgEsc(t.nome)}</option>`).join("")}</select>
             <input class="cft-input" id="rg-exc-valor" placeholder="mais de quantas" inputmode="numeric" style="width:130px;flex:0 0 auto;margin:0;display:none">
@@ -281,10 +283,36 @@ function _rgHtmlExcecoes(d) {
     </div>`;
 }
 
+function _rgTipoAtual() {
+    const tipo = (document.getElementById("rg-exc-tipo") || {}).value;
+    return ((_rgDados || {}).tipos_excecao || {})[tipo] || {};
+}
+
 function _rgTipoExcecao() {
-    const tipo = document.getElementById("rg-exc-tipo").value;
-    const t = ((_rgDados || {}).tipos_excecao || {})[tipo] || {};
+    const t = _rgTipoAtual();
     document.getElementById("rg-exc-valor").style.display = t.comValor ? "" : "none";
+    // "POD não desconta (cidade)": o mesmo campo escolhe na lista de cidades.
+    const campo = document.getElementById("rg-exc-entregador");
+    const lista = t.alvo === "cidade" ? "rg-cidades-pod" : "rg-entregadores";
+    if (campo.getAttribute("list") !== lista) { campo.value = ""; campo.setAttribute("list", lista); }
+    campo.placeholder = t.alvo === "cidade" ? "Cidade..." : "Entregador...";
+    _rgGarantirListaExcecao();
+}
+
+function _rgGarantirListaExcecao() {
+    if (_rgTipoAtual().alvo === "cidade") _rgGarantirCidadesPod();
+    else _rgGarantirEntregadores();
+}
+
+function _rgGarantirCidadesPod() {
+    if (_rgCidadesPod) return;
+    fetch(`${_RG_API()}/regras/cidades-pod`, { headers: _rgHeaders() })
+    .then(r => r.json())
+    .then(d => {
+        _rgCidadesPod = d.cidades || [];
+        const dl = document.getElementById("rg-cidades-pod");
+        if (dl) dl.innerHTML = _rgCidadesPod.map(n => `<option value="${_rgEsc(n)}">`).join("");
+    }).catch(() => {});
 }
 
 function _rgGarantirEntregadores() {
@@ -300,7 +328,9 @@ function _rgGarantirEntregadores() {
 
 function _rgAdicionarExcecao(btn) {
     const v = (id) => document.getElementById(id).value.trim();
-    _rgPost("regras/excecoes", "POST", { ..._rgPeriodo(), entregador: v("rg-exc-entregador"), tipo: v("rg-exc-tipo"), valor: v("rg-exc-valor"),
+    const porCidade = _rgTipoAtual().alvo === "cidade";
+    _rgPost("regras/excecoes", "POST", { ..._rgPeriodo(), entregador: porCidade ? "" : v("rg-exc-entregador"),
+        cidade: porCidade ? v("rg-exc-entregador") : "", tipo: v("rg-exc-tipo"), valor: v("rg-exc-valor"),
         inicio: v("rg-exc-inicio"), fim: v("rg-exc-fim"), observacao: v("rg-exc-obs") }, "Exceção adicionada — quinzena recalculada.", btn);
 }
 

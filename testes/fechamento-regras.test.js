@@ -21,7 +21,8 @@ const DADOS = {
 
 function carregar(user) {
     const els = new Map();
-    const el = (id) => { if (!els.has(id)) els.set(id, { id, innerHTML: "", value: "", checked: false, style: {} }); return els.get(id); };
+    const el = (id) => { if (!els.has(id)) els.set(id, { id, innerHTML: "", value: "", checked: false, style: {}, attrs: {},
+        getAttribute(k) { return this.attrs[k] ?? null; }, setAttribute(k, v) { this.attrs[k] = String(v); } }); return els.get(id); };
     const ctx = { console, API: "", token: "t", fetch: async () => ({ json: async () => ctx.podResposta || { linhas: [] } }), window: { _gcUser: user || { role: "gestor" } }, document: { getElementById: el, querySelectorAll: () => [] } };
     vm.createContext(ctx);
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", "fechamento-regras.js"), "utf8") + "\n;this._set = (d) => { _rgDados = d; };", ctx);
@@ -92,3 +93,48 @@ test("POD: valores atuais e conferência, com o que não casou em destaque", asy
     assert.match(conf, /cft-aviso">sem entrega nessa cidade \(entregou em Vila C\)/);
 });
 
+const TIPOS_POD = { ...DADOS.tipos_excecao,
+    pod_nao_conta: { nome: "POD não desconta (entregador)", comValor: false, pod: true },
+    pod_cidade: { nome: "POD não desconta (cidade)", comValor: false, pod: true, alvo: "cidade" } };
+
+test("exceção 'POD não desconta (cidade)': o campo vira lista de cidades e manda a cidade", async () => {
+    const { ctx, el } = carregar();
+    const chamadas = [];
+    ctx.fetch = async (url, op) => { chamadas.push({ url, op });
+        return { ok: true, json: async () => (/cidades-pod/.test(url) ? { cidades: ["Vila Alta", "Morro"] } : { linhas: [] }) }; };
+    ctx._set({ ...DADOS, tipos_excecao: TIPOS_POD });
+    ctx._rgRender();
+    const html = el("rg-conteudo").innerHTML;
+    assert.match(html, />Exceções</);
+    assert.match(html, /<option value="pod_cidade">POD não desconta \(cidade\)<\/option>/);
+    const campo = el("rg-exc-entregador");
+    campo.setAttribute("list", "rg-entregadores");
+    campo.value = "Fulano de Teste - Vila";
+    el("rg-exc-tipo").value = "pod_cidade";
+    ctx._rgTipoExcecao();
+    assert.deepStrictEqual([campo.getAttribute("list"), campo.placeholder, campo.value], ["rg-cidades-pod", "Cidade...", ""], "troca a lista e limpa o entregador");
+    await new Promise(r => setImmediate(r));
+    assert.match(el("rg-cidades-pod").innerHTML, /<option value="Vila Alta">/);
+    campo.value = "Vila Alta";
+    await ctx._rgAdicionarExcecao(null);
+    const post = chamadas.find((c) => c.op && c.op.method === "POST");
+    const corpo = JSON.parse(post.op.body);
+    assert.match(post.url, /regras\/excecoes$/);
+    assert.deepStrictEqual([corpo.tipo, corpo.cidade, corpo.entregador], ["pod_cidade", "Vila Alta", ""]);
+    el("rg-exc-tipo").value = "pod_nao_conta";
+    ctx._rgTipoExcecao();
+    assert.deepStrictEqual([campo.getAttribute("list"), campo.placeholder], ["rg-entregadores", "Entregador..."]);
+});
+
+test("conferência do POD: exceção aparece em texto normal, sem destaque", async () => {
+    const { ctx, el } = carregar();
+    ctx.podResposta = { linhas: [
+        { semana_inicio: "2026-11-02", semana_fim: "2026-11-08", usuario: "login.um", cidade: "Vila A", good: 70, pacotes: 0, valor: 0, situacao: "exceção (cidade)" }] };
+    ctx._set({ ...DADOS, tipos_excecao: TIPOS_POD, pod: { limite_pct: 80, desconto_pacote: 0.2, inicio_performance: "2026-10-16", inicio_fixo: "2026-11-01" } });
+    ctx._rgRender();
+    await new Promise(r => setImmediate(r));
+    await new Promise(r => setImmediate(r));
+    const conf = el("rg-pod-conf").innerHTML;
+    assert.match(conf, /<td>exceção \(cidade\)<\/td>/);
+    assert.doesNotMatch(conf, /cft-aviso">exceção/);
+});
