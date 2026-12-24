@@ -84,8 +84,8 @@ function _fxRender() {
             <div class="cft-kpi"><div class="cft-kpi-valor${t.sem_fechamento.entregadores ? " cft-aviso" : ""}">${t.sem_fechamento.entregadores} · ${_fxNum(t.sem_fechamento.total)}</div><div class="cft-kpi-rotulo">Sem fechamento na quinzena</div></div>
             <div class="cft-kpi"><div class="cft-kpi-valor${t.sem_conversao.entregadores ? " cft-aviso" : ""}">${t.sem_conversao.entregadores} · ${_fxNum(t.sem_conversao.total)}</div><div class="cft-kpi-rotulo">Responsável sem entregador</div></div>
         </div>
-        <div class="cft-ajuda" style="margin-bottom:10px">Extravios com "Data desconto" desta quinzena: <b style="color:#cbd5e1">${_fxEsc(d.codigo_quinzena)}</b>.
-            Código sem ano ("Q1Jan") vale pela data do extravio — sem data, por quando entrou no sistema; escrito com o ano ("Q1Jan/2027"), não tem dúvida.
+        <div class="cft-ajuda" style="margin-bottom:10px">Extravios com "Data desconto" desta quinzena (<b style="color:#cbd5e1">${_fxEsc(d.codigo_quinzena)}</b>) e "SIM" em "Para desconto".
+            Código sem ano ("Q1Jan") é a quinzena de quando foi escrito (Q1Jan escrito em dezembro = janeiro que vem); a data do extravio não conta.
             O desconto entra no Resumo da Quinzena de quem tem fechamento.
             <a href="#" class="cft-ordem" style="color:#60a5fa" onclick="event.preventDefault();_fxAbrirFonte()">Fonte: planilha e aba</a>
             ${_fxHtmlCopia(d.copia)}
