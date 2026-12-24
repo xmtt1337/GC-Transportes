@@ -1,6 +1,6 @@
 // ───── TELA GERADOR DE FATURAS (Financeiro) ─────
-// Lote: PO + planilha (operação | prefeitura nfse | cnpj tomador | Total).
-// Sai uma fatura por linha com prefeitura nfse = "Fatura"; o backend lê a
+// Lote: PO + planilha (operação | Fatura/NF | cnpj tomador | Valor).
+// Sai uma fatura por linha com Fatura/NF = "Fatura"; o backend lê a
 // planilha e acha o endereço de cada CNPJ, aqui só mostramos a prévia.
 //
 // A planilha da PO tem ~100 filiais da SHPX. Por isso tudo que demora é
@@ -104,7 +104,7 @@ function _fatLimparPlanilha() {
     document.getElementById("fat-previa").style.display = "none";
     document.getElementById("fat-previa-tbody").innerHTML = "";
     document.getElementById("fat-sub").innerText =
-        "Colunas: operação · prefeitura nfse · cnpj tomador · Total — só entram as linhas com prefeitura nfse = Fatura";
+        "Colunas: operação · Fatura/NF · cnpj tomador · Valor — só entram as linhas com Fatura/NF = Fatura";
     _fatProgresso(null);
     const btn = document.getElementById("fat-gerar-btn");
     btn.disabled = true;
@@ -282,11 +282,11 @@ function _fatRenderPrevia() {
             <td>${endereco}${aviso}</td>
             <td class="pag-valor">${moedaJS(it.valor)}</td>
         </tr>`;
-    }).join("") || `<tr><td colspan="5" style="color:#8494a9">Nenhuma linha com prefeitura nfse = Fatura.</td></tr>`;
+    }).join("") || `<tr><td colspan="5" style="color:#8494a9">Nenhuma linha com Fatura/NF = Fatura.</td></tr>`;
 
     const total = itens.reduce((s, it) => s + it.valor, 0);
     const partes = [`${itens.length} fatura(s) · total ${moedaJS(total)}`];
-    if (ignoradas) partes.push(`${ignoradas} linha(s) de outra prefeitura ignorada(s)`);
+    if (ignoradas) partes.push(`${ignoradas} linha(s) de NF ignorada(s)`);
     document.getElementById("fat-previa-rodape").innerText = partes.join(" · ");
 
     const pendentes = itens.filter(it => it.pendente).length;
