@@ -186,7 +186,7 @@ function _rqRender() {
             <thead id="rq-thead"></thead><tbody id="rq-tbody"></tbody><tfoot id="rq-tfoot"></tfoot>
         </table></div>
         <div class="cft-ajuda" style="margin-top:6px">Valor de cada transportadora = soma do "Valor motorista" dos pacotes (Shopee já pela performance consolidada).
-            Líquido = bruto + acréscimos + deslocamento + viagem − Ticketlog − extravios − descontos. Extravios: planilha de extravios, linhas com "Data desconto" desta quinzena (${_rqEsc(d.codigo_quinzena || "")}) e "SIM" em "Para desconto".
+            Líquido = bruto + acréscimos + deslocamento + viagem − Ticketlog − extravios − descontos. Extravios: planilha de extravios, linhas com "Data desconto" desta quinzena (${_rqEsc(d.codigo_quinzena || "")})${d.extravios_regra_nova === false ? ', pela regra até a Q1 Nov/2026 (data do extravio, sem olhar o "Para desconto")' : ' e "SIM" em "Para desconto"'}.
             Acréscimos e descontos: Fechamento › Acréscimos e Descontos. Deslocamento: Fechamento › Deslocamentos. Viagem: as aprovadas em Fechamento › Viagens. Clique no título da coluna pra ordenar.</div>
         </div>
         <div id="rq-painel-performance" style="display:none"></div>
