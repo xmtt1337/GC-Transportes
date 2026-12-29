@@ -27,6 +27,17 @@
     location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 }());
 </script>
+<script>
+// ───── ENDEREÇO SEM ".html" ─────
+// O GitHub Pages entrega esta página também sem o ".html" (xmtt.com.br/redefinir-senha), e é
+// esse endereço que fica na barra. Só nos hosts de produção: no Live Server o endereço sem
+// ".html" não abre, e o F5 daria erro.
+(function () {
+    var hosts = ["xmtt.com.br", "www.xmtt.com.br", "xmtt1337.github.io"];
+    if (hosts.indexOf(location.hostname) < 0 || !/\.html$/.test(location.pathname)) return;
+    history.replaceState(null, "", location.pathname.replace(/\.html$/, "") + location.search + location.hash);
+}());
+</script>
 
 <title>Redefinir senha · XMTT Systems</title>
 <meta name="robots" content="noindex, nofollow">

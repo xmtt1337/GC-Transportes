@@ -61,6 +61,11 @@ if (_BASE) {
         var resto = params.toString();
         history.replaceState(null, "", location.pathname + (resto ? "?" + resto : "") + location.hash);
     }
+    // O login manda pra "index.html" (é o que abre também no Live Server): na barra fica só
+    // o domínio, sem o ".html".
+    if (location.pathname === _BASE + "index.html") {
+        history.replaceState(null, "", _BASE + location.search + location.hash);
+    }
 }
 </script>
 <title>XMTT Systems</title>
@@ -5134,7 +5139,7 @@ if (_BASE) {
     </div>
 </div>
 
-<script src="js/core.js?v=20261229a"></script>
+<script src="js/core.js?v=20261229b"></script>
 <script src="js/anos.js?v=20261222a"></script>
 <script src="js/col-filtro.js?v=20261016c"></script>
 <script src="js/router.js?v=20261229a"></script>

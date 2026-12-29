@@ -206,13 +206,27 @@ async function _gcChecarSessao() {
 setInterval(_gcChecarSessao, 5 * 60 * 1000);
 _gcChecarSessao();
 
+// O /perfil pode voltar antes de o navegador terminar de carregar os scripts de baixo deste
+// (aba nova, cache vencido): aí montar o menu ou abrir a tela da URL chamava uma função que
+// ainda não existia. Era o "clique com a rodinha abre a aba nova no login".
+function _gcPaginaCarregada() {
+    if (typeof document === "undefined" || document.readyState !== "loading") return Promise.resolve();
+    return new Promise(ok => document.addEventListener("DOMContentLoaded", () => ok(), { once: true }));
+}
+
+// O /perfil respondeu com a pessoa: a sessão está boa. Daí em diante, um erro é de tela
+// (JavaScript), não de sessão, e não pode deslogar nem apagar o token de todas as abas.
+let _gcPerfilOk = false;
+
 fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
 .then(res => { if (!res.ok) throw new Error(); return res.json(); })
+.then(data => _gcPaginaCarregada().then(() => data))
 .then(data => {
     const username    = data.usuario.username;
     const name        = data.usuario.name;
     const displayName = name || username;
     const role        = data.usuario.role;
+    _gcPerfilOk = true;
 
     // antecipa_fora_prazo: liberação do dev pra pedir antecipação depois da data limite.
     window._gcUser = { name, username, displayName, role, antecipaForaPrazo: !!data.usuario.antecipa_fora_prazo };
@@ -475,10 +489,12 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
     if (typeof _rotaAbrirAtual === "function") _rotaAbrirAtual();
 
 })
-.catch(() => {
+.catch((erro) => {
     // A sessão caiu e _gcForcarSaida já cuidou (login, ou de volta pra conta do dev): não faz
     // de novo. Na conta de outra pessoa, apagar o token aqui tiraria o dev de todas as abas.
     if (_gcSaindo) return;
+    // Sessão boa, erro ao montar a página: fica logado e o erro vai pro console.
+    if (_gcPerfilOk) { console.error("Erro ao montar a página:", erro); return; }
     // Na conta de outra pessoa (js/entrar-como.js), o que falhou foi a entrada: volta pra conta
     // do dev, sem mexer no token dele.
     if (gcEstaComo()) {

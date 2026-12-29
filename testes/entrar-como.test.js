@@ -236,10 +236,12 @@ test("as três listas (Entregadores, Motoristas, Usuários) oferecem o item, e o
 
 test("core.js: /perfil falhando na conta da pessoa volta pra conta do dev, sem apagar o token dele", () => {
     const ini = CORE.indexOf('fetch(API + "/perfil"');
-    const trecho = CORE.slice(CORE.indexOf(".catch(() => {", ini), CORE.indexOf("// ───── CARREGANDO", ini));
+    const trecho = CORE.slice(CORE.indexOf(".catch((erro) => {", ini), CORE.indexOf("// ───── CARREGANDO", ini));
     assert.ok(trecho.length > 0, "o .catch do /perfil não foi achado");
     const ctx = {
         _gcSaindo: false,
+        _gcPerfilOk: false,
+        console,
         sessionStorage: armazem({ gc_token_como: TOKEN_COMO }),
         localStorage: armazem({ token: TOKEN_DEV }),
         window: { location: { recarregou: 0, href: "", reload() { this.recarregou++; } } },
