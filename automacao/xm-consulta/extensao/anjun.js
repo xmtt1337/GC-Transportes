@@ -6,9 +6,38 @@
 //
 // O token e o que o proprio site usa, lido no momento em que ele chama a API.
 // Nao fica guardado em lugar nenhum alem desta pagina.
+//
+// Em 29/12/2026 a Anjun trocou /admin/package/... por /supplier/package/... ("Resource not found"
+// no endereco velho): comRotaViva tenta /supplier/, depois /admin/, e lembra qual respondeu.
 
 (() => {
   const CAMPOS = ['receiveName', 'receiveMobile', 'receivePhone'];
+  const PREFIXOS_ANJUN = ['/supplier/', '/admin/'];
+
+  /**
+   * Envolve post(rota, corpo): rota /admin/... ou /supplier/... tenta os dois comecos (primeiro o
+   * que ja respondeu para essa rota, depois /supplier/, depois /admin/). So "Resource not found"
+   * (rota que nao existe) passa para o proximo; qualquer outra recusa sobe na hora.
+   */
+  function comRotaViva(chamar, memoria = {}) {
+    return async (rota, ...resto) => {
+      const fim = String(rota).replace(/^\/(?:admin|supplier)\//, '');
+      if (fim === rota) return chamar(rota, ...resto);
+      const chave = fim.split('?')[0];
+      let ultimo;
+      for (const p of [...new Set([memoria[chave], ...PREFIXOS_ANJUN].filter(Boolean))]) {
+        try {
+          const r = await chamar(p + fim, ...resto);
+          memoria[chave] = p;
+          return r;
+        } catch (e) {
+          if (!/resource not found/i.test(`${(e && e.msgAnjun) || ''} ${(e && e.message) || ''}`)) throw e;
+          ultimo = e;
+        }
+      }
+      throw ultimo;
+    };
+  }
 
   function campoCifrado(v) {
     return v.startsWith('{$') ? v : `{$${v}$}`;
@@ -16,7 +45,7 @@
 
   function criarConsulta(post) {
     return async function consultar(codigo) {
-      const p = await post('/admin/package/packageInfoLimit', { waybillNumber: codigo });
+      const p = await post('/supplier/package/packageInfoLimit', { waybillNumber: codigo });
       if (!p) return { status: 'nao encontrado', nome: '', telefone: '' };
 
       const data = {};
@@ -50,7 +79,7 @@
   }
 
   if (typeof module !== 'undefined') {
-    module.exports = { criarConsulta, criarPost };
+    module.exports = { criarConsulta, criarPost, comRotaViva };
     return;
   }
 
@@ -62,7 +91,7 @@
     return original.apply(this, arguments);
   };
 
-  const consultar = criarConsulta(criarPost(() => headers, (...a) => window.fetch(...a)));
+  const consultar = criarConsulta(comRotaViva(criarPost(() => headers, (...a) => window.fetch(...a))));
 
   async function atender(pedido) {
     if (pedido.tipo === 'status') return { pronto: !!headers.token };

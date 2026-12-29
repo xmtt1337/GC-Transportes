@@ -4,7 +4,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { corpoDaBusca, enxugar, buscarDia, hojeSP } = require('../extensao/anjun/anjun.js');
+const { corpoDaBusca, enxugar, buscarDia, hojeSP, comRotaViva } = require('../extensao/anjun/anjun.js');
 
 test('a busca e a da tela: entrada no ponto do dia inteiro, pagina e tamanho', () => {
   const c = corpoDaBusca('2026-01-02', 3, 200);
@@ -54,4 +54,21 @@ test('buscarDia com dia vazio faz uma chamada so', async () => {
 
 test('hojeSP usa o dia de Sao Paulo', () => {
   assert.strictEqual(hojeSP(new Date('2026-01-02T02:30:00Z')), '2026-01-01');
+});
+
+test('comRotaViva: a Anjun trocou /admin por /supplier; tenta os dois e não insiste em outra recusa', async () => {
+  const naoExiste = () => Object.assign(new Error('A Anjun recusou a busca (Resource not found).'), { msgAnjun: 'Resource not found' });
+  const chamadas = [];
+  const post = comRotaViva(async (rota) => { chamadas.push(rota); if (rota.startsWith('/admin/')) throw naoExiste(); return { records: [], total: 0 }; });
+  assert.deepStrictEqual(await post('/admin/package/pageQuery', {}), { records: [], total: 0 });
+  assert.deepStrictEqual(chamadas, ['/supplier/package/pageQuery']);
+  chamadas.length = 0;
+  const velho = comRotaViva(async (rota) => { chamadas.push(rota); if (rota.startsWith('/supplier/')) throw naoExiste(); return 1; });
+  await velho('/supplier/package/pageQuery', {});
+  await velho('/supplier/package/pageQuery', {});
+  assert.deepStrictEqual(chamadas, ['/supplier/package/pageQuery', '/admin/package/pageQuery', '/admin/package/pageQuery']);
+  chamadas.length = 0;
+  const outra = comRotaViva(async (rota) => { chamadas.push(rota); throw new Error('A Anjun recusou a busca (token inválido).'); });
+  await assert.rejects(outra('/supplier/package/pageQuery', {}), /token/);
+  assert.deepStrictEqual(chamadas, ['/supplier/package/pageQuery']);
 });

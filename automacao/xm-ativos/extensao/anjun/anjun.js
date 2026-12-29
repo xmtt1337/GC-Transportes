@@ -1,20 +1,23 @@
 // XM - Ativos na Anjun, no mundo da pagina (newsupplier.anjunexpress.com). As mesmas chamadas das
 // telas do portal:
-//   buscar   POST /admin/package/pageQuery: a busca da Consulta de pacotes pelos waybills (sem
+//   buscar   POST /supplier/package/pageQuery: a busca da Consulta de pacotes pelos waybills (sem
 //            dado sensivel): Cliente, Comerciante (a loja, que vira o Remetente) e status. Diz se
 //            o pedido esta nesta conta.
-//   revelar  POST /admin/package/packageInfoLimit {waybillNumber} traz nome e telefones
+//   revelar  POST /supplier/package/packageInfoLimit {waybillNumber} traz nome e telefones
 //            criptografados; POST /user/sensitive/viewPlaintext abre so esses (o "Visualizar
 //            Informacoes Sensiveis" da tela). Igual a XM - Consultas de telefone.
 //
 // O token e o que o proprio site usa, lido quando ele chama a API (setRequestHeader). Fica so
 // nesta pagina. O pedido sai pelo XMLHttpRequest da propria pagina. Se a Anjun recusar, para.
 // Canal de mensagens proprio ("xmAtivosAnjun").
+// Em 29/12/2026 a Anjun trocou /admin/package/... por /supplier/package/... ("Resource not found"
+// no endereco velho): comRotaViva tenta /supplier/, depois /admin/, e lembra qual respondeu.
 
 (() => {
   const CANAL = 'xmAtivosAnjun';
-  const ROTA_BUSCA = '/admin/package/pageQuery';
-  const ROTA_PACOTE = '/admin/package/packageInfoLimit';
+  const ROTA_BUSCA = '/supplier/package/pageQuery';
+  const ROTA_PACOTE = '/supplier/package/packageInfoLimit';
+  const PREFIXOS_ANJUN = ['/supplier/', '/admin/'];
   const ROTA_ABRIR = '/user/sensitive/viewPlaintext';
   const POR_BUSCA = 100;
   const PAUSA_BUSCA_MS = 400;
@@ -22,6 +25,31 @@
   const HEADERS_DO_SITE = ['token', 'accept-language'];
 
   const dormirPadrao = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  /**
+   * Envolve post(rota, corpo): rota /admin/... ou /supplier/... tenta os dois comecos (primeiro o
+   * que ja respondeu para essa rota, depois /supplier/, depois /admin/). So "Resource not found"
+   * (rota que nao existe) passa para o proximo; qualquer outra recusa sobe na hora.
+   */
+  function comRotaViva(chamar, memoria = {}) {
+    return async (rota, ...resto) => {
+      const fim = String(rota).replace(/^\/(?:admin|supplier)\//, '');
+      if (fim === rota) return chamar(rota, ...resto);
+      const chave = fim.split('?')[0];
+      let ultimo;
+      for (const p of [...new Set([memoria[chave], ...PREFIXOS_ANJUN].filter(Boolean))]) {
+        try {
+          const r = await chamar(p + fim, ...resto);
+          memoria[chave] = p;
+          return r;
+        } catch (e) {
+          if (!/resource not found/i.test(`${(e && e.msgAnjun) || ''} ${(e && e.message) || ''}`)) throw e;
+          ultimo = e;
+        }
+      }
+      throw ultimo;
+    };
+  }
 
   /** Corpo da Consulta de pacotes por waybill (o mesmo da tela, sem filtro de data). */
   function corpoDaBusca(codigos) {
@@ -92,7 +120,7 @@
   }
 
   if (typeof module !== 'undefined') {
-    module.exports = { corpoDaBusca, buscarPedidos, revelar, lerResposta, CANAL, POR_BUSCA };
+    module.exports = { corpoDaBusca, buscarPedidos, revelar, lerResposta, comRotaViva, CANAL, POR_BUSCA };
     return;
   }
 
@@ -104,7 +132,7 @@
     return original.apply(this, arguments);
   };
 
-  const post = (url, corpo) => new Promise((resolve, reject) => {
+  const postDireto = (url, corpo) => new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', url);
     xhr.setRequestHeader('Accept', 'application/json, text/plain, */*');
@@ -116,6 +144,7 @@
     xhr.onerror = () => reject(new Error('A Anjun não respondeu.'));
     xhr.send(JSON.stringify(corpo));
   });
+  const post = comRotaViva(postDireto);
 
   const responder = (dados) => window.postMessage({ [CANAL]: 'resposta', ...dados }, window.location.origin);
   const ouvir = (tipo, f) => window.addEventListener('message', async (e) => {

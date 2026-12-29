@@ -4,7 +4,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { criarConsulta, criarPost } = require('../extensao/anjun.js');
+const { criarConsulta, criarPost, comRotaViva } = require('../extensao/anjun.js');
 
 function postFalso(respostas) {
   const chamadas = [];
@@ -33,7 +33,7 @@ test('pede packageInfoLimit e abre so nome e telefones', async () => {
 
   assert.deepStrictEqual(r, { status: 'Pacote com problemas', nome: 'Fulano de Tal', telefone: '49900000000' });
   assert.deepStrictEqual(chamadas[0], {
-    url: '/admin/package/packageInfoLimit',
+    url: '/supplier/package/packageInfoLimit',
     corpo: { waybillNumber: 'AJ100000000000001' },
   });
   assert.deepStrictEqual(chamadas[1].corpo, { data: { field0: '{$nome$}', field1: '{$celular$}' } });
@@ -70,4 +70,22 @@ test('post manda o token do site e recusa code diferente de 200', async () => {
   const html = criarPost(() => ({}), async () => (
     { ok: false, status: 502, json: async () => { throw new Error('html'); } }));
   await assert.rejects(html('/x', {}), /HTTP 502/);
+});
+
+test('comRotaViva: a Anjun trocou /admin por /supplier; tenta os dois e não insiste em outra recusa', async () => {
+  const chamadas = [];
+  const naoExiste = () => new Error('A Anjun recusou (HTTP 200, code 500): Resource not found');
+  const post = comRotaViva(async (url) => { chamadas.push(url); if (url.startsWith('/admin/')) throw naoExiste(); return pacote; });
+  const r = await criarConsulta(async (url, corpo) => (url.endsWith('viewPlaintext') ? { field0: 'Fulano de Tal', field1: '49900000000' } : post(url, corpo)))('AJ100000000000001');
+  assert.strictEqual(r.nome, 'Fulano de Tal');
+  assert.deepStrictEqual(chamadas, ['/supplier/package/packageInfoLimit']);
+  chamadas.length = 0;
+  const velho = comRotaViva(async (url) => { chamadas.push(url); if (url.startsWith('/supplier/')) throw naoExiste(); return 1; });
+  await velho('/supplier/package/packageInfoLimit', {});
+  await velho('/supplier/package/packageInfoLimit', {});
+  assert.deepStrictEqual(chamadas, ['/supplier/package/packageInfoLimit', '/admin/package/packageInfoLimit', '/admin/package/packageInfoLimit']);
+  chamadas.length = 0;
+  const outra = comRotaViva(async (url) => { chamadas.push(url); throw new Error('A Anjun recusou (HTTP 401, code 401): token expirado'); });
+  await assert.rejects(outra('/supplier/package/packageInfoLimit', {}), /token/);
+  assert.deepStrictEqual(chamadas, ['/supplier/package/packageInfoLimit']);
 });

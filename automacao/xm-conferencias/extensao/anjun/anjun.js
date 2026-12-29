@@ -2,16 +2,44 @@
 // XM - Operacao (de onde veio), com canal proprio ("xmConfAnjun").
 //
 // "Conferir agora" faz a MESMA busca da tela Consulta de pacotes com "Tempo de entrada no
-// ponto" = hoje (/admin/package/pageQuery, searchTimeType 1, storageStartTime/EndTime), pagina
+// ponto" = hoje (/supplier/package/pageQuery, searchTimeType 1, storageStartTime/EndTime), pagina
 // por pagina, e devolve so o que a conferencia usa: waybill, entregador, cidade, ponto, entrada
 // no ponto, cliente, valor declarado e status. Nome, telefone e endereco do destinatario nao
 // saem desta pagina.
 //
 // O token e o que o proprio site usa, lido quando ele chama a API (setRequestHeader). Fica so
 // nesta pagina: nao vai para o storage, para o fundo.js nem para o sistema.
+// Em 29/12/2026 a Anjun trocou /admin/package/... por /supplier/package/... ("Resource not found"
+// no endereco velho): comRotaViva tenta /supplier/, depois /admin/, e lembra qual respondeu.
 
 (() => {
-  const ROTA = '/admin/package/pageQuery';
+  const ROTA = '/supplier/package/pageQuery';
+  const PREFIXOS_ANJUN = ['/supplier/', '/admin/'];
+
+  /**
+   * Envolve chamar(rota, ...): rota /admin/... ou /supplier/... tenta os dois comecos (primeiro o
+   * que ja respondeu para essa rota, depois /supplier/, depois /admin/). So "Resource not found"
+   * (rota que nao existe) passa para o proximo; qualquer outra recusa sobe na hora.
+   */
+  function comRotaViva(chamar, memoria = {}) {
+    return async (rota, ...resto) => {
+      const fim = String(rota).replace(/^\/(?:admin|supplier)\//, '');
+      if (fim === rota) return chamar(rota, ...resto);
+      const chave = fim.split('?')[0];
+      let ultimo;
+      for (const p of [...new Set([memoria[chave], ...PREFIXOS_ANJUN].filter(Boolean))]) {
+        try {
+          const r = await chamar(p + fim, ...resto);
+          memoria[chave] = p;
+          return r;
+        } catch (e) {
+          if (!/resource not found/i.test(`${(e && e.msgAnjun) || ''} ${(e && e.message) || ''}`)) throw e;
+          ultimo = e;
+        }
+      }
+      throw ultimo;
+    };
+  }
   const POR_PAGINA = 200;
   const MAX_PAGINAS = 150;
   const PAUSA_MS = 250;
@@ -71,7 +99,7 @@
   }
 
   if (typeof module !== 'undefined') {
-    module.exports = { corpoDaBusca, enxugar, buscarDia, hojeSP, dois, CANAL: 'xmConfAnjun' };
+    module.exports = { corpoDaBusca, enxugar, buscarDia, hojeSP, dois, comRotaViva, CANAL: 'xmConfAnjun' };
     return;
   }
 
@@ -83,18 +111,22 @@
     return original.apply(this, arguments);
   };
 
-  async function post(corpo) {
-    const r = await window.fetch(ROTA, {
+  async function postEm(rota, corpo) {
+    const r = await window.fetch(rota, {
       method: 'POST',
       headers: { ...headers, accept: 'application/json, text/plain, */*', 'content-type': 'application/json' },
       body: JSON.stringify(corpo),
     });
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || j.code !== 200) {
-      throw new Error(`A Anjun recusou a busca (${(j && j.msg) || `HTTP ${r.status}`}). Dê F5 no portal e tente de novo.`);
+      const e = new Error(`A Anjun recusou a busca (${(j && j.msg) || `HTTP ${r.status}`}). Dê F5 no portal e tente de novo.`);
+      e.msgAnjun = (j && j.msg) || '';
+      throw e;
     }
     return j.data;
   }
+  const postViva = comRotaViva(postEm);
+  const post = (corpo) => postViva(ROTA, corpo);
 
   const CANAL = 'xmConfAnjun';
   const responder = (dados) => window.postMessage({ [CANAL]: 'resposta', ...dados }, window.location.origin);

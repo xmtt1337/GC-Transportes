@@ -68,7 +68,7 @@ test('buscarPedidos: a Consulta de pacotes por waybill, em partes; cliente, come
   const codigos = Array.from({ length: A.POR_BUSCA + 1 }, (_, i) => `AJ${String(i).padStart(13, '0')}`);
   const r = await A.buscarPedidos(post, codigos, () => {}, async () => {});
   assert.strictEqual(corpos.length, 2);
-  assert.ok(corpos.every(([rota]) => rota === '/admin/package/pageQuery'));
+  assert.ok(corpos.every(([rota]) => rota === '/supplier/package/pageQuery'));
   const p = corpos[0][1].params;
   assert.strictEqual(p.type, 0);
   assert.strictEqual(p.waybillNumberList.length, A.POR_BUSCA);
@@ -83,12 +83,12 @@ test('revelar: packageInfoLimit + viewPlaintext só com nome e telefones (nada d
   const chamadas = [];
   const post = async (rota, corpo) => {
     chamadas.push([rota, corpo]);
-    if (rota === '/admin/package/packageInfoLimit') return { receiveName: '{$n$}', receiveMobile: 'm', receivePhone: '', receiveAddress: '{$a$}', customerName: 'temud2d', merchantName: 'Loja Teste' };
+    if (rota === '/supplier/package/packageInfoLimit') return { receiveName: '{$n$}', receiveMobile: 'm', receivePhone: '', receiveAddress: '{$a$}', customerName: 'temud2d', merchantName: 'Loja Teste' };
     return { field0: 'Pessoa Teste', field1: '49999990000' };
   };
   const r = await A.revelar(post, 'AJ0000000000001');
   assert.deepStrictEqual(r, { nome: 'Pessoa Teste', telefone: '49999990000', cliente: 'temud2d', comerciante: 'Loja Teste' });
-  assert.deepStrictEqual(chamadas[0], ['/admin/package/packageInfoLimit', { waybillNumber: 'AJ0000000000001' }]);
+  assert.deepStrictEqual(chamadas[0], ['/supplier/package/packageInfoLimit', { waybillNumber: 'AJ0000000000001' }]);
   assert.deepStrictEqual(chamadas[1], ['/user/sensitive/viewPlaintext', { data: { field0: '{$n$}', field1: '{$m$}' } }]);
   assert.deepStrictEqual(await A.revelar(async () => null, 'AJ1'), { nome: '', telefone: '', cliente: '', comerciante: '', semPacote: true });
 });
@@ -119,3 +119,35 @@ test('manifest e menu: o portal da Anjun roda os scripts da pasta anjun; grupo A
   assert.ok(nosso.lastIndexOf('s.id = ID_SECAO') > nosso.indexOf('limparClone(s)'));
 });
 
+
+test('comRotaViva: a Anjun trocou /admin por /supplier; tenta os dois, lembra o que respondeu e não insiste em outra recusa', async () => {
+  const naoExiste = () => Object.assign(new Error('A Anjun recusou (Resource not found).'), { msgAnjun: 'Resource not found' });
+  const chamadas = [];
+  // endereço novo: /supplier responde, /admin não existe mais
+  let vivo = '/supplier/';
+  const post = A.comRotaViva(async (rota, corpo) => {
+    chamadas.push(rota);
+    if (!rota.startsWith(vivo) && rota.startsWith('/')) { if (/^\/(admin|supplier)\//.test(rota)) throw naoExiste(); }
+    return { rota, corpo };
+  });
+  assert.deepStrictEqual(await post('/admin/package/packageInfoLimit', { waybillNumber: 'AJ1' }), { rota: '/supplier/package/packageInfoLimit', corpo: { waybillNumber: 'AJ1' } });
+  assert.deepStrictEqual(chamadas, ['/supplier/package/packageInfoLimit']);
+  // se a Anjun voltar para /admin, cai no /admin e passa a ir direto nele
+  vivo = '/admin/';
+  chamadas.length = 0;
+  await post('/supplier/package/pageQuery', {});
+  await post('/supplier/package/pageQuery', {});
+  assert.deepStrictEqual(chamadas, ['/supplier/package/pageQuery', '/admin/package/pageQuery', '/admin/package/pageQuery']);
+  // rota fora de /admin e /supplier vai como está
+  chamadas.length = 0;
+  await post('/user/sensitive/viewPlaintext', {});
+  assert.deepStrictEqual(chamadas, ['/user/sensitive/viewPlaintext']);
+  // outra recusa (sessão, "frequente") sobe na hora, sem tentar o outro endereço
+  const outra = A.comRotaViva(async (rota) => { chamadas.push(rota); throw Object.assign(new Error('A Anjun recusou (Operações muito frequentes).'), { msgAnjun: 'Operações muito frequentes' }); });
+  chamadas.length = 0;
+  await assert.rejects(outra('/supplier/package/pageQuery', {}), /frequentes/);
+  assert.deepStrictEqual(chamadas, ['/supplier/package/pageQuery']);
+  // nenhum dos dois existe: sobe o "Resource not found"
+  const nenhum = A.comRotaViva(async () => { throw naoExiste(); });
+  await assert.rejects(nenhum('/admin/package/pageQuery', {}), /Resource not found/);
+});
