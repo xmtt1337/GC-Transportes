@@ -574,4 +574,54 @@ function _marcarSubmenuAtivo(caminho) {
     _abrirCaminhoAte(alvo);
 }
 
+// ───── LINK DO MENU = ENDEREÇO DA TELA ─────
+// Os links do menu têm href="#" no index.html e abrem a tela pelo onclick. Clique com a
+// rodinha, Ctrl+clique e "Abrir link em nova aba" não passam pelo onclick: o navegador usa
+// o href, e a aba nova caía em xmtt.com.br/#. Aqui o href vira o endereço da tela (o mesmo
+// que a barra mostra com ela aberta), e a aba nova já abre nela.
+// Só nos hosts de produção: no Live Server o site não mora num caminho fixo (ver acima),
+// e lá o link segue com "#".
+function _rotaHrefDoLink(link) {
+    if (!_ROTA_HOSTS.includes(location.hostname)) return;
+    const rota = link.getAttribute("data-rota");
+    if (!rota) return;
+    const href = `${_ROTA_BASE}/${_rotaPublica(rota)}`;
+    if (link.getAttribute("href") !== href) link.setAttribute("href", href);
+}
+
+function _rotaLinkDoEvento(e) {
+    const alvo = e.target;
+    return alvo && alvo.closest ? alvo.closest("a[data-rota]") : null;
+}
+
+// Roda na captura, antes do onclick do link.
+// Clique normal: a tela abre na própria página, sem recarregar. O preventDefault é dado
+// aqui pra todos, porque um onclick que não o chame faria o href novo recarregar o site.
+// Ctrl/Shift/Cmd+clique: é pra abrir em outra aba ou janela. A tela atual não muda: o
+// evento para aqui (o onclick nem roda) e o navegador abre o href.
+function _rotaCliqueNoLink(e) {
+    const link = _rotaLinkDoEvento(e);
+    if (!link) return;
+    _rotaHrefDoLink(link);
+    const outraAba = e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1;
+    if (outraAba && link.getAttribute("href") !== "#") { e.stopPropagation(); return; }
+    e.preventDefault();
+}
+
+// Acerta o href de link criado depois do carregamento antes de o navegador usá-lo: a
+// rodinha e o "Abrir em nova aba" leem o href no mousedown/menu do botão direito.
+function _rotaAcertarHrefDoEvento(e) {
+    const link = _rotaLinkDoEvento(e);
+    if (link) _rotaHrefDoLink(link);
+}
+
+function _rotaLigarLinksDoMenu() {
+    if (typeof document === "undefined" || typeof document.addEventListener !== "function") return;
+    document.querySelectorAll("a[data-rota]").forEach(_rotaHrefDoLink);
+    document.addEventListener("click", _rotaCliqueNoLink, true);
+    document.addEventListener("mousedown", _rotaAcertarHrefDoEvento, true);
+    document.addEventListener("contextmenu", _rotaAcertarHrefDoEvento, true);
+}
+_rotaLigarLinksDoMenu();
+
 window.addEventListener("popstate", _rotaAbrirAtual);
