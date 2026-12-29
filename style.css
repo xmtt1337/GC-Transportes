@@ -6027,6 +6027,9 @@ label.check { display:flex; flex-direction:row; align-items:center; gap:8px;
 .cuc-texto { max-width: 680px; margin: 8px 0 10px; font-size: 13.5px; line-height: 1.6; color: #a3b1c4; }
 .cuc-texto b { color: #e2e8f0; font-weight: 600; }
 .pv-acao.cuc-comecar { padding-left: 0; font-size: 14px; font-weight: 600; }
+/* Janela "Dar entrada" de um pacote que sobrou: o código em cima, os motivos embaixo. */
+.cuc-entrada-cod { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; font-weight: 700; color: #e2e8f0; }
+.cuc-sem-motivo { font-size: 13px; color: #8494a9; }
 .cuc-sec { font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
 .cuc-nenhuma { padding: 14px 0; font-size: 13px; color: #8494a9; }
 .cus-tabela .cuc-num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -6037,7 +6040,7 @@ label.check { display:flex; flex-direction:row; align-items:center; gap:8px;
 /* Celular: os três modos dividem a largura (alvo de dedo) e a busca ocupa a linha dela. */
 @media (max-width: 680px) {
     .cus-modos { display: flex; }
-    .cus-modo { flex: 1; padding: 10px 6px; }
+    .cus-modo { flex: 1; padding: 10px 4px; font-size: 13px; white-space: nowrap; }
     .cus-barra-dir { width: 100%; }
     .cus-busca { flex: 1; width: auto; }
     .cus-tabela td.cuc-acao-td { justify-content: flex-end; }

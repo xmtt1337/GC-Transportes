@@ -1,21 +1,32 @@
 // ───── CUSTÓDIA ─────
 // Pacote que fica guardado no galpão até alguém vir buscar. Bipa-se a entrada quando chega
-// e a saída quando é retirado — o estoque é o que entrou e ainda não saiu. O terceiro modo,
-// Conferência, é a contagem da prateleira (js/custodia-conferencia.js).
+// e a saída quando é retirado — o estoque é o que entrou e ainda não saiu.
 //
-// Uma tela só, de propósito: quem está no balcão com o pacote na mão escolhe o modo uma vez
-// e bipa em sequência, sem trocar de tela entre um pacote e outro.
+// Quatro abas, cada uma com uma coisa só: Entrada e Saída são só o registro (campo de bipe e
+// observação); Em custódia é a lista do que está guardado e dos movimentos; Conferência é a
+// contagem da prateleira (js/custodia-conferencia.js). A lista morava embaixo do campo de
+// entrada e confundia quem estava bipando: parecia que o pacote tinha que aparecer ali.
 
 let _cusDados = { estoque: [], movimentos: [], resumo: {} };
+let _cusCarregou = false;  // a lista já veio uma vez (as próximas idas à aba não piscam)
 let _cusObs   = [];        // observações rápidas cadastradas
 let _cusObsSel = "";       // a que está marcada agora
-let _cusTipo  = "entrada"; // entrada | saida | conferencia
+let _cusTipo  = "entrada"; // entrada | saida | estoque | conferencia
 let _cusAba   = "estoque";
 let _cusBusca = "";
 let _cusMsgTimer = null;
 
+const _CUS_TIPOS = ["entrada", "saida", "estoque", "conferencia"];
+
 function _cusEsc(t) {
     return String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+// Observação nova é do topo da empresa (diretor, e o dev): a lista é o motivo que sai no
+// relatório, e cada um criando a sua versão espalhava o mesmo motivo em vários nomes.
+// O servidor recusa igual; aqui só some o botão.
+function _cusPodeCriarObs() {
+    return !!(window._gcUser && ["dev", "diretor"].includes(window._gcUser.role));
 }
 
 function abrirCustodia(event, modo) {
@@ -23,28 +34,26 @@ function abrirCustodia(event, modo) {
     _cusAba    = "estoque";
     _cusBusca  = "";
     _cusObsSel = "";
+    _cusCarregou = false;
     const busca = document.getElementById("cus-busca");
     if (busca) busca.value = "";
     mostrarTela("tela-custodia");
     _cusPintarAbas();
     _cusCarregarObs();
-    _cusTrocarTipo(modo === "conferencia" || modo === "saida" ? modo : "entrada", true);
+    _cusTrocarTipo(_CUS_TIPOS.includes(modo) ? modo : "entrada");
 }
 
-// ── Entrada, saída ou conferência ──
-// Entre entrada e saída a lista é a mesma e não recarrega; ao abrir a tela, ou ao voltar da
-// conferência (onde dá pra dar entrada em pacote que sobrou), recarrega.
-function _cusTrocarTipo(tipo, abrindo) {
-    const vinhaDaConferencia = _cusTipo === "conferencia";
+// ── Qual aba ──
+// A lista só é pedida ao servidor na aba Em custódia, e de novo a cada ida até ela (o que foi
+// bipado nas outras abas já aparece). Entrada e saída não precisam dela.
+function _cusTrocarTipo(tipo) {
     _cusTipo = tipo;
     _cusPintarTipo();
-    const conf = tipo === "conferencia";
-    document.getElementById("cus-area-mov").style.display  = conf ? "none" : "";
-    document.getElementById("cus-area-conf").style.display = conf ? "" : "none";
-    if (conf) { _cucAbrir(); return; }
+    const areas = { "cus-area-mov": tipo === "entrada" || tipo === "saida", "cus-area-est": tipo === "estoque", "cus-area-conf": tipo === "conferencia" };
+    for (const id in areas) document.getElementById(id).style.display = areas[id] ? "" : "none";
+    if (tipo === "conferencia") { _cucAbrir(); return; }
+    if (tipo === "estoque") { _cusCarregar(_cusCarregou); return; }
     _cusLimparMsg();
-    if (abrindo) _cusCarregar();
-    else if (vinhaDaConferencia) _cusCarregar(true);
     const campo = document.getElementById("cus-codigo");
     campo.value = "";
     campo.focus();
@@ -56,9 +65,9 @@ function _cusPintarTipo() {
         b.classList.toggle("ativa", ativo);
         b.setAttribute("aria-selected", ativo ? "true" : "false");
     });
-    // O texto do campo acompanha o modo. A cor do botão sozinha não segura a atenção de quem
+    // O texto do campo acompanha a aba. A cor do botão sozinha não segura a atenção de quem
     // está olhando pro pacote, não pro monitor.
-    if (_cusTipo !== "conferencia") {
+    if (_cusTipo === "entrada" || _cusTipo === "saida") {
         document.getElementById("cus-codigo").placeholder = _cusTipo === "entrada"
             ? "Bipe o pacote que está ENTRANDO na custódia"
             : "Bipe o pacote que está SAINDO da custódia";
@@ -69,8 +78,9 @@ function _cusPintarTipo() {
 // O motivo de guardar um pacote se repete o dia inteiro. Digitar à mão toda vez é trabalho
 // jogado fora, então os atalhos são o caminho normal e a lista mora no banco: quem cadastrar
 // "Avaria" hoje resolve pros outros também.
+// Devolve a promessa: a janela de motivo da conferência espera a lista chegar.
 function _cusCarregarObs() {
-    fetch(`${API}/custodia/observacoes`, { headers: { "Authorization": "Bearer " + token } })
+    return fetch(`${API}/custodia/observacoes`, { headers: { "Authorization": "Bearer " + token } })
     .then(r => r.json())
     .then(d => { _cusObs = Array.isArray(d) ? d : []; _cusPintarChips(); })
     .catch(() => { _cusObs = []; _cusPintarChips(); });
@@ -82,8 +92,9 @@ function _cusPintarChips() {
     // O texto vai pelo índice, não dentro do onclick: observação com aspas quebraria o HTML.
     el.innerHTML = _cusObs.map((o, i) =>
         `<button type="button" class="cus-chip${_cusObsSel === o.texto ? " ativo" : ""}" onclick="_cusEscolherObs(${i})">${_cusEsc(o.texto)}</button>`
-    ).join("") +
-    `<button type="button" class="pv-acao cus-obs-nova" onclick="_cusAbrirNovaObs()">Nova observação</button>`;
+    ).join("") + (_cusPodeCriarObs()
+        ? `<button type="button" class="pv-acao cus-obs-nova" onclick="_cusAbrirNovaObs()">Nova observação</button>`
+        : "");
 }
 
 // Clicar de novo na mesma desmarca: é comum o pacote seguinte não ter observação nenhuma, e
@@ -98,6 +109,7 @@ function _cusEscolherObs(i) {
 }
 
 function _cusAbrirNovaObs() {
+    if (!_cusPodeCriarObs()) return;
     document.getElementById("cus-obs-nova").value = "";
     document.getElementById("cus-obs-erro").textContent = "";
     _abrirModal("modal-cus-obs");
@@ -161,7 +173,6 @@ function _cusRegistrar(codigoLido) {
         _cusResposta(`${codigo} ${m.tipo === "entrada" ? "entrou na" : "saiu da"} custódia${obs ? " · " + obs : ""}`, "ok", codigo);
         // A observação NÃO se limpa: quem está recebendo uma leva de devolução bipa vinte
         // seguidos com o mesmo motivo, e reescolher a cada pacote seria o oposto de atalho.
-        _cusCarregar(true);
     })
     .catch(() => _cusResposta("Erro ao conectar com o servidor.", "erro"));
 }
@@ -214,6 +225,7 @@ function _cusCarregar(silencioso) {
     .then(d => {
         if (d && d.error) { skFim(empty, d.error); return; }
         _cusDados = d;
+        _cusCarregou = true;
         empty.style.display = "none";
         document.getElementById("cus-resultado").style.display = "";
         _cusRenderResumo();

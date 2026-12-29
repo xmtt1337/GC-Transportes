@@ -1,11 +1,11 @@
 // Testes da tela da custódia (js/custodia.js) e da conferência dela (js/custodia-conferencia.js).
 //
-// O que se trava aqui: o modo escolhido muda o texto do campo e a Conferência esconde a parte
-// de entrada e saída; a conferência aberta mostra o que falta primeiro, com a porcentagem
+// O que se trava aqui: cada aba (Entrada, Saída, Em custódia, Conferência) mostra só a sua parte,
+// e a lista só é pedida na aba Em custódia; Nova observação só pro diretor e o dev; a conferência aberta mostra o que falta primeiro, com a porcentagem
 // cortada (nunca arredondada pra 100%); cada bipe entra na lista na hora (conferido sai de
 // faltando, sobrando entra em sobrando, repetido não conta de novo) e toca o som certo; bipe
-// sem conferência aberta recarrega a tela; código e observação com aspas não quebram o
-// onclick; o index carrega os dois arquivos e tem os três modos.
+// sem conferência aberta recarrega a tela; Dar entrada no que sobrou pede o motivo da lista;
+// código e observação com aspas não quebram o onclick; o index tem as quatro abas.
 //
 // Dados de TESTE, inventados.
 
@@ -22,7 +22,7 @@ const indexHtml = ler("index.html");
 const ponte = `
 ;globalThis.__cus = {
     abrirCustodia, _cusTrocarTipo, _cusPintarChips, _cucAbrir, _cucRegistrar, _cucPct, _cucDarEntrada,
-    _cucTrocarAba, _cucRender,
+    _cucTrocarAba, _cucRender, _cucEscolherMotivo, _cucConfirmarEntrada,
     estado: () => _cucEstado,
     setObs: (o) => { _cusObs = o; },
 };`;
@@ -46,11 +46,11 @@ function elementoFalso(id) {
 }
 
 // `respostas`: lista de { status, corpo } que o fetch devolve, na ordem.
-function carregar(respostas = []) {
+function carregar(respostas = [], { role = "user" } = {}) {
     const elementos = {};
     const pegar = id => (elementos[id] ||= elementoFalso(id));
-    const modos = ["entrada", "saida", "conferencia"].map(t => Object.assign(elementoFalso(), { dataset: { tipo: t } }));
-    const chamadas = { fetch: [], beeps: [], alertas: [], timers: [] };
+    const modos = ["entrada", "saida", "estoque", "conferencia"].map(t => Object.assign(elementoFalso(), { dataset: { tipo: t } }));
+    const chamadas = { fetch: [], beeps: [], alertas: [], timers: [], modais: [] };
     const fila = [...respostas];
     const contexto = vm.createContext({
         console, Date, Math, JSON, Promise, Number, String, Object, Array, Set, Map,
@@ -60,9 +60,11 @@ function carregar(respostas = []) {
             querySelectorAll: sel => (sel === "#cus-modos .cus-modo" ? modos : []),
             addEventListener() {},
         },
+        window: { _gcUser: { role } },
         API: "https://api.teste", token: "tk",
         mostrarTela() {}, skMostrar() {}, skFim() {},
-        _abrirModal() {}, _fecharModal() {},
+        _abrirModal: id => chamadas.modais.push("abrir:" + id),
+        _fecharModal: id => chamadas.modais.push("fechar:" + id),
         _bteAbrirScanner() {}, _bteScanStatus() {},
         gcAlert: m => chamadas.alertas.push(m),
         gcConfirm: (m, ok) => ok(),
@@ -109,27 +111,46 @@ async function abrirConferencia(extra = []) {
     return s;
 }
 
-test("o modo muda o texto do campo, e Conferência esconde entrada e saída", async () => {
+test("cada aba mostra só a sua parte, e o texto do campo acompanha entrada e saída", async () => {
     const s = carregar([{ corpo: [] }, { corpo: { estoque: [], movimentos: [], resumo: {} } }]);
     s.api.abrirCustodia(null);
     assert.match(s.el("cus-codigo").placeholder, /ENTRANDO/);
     assert.strictEqual(s.modos[0].classList.contains("ativa"), true);
+    assert.strictEqual(s.el("cus-area-est").style.display, "none", "a lista não fica embaixo da entrada");
     s.api._cusTrocarTipo("saida");
     assert.match(s.el("cus-codigo").placeholder, /SAINDO/);
     assert.strictEqual(s.modos[1].getAttribute("aria-selected"), "true");
-    s.api._cusTrocarTipo("conferencia");
+    s.api._cusTrocarTipo("estoque");
     assert.strictEqual(s.el("cus-area-mov").style.display, "none");
+    assert.strictEqual(s.el("cus-area-est").style.display, "");
+    s.api._cusTrocarTipo("conferencia");
+    assert.strictEqual(s.el("cus-area-est").style.display, "none");
     assert.strictEqual(s.el("cus-area-conf").style.display, "");
 });
 
-test("trocar entre entrada e saída não recarrega a lista", async () => {
-    const s = carregar([{ corpo: [] }, { corpo: { estoque: [], movimentos: [], resumo: {} } }]);
+test("entrada e saída não pedem a lista; Em custódia pede a cada ida", async () => {
+    const lista = { corpo: { estoque: [], movimentos: [], resumo: {} } };
+    const s = carregar([{ corpo: [] }, lista, lista]);
+    const pedidos = () => s.chamadas.fetch.filter(c => c.url.endsWith("/custodia")).length;
     s.api.abrirCustodia(null);
-    await espera();
-    const antes = s.chamadas.fetch.filter(c => c.url.endsWith("/custodia")).length;
     s.api._cusTrocarTipo("saida");
     s.api._cusTrocarTipo("entrada");
-    assert.strictEqual(s.chamadas.fetch.filter(c => c.url.endsWith("/custodia")).length, antes);
+    assert.strictEqual(pedidos(), 0);
+    s.api._cusTrocarTipo("estoque");
+    await espera();
+    assert.strictEqual(pedidos(), 1);
+    s.api._cusTrocarTipo("entrada");
+    s.api._cusTrocarTipo("estoque");
+    assert.strictEqual(pedidos(), 2, "o que foi bipado nas outras abas aparece");
+});
+
+test("Nova observação só aparece pro diretor e o dev", () => {
+    for (const [role, aparece] of [["user", false], ["admin", false], ["diretor", true], ["dev", true]]) {
+        const s = carregar([], { role });
+        s.api.setObs([{ id: 1, texto: "Devolução" }]);
+        s.api._cusPintarChips();
+        assert.strictEqual(s.el("cus-chips").innerHTML.includes("Nova observação"), aparece, role);
+    }
 });
 
 test("observação com aspas vai pelo índice, sem quebrar o onclick", () => {
@@ -204,19 +225,52 @@ test("bipe sem conferência aberta avisa e recarrega a tela", async () => {
     assert.match(s.el("cus-area-conf").innerHTML, /Começar conferência/);
 });
 
-test("Dar entrada vai pelo índice da linha e manda uma entrada do código", async () => {
+test("Dar entrada abre a lista de motivos e só manda com um escolhido", async () => {
     const est = estadoAberto();
     est.comparacao.sobrando = [{ codigo: "TESTE'7", situacao: "nunca_entrou", bipado_por: "Pessoa Teste" }];
     est.comparacao.totais.sobrando = 1;
-    const s = carregar([{ corpo: [] }, { corpo: est }, { corpo: { success: true } }, { corpo: est }]);
+    const motivos = [{ id: 1, texto: "Devolução" }, { id: 2, texto: 'Caixa "aberta"' }];
+    const s = carregar([{ corpo: motivos }, { corpo: est }, { corpo: { success: true } }, { corpo: est }]);
     s.api.abrirCustodia(null, "conferencia");
     await espera(); await espera();
     s.api._cucTrocarAba("sobrando");
     assert.match(s.el("cuc-tbody").innerHTML, /onclick="_cucDarEntrada\(0\)"/);
+
     s.api._cucDarEntrada(0);
+    assert.ok(s.chamadas.modais.includes("abrir:modal-cuc-entrada"));
+    assert.strictEqual(s.el("cuc-entrada-cod").textContent, "TESTE'7");
+    const chips = s.el("cuc-entrada-chips").innerHTML;
+    assert.match(chips, /onclick="_cucEscolherMotivo\(1\)">Caixa &quot;aberta&quot;</);
+
+    // Sem motivo não vai.
+    s.api._cucConfirmarEntrada();
+    assert.strictEqual(s.el("cuc-entrada-erro").textContent, "Escolha o motivo da entrada.");
+    assert.ok(!s.chamadas.fetch.some(c => c.url.endsWith("/custodia/movimento")));
+
+    s.api._cucEscolherMotivo(0);
+    assert.match(s.el("cuc-entrada-chips").innerHTML, /cus-chip ativo" onclick="_cucEscolherMotivo\(0\)"/);
+    s.api._cucConfirmarEntrada();
     await espera(); await espera();
     const mov = s.chamadas.fetch.find(c => c.url.endsWith("/custodia/movimento"));
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(mov.corpo)), { codigo: "TESTE'7", tipo: "entrada", observacao: "" });
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(mov.corpo)), { codigo: "TESTE'7", tipo: "entrada", observacao: "Devolução" });
+    assert.ok(s.chamadas.modais.includes("fechar:modal-cuc-entrada"));
+    assert.match(s.el("cuc-msg").innerHTML, /entrou na custódia \(Devolução\) e foi conferido/);
+});
+
+test("Dar entrada recusada (pedido voltando) fica na janela com o motivo do servidor", async () => {
+    const est = estadoAberto();
+    est.comparacao.sobrando = [{ codigo: "TESTE0008", situacao: "nunca_entrou" }];
+    const s = carregar([{ corpo: [{ id: 1, texto: "Devolução" }] }, { corpo: est },
+        { status: 409, corpo: { error: "Pedido retido: não entra.", pedido_retido: true } }]);
+    s.api.abrirCustodia(null, "conferencia");
+    await espera(); await espera();
+    s.api._cucDarEntrada(0);
+    s.api._cucEscolherMotivo(0);
+    s.api._cucConfirmarEntrada();
+    await espera(); await espera();
+    assert.strictEqual(s.el("cuc-entrada-erro").textContent, "Pedido retido: não entra.");
+    assert.ok(!s.chamadas.modais.includes("fechar:modal-cuc-entrada"));
+    assert.strictEqual(s.el("cuc-entrada-ok").disabled, false);
 });
 
 test("sem conferência aberta, a tela diz quantos pacotes vai procurar e lista o histórico", async () => {
@@ -232,11 +286,16 @@ test("sem conferência aberta, a tela diz quantos pacotes vai procurar e lista o
     assert.match(html, /cuc-num falta">1</);
 });
 
-test("o index carrega a conferência depois da custódia e tem os três modos", () => {
+test("o index carrega a conferência depois da custódia, tem as quatro abas e a janela de motivo", () => {
     const i = indexHtml.indexOf('src="js/custodia.js?v=');
     const j = indexHtml.indexOf('src="js/custodia-conferencia.js?v=');
     assert.ok(i > 0 && j > i);
-    ["entrada", "saida", "conferencia"].forEach(t =>
-        assert.ok(indexHtml.includes(`class="cus-modo" data-tipo="${t}"`), t));
-    assert.ok(indexHtml.includes('id="cus-area-conf"'));
+    const ordem = ["entrada", "saida", "estoque", "conferencia"].map(t => indexHtml.indexOf(`class="cus-modo" data-tipo="${t}"`));
+    assert.ok(ordem.every(p => p > 0), "as quatro abas existem");
+    assert.deepStrictEqual([...ordem].sort((a, b) => a - b), ordem, "na ordem Entrada, Saída, Em custódia, Conferência");
+    ["cus-area-mov", "cus-area-est", "cus-area-conf", "modal-cuc-entrada", "cuc-entrada-chips"].forEach(id =>
+        assert.ok(indexHtml.includes(`id="${id}"`), id));
+    // A lista do estoque mora na aba dela, não junto do campo de entrada.
+    const mov = indexHtml.slice(indexHtml.indexOf('id="cus-area-mov"'), indexHtml.indexOf('id="cus-area-est"'));
+    assert.ok(!mov.includes('id="cus-tbody"'));
 });

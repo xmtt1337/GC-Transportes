@@ -81,7 +81,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261222d">
+<link rel="stylesheet" href="style.css?v=20261229a">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -3381,18 +3381,20 @@ if (_BASE) {
         </div><!-- /tela-shopee-romaneiro -->
 
         <!-- TELA SHOPEE — CONFERÊNCIA > ENTREGADORES (o que eles bipam no app deles) -->
-        <!-- TELA CUSTÓDIA — entrada, saída e conferência dos pacotes guardados no galpão -->
+        <!-- TELA CUSTÓDIA — entrada, saída, o que está guardado e a conferência da prateleira -->
         <div id="tela-custodia" class="view tela-full">
             <div class="fech-body cus" style="padding-top:22px">
 
-                <!-- O modo fica sempre à vista: bipar uma leva no modo errado é o erro mais caro daqui. -->
+                <!-- Cada aba faz uma coisa só. Quem registra entrada não vê a lista do estoque: ela
+                     mora em "Em custódia" e não disputa a atenção de quem está bipando. -->
                 <div class="cus-modos" id="cus-modos" role="tablist" aria-label="O que fazer">
                     <button type="button" class="cus-modo" data-tipo="entrada" role="tab" onclick="_cusTrocarTipo('entrada')">Entrada</button>
                     <button type="button" class="cus-modo" data-tipo="saida" role="tab" onclick="_cusTrocarTipo('saida')">Saída</button>
+                    <button type="button" class="cus-modo" data-tipo="estoque" role="tab" onclick="_cusTrocarTipo('estoque')">Em custódia</button>
                     <button type="button" class="cus-modo" data-tipo="conferencia" role="tab" onclick="_cusTrocarTipo('conferencia')">Conferência</button>
                 </div>
 
-                <!-- ENTRADA E SAÍDA -->
+                <!-- ENTRADA E SAÍDA: só o registro -->
                 <div id="cus-area-mov">
                     <div class="cus-campo" id="cus-campo">
                         <svg class="cus-campo-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/></svg>
@@ -3409,12 +3411,15 @@ if (_BASE) {
                     </div>
 
                     <div class="cus-msg" id="cus-msg" aria-live="polite"></div>
+                </div>
 
+                <!-- EM CUSTÓDIA: o que está guardado agora e o histórico de movimentos -->
+                <div id="cus-area-est" style="display:none">
                     <div class="pv-kpis cus-kpis" id="cus-resumo"></div>
 
                     <div class="cus-barra">
                         <div class="filtro-tabs" id="cus-abas">
-                            <button type="button" class="filtro-tab active" data-aba="estoque" onclick="_cusTrocarAba('estoque')">Em custódia</button>
+                            <button type="button" class="filtro-tab active" data-aba="estoque" onclick="_cusTrocarAba('estoque')">Guardados</button>
                             <button type="button" class="filtro-tab" data-aba="movimentos" onclick="_cusTrocarAba('movimentos')">Movimentos</button>
                         </div>
                         <div class="cus-barra-dir">
@@ -5218,8 +5223,8 @@ if (_BASE) {
 <script src="js/antecipacoes-admin.js?v=20261222a"></script>
 <script src="js/xm-camera.js?v=20261021a"></script>
 <script src="js/baixas.js?v=20261104c"></script>
-<script src="js/custodia.js?v=20261217a"></script>
-<script src="js/custodia-conferencia.js?v=20261217a"></script>
+<script src="js/custodia.js?v=20261229a"></script>
+<script src="js/custodia-conferencia.js?v=20261229a"></script>
 <script src="js/devolucoes.js?v=20261125a"></script>
 <script src="js/shopee-polo.js?v=20261215a"></script>
 <script src="js/perfil-conta.js?v=20261015c"></script>
@@ -6282,6 +6287,24 @@ if (_BASE) {
         </div>
     </div>
 </div>
+
+<!-- Conferência da custódia: dar entrada num pacote que sobrou, escolhendo o motivo -->
+<div class="usr-modal-overlay" id="modal-cuc-entrada" onclick="_fecharModalSeBackdrop(event,'modal-cuc-entrada')">
+    <div class="usr-modal">
+        <div class="usr-modal-title">Dar entrada</div>
+        <div class="usr-modal-sub cuc-entrada-cod" id="cuc-entrada-cod"></div>
+        <div class="usr-modal-field">
+            <label class="usr-modal-label">Motivo</label>
+            <div class="cus-chips" id="cuc-entrada-chips"></div>
+        </div>
+        <div class="usr-modal-error" id="cuc-entrada-erro"></div>
+        <div class="usr-modal-btns">
+            <button class="usr-modal-btn-cancel" onclick="_fecharModal('modal-cuc-entrada')">Cancelar</button>
+            <button class="usr-modal-btn-primary" id="cuc-entrada-ok" onclick="_cucConfirmarEntrada()">Dar entrada</button>
+        </div>
+    </div>
+</div>
+
 
 <div class="usr-modal-overlay" id="modal-cus-obs" onclick="_fecharModalSeBackdrop(event,'modal-cus-obs')">
     <div class="usr-modal">

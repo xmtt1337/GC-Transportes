@@ -6,8 +6,8 @@
 //   sobrando    bipado e fora da custódia (entrada esquecida, ou saída registrada à toa)
 //
 // Uma conferência aberta por vez, e várias pessoas bipam nela ao mesmo tempo, cada uma num
-// corredor. Finalizar congela o resultado no histórico. É o terceiro modo da tela da custódia
-// (js/custodia.js), ao lado de Entrada e Saída.
+// corredor. Finalizar congela o resultado no histórico. É a última aba da tela da custódia
+// (js/custodia.js), depois de Entrada, Saída e Em custódia.
 
 let _cucEstado = null;      // { aberta, comparacao, historico, em_custodia } do servidor
 let _cucVendo  = null;      // conferência finalizada aberta pelo histórico
@@ -414,23 +414,63 @@ function _cucSincronizarDepois() {
 }
 
 // Pacote que sobrou porque a entrada foi esquecida no balcão: dá a entrada daqui mesmo, e ele
-// passa pra conferidos (está bipado e agora em custódia). Vai pelo índice da linha, não pelo
-// código dentro do onclick: código com aspas quebraria o HTML.
+// passa pra conferidos (está bipado e agora em custódia). Abre a lista de motivos antes: a
+// entrada feita na conferência precisa dizer por que o pacote está guardado, igual à do balcão.
+// Vai pelo índice da linha, não pelo código dentro do onclick: código com aspas quebraria o HTML.
+let _cucEntrada = null;     // { codigo, motivo } da janela "Dar entrada"
+
 function _cucDarEntrada(i) {
     const l = _cucDados().sobrando[i];
     if (!l) return;
-    const codigo = l.codigo;
+    _cucEntrada = { codigo: l.codigo, motivo: "" };
+    document.getElementById("cuc-entrada-cod").textContent = l.codigo;
+    document.getElementById("cuc-entrada-erro").textContent = "";
+    document.getElementById("cuc-entrada-ok").disabled = false;
+    _cucPintarMotivos();
+    _abrirModal("modal-cuc-entrada");
+    // Quem abriu a conferência direto pode ainda não ter a lista.
+    if (!_cusObs.length) _cusCarregarObs().then(_cucPintarMotivos);
+}
+
+function _cucPintarMotivos() {
+    const el = document.getElementById("cuc-entrada-chips");
+    if (!el || !_cucEntrada) return;
+    el.innerHTML = _cusObs.length
+        ? _cusObs.map((o, i) =>
+            `<button type="button" class="cus-chip${_cucEntrada.motivo === o.texto ? " ativo" : ""}" onclick="_cucEscolherMotivo(${i})">${_cusEsc(o.texto)}</button>`).join("")
+        : `<span class="cuc-sem-motivo">Nenhum motivo cadastrado.</span>`;
+}
+
+function _cucEscolherMotivo(i) {
+    const o = _cusObs[i];
+    if (!o || !_cucEntrada) return;
+    _cucEntrada.motivo = o.texto;
+    document.getElementById("cuc-entrada-erro").textContent = "";
+    _cucPintarMotivos();
+}
+
+function _cucConfirmarEntrada() {
+    if (!_cucEntrada) return;
+    const { codigo, motivo } = _cucEntrada;
+    const erro = document.getElementById("cuc-entrada-erro");
+    if (_cusObs.length && !motivo) { erro.textContent = "Escolha o motivo da entrada."; return; }
+    const botao = document.getElementById("cuc-entrada-ok");
+    botao.disabled = true;   // clique duplo daria "já está em custódia" no segundo
     fetch(`${API}/custodia/movimento`, {
         method: "POST",
         headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-        body: JSON.stringify({ codigo, tipo: "entrada", observacao: "" })
+        body: JSON.stringify({ codigo, tipo: "entrada", observacao: motivo })
     }).then(r => r.json().then(d => ({ ok: r.ok, d })))
     .then(({ ok, d }) => {
-        if (!ok) { _cusResposta(d.error || "Não foi possível dar entrada.", "erro", codigo, "cuc-campo", "cuc-msg"); return; }
-        _cusResposta(`${codigo} entrou na custódia e foi conferido`, "ok", codigo, "cuc-campo", "cuc-msg");
+        botao.disabled = false;
+        // Recusa (pedido que está voltando, por exemplo) fica na janela: a pessoa lê e decide.
+        if (!ok) { erro.textContent = d.error || "Não foi possível dar entrada."; return; }
+        _fecharModal("modal-cuc-entrada");
+        _cucEntrada = null;
+        _cusResposta(`${codigo} entrou na custódia${motivo ? ` (${motivo})` : ""} e foi conferido`, "ok", codigo, "cuc-campo", "cuc-msg");
         _cucCarregar();
     })
-    .catch(() => _cusResposta("Erro ao conectar com o servidor.", "erro", codigo, "cuc-campo", "cuc-msg"));
+    .catch(() => { botao.disabled = false; erro.textContent = "Erro ao conectar com o servidor."; });
 }
 
 // ── Exportar: as três listas, uma aba cada ──
