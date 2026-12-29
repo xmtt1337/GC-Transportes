@@ -128,6 +128,21 @@ test("link criado depois do carregamento ganha o endereço antes da rodinha usar
     assert.strictEqual(novo.getAttribute("href"), "/MeusPagamentos/Fechamentos");
 });
 
+test("rota começando com barra não vira link pra outro domínio", () => {
+    const a = link("/evil.com/x");
+    const b = link("\\evil.com");
+    carregar("https://xmtt.com.br/", [a, b]);
+    assert.strictEqual(a.getAttribute("href"), "#");
+    assert.strictEqual(b.getAttribute("href"), "#");
+});
+
+test("nenhum link do menu aponta pra fora do site", () => {
+    const rotas = [...menu.matchAll(/data-rota="([^"]+)"/g)].map(m => m[1]);
+    const links = rotas.map(link);
+    carregar("https://xmtt.com.br/", links);
+    links.forEach((l, i) => assert.doesNotMatch(l.getAttribute("href"), /^\/\/|^[a-z]+:/i, rotas[i]));
+});
+
 test("clique fora de link do menu não é tocado", () => {
     const o = carregar("https://xmtt.com.br/", []);
     const ev = clique({ closest: () => null });

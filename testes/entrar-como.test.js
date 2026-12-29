@@ -241,6 +241,7 @@ test("core.js: /perfil falhando na conta da pessoa volta pra conta do dev, sem a
     const ctx = {
         _gcSaindo: false,
         _gcPerfilOk: false,
+        _gcMenuFiltrado: false,
         console,
         sessionStorage: armazem({ gc_token_como: TOKEN_COMO }),
         localStorage: armazem({ token: TOKEN_DEV }),

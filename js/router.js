@@ -584,7 +584,9 @@ function _marcarSubmenuAtivo(caminho) {
 function _rotaHrefDoLink(link) {
     if (!_ROTA_HOSTS.includes(location.hostname)) return;
     const rota = link.getAttribute("data-rota");
-    if (!rota) return;
+    // Começando com barra, o href viraria "//algum-site" (outro domínio). As rotas do menu
+    // nunca começam assim; se um dia vier uma, o link fica em "#".
+    if (!rota || /^[\/\\]/.test(rota)) return;
     const href = `${_ROTA_BASE}/${_rotaPublica(rota)}`;
     if (link.getAttribute("href") !== href) link.setAttribute("href", href);
 }

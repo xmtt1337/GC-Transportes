@@ -217,6 +217,8 @@ function _gcPaginaCarregada() {
 // O /perfil respondeu com a pessoa: a sessão está boa. Daí em diante, um erro é de tela
 // (JavaScript), não de sessão, e não pode deslogar nem apagar o token de todas as abas.
 let _gcPerfilOk = false;
+// O menu já foi filtrado pelo cargo (data-roles) e pelo que a empresa usa (js/modulos.js).
+let _gcMenuFiltrado = false;
 
 fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
 .then(res => { if (!res.ok) throw new Error(); return res.json(); })
@@ -466,6 +468,7 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
     // O que a empresa não usa (Sistema › Empresas) some do menu — depois do menu do cargo
     // montado e antes de abrir a tela da URL, que também respeita isso (js/modulos.js).
     if (typeof xmModulosAplicar === "function") xmModulosAplicar(data.modulos);
+    _gcMenuFiltrado = true;
 
     const badgeLabels = {
         dev: "Dev", diretor: "Diretor", admin: "Administrador", finance: "Financeiro", fechamento: "Fechamento",
@@ -494,7 +497,17 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
     // de novo. Na conta de outra pessoa, apagar o token aqui tiraria o dev de todas as abas.
     if (_gcSaindo) return;
     // Sessão boa, erro ao montar a página: fica logado e o erro vai pro console.
-    if (_gcPerfilOk) { console.error("Erro ao montar a página:", erro); return; }
+    if (_gcPerfilOk) {
+        console.error("Erro ao montar a página:", erro);
+        // O erro veio antes de o menu ser filtrado pelo cargo e pelo que a empresa usa: o que
+        // ficou montado pode ter item que esta pessoa não deve ver. O menu some e pede o F5.
+        if (!_gcMenuFiltrado) {
+            const menu = document.getElementById("sidebar");
+            if (menu) menu.style.display = "none";
+            if (typeof gcAlert === "function") gcAlert("Não foi possível carregar o menu. Recarregue a página (F5).");
+        }
+        return;
+    }
     // Na conta de outra pessoa (js/entrar-como.js), o que falhou foi a entrada: volta pra conta
     // do dev, sem mexer no token dele.
     if (gcEstaComo()) {

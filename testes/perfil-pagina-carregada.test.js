@@ -57,11 +57,43 @@ test("a sessão boa é marcada logo depois de ler a pessoa do /perfil", () => {
     assert.match(corpo, /_gcPerfilOk = true;/);
 });
 
+test("o menu só conta como filtrado depois do cargo e do que a empresa usa", () => {
+    const corpo = CORE.slice(INI, CORE.indexOf(".catch((erro) => {", INI));
+    const filtrado = corpo.indexOf("_gcMenuFiltrado = true;");
+    assert.ok(filtrado > corpo.indexOf('#sidebar [data-roles]'), "marcado antes do filtro por cargo");
+    assert.ok(filtrado > corpo.indexOf("xmModulosAplicar(data.modulos)"), "marcado antes do filtro por empresa");
+    assert.ok(filtrado < corpo.indexOf("_rotaAbrirAtual()"), "a tela da URL abre depois do menu filtrado");
+});
+
+test("erro antes de o menu ser filtrado: fica logado, mas o menu some e pede F5", () => {
+    const sidebar = { style: {} };
+    const avisos = [];
+    const ctx = vm.createContext({
+        _gcSaindo: false,
+        _gcPerfilOk: true,
+        _gcMenuFiltrado: false,
+        console: { error() {} },
+        document: { getElementById: id => (id === "sidebar" ? sidebar : null) },
+        gcAlert: t => avisos.push(t),
+        gcEstaComo: () => false,
+        sessionStorage: armazem({}),
+        localStorage: armazem({ token: "tok" }),
+        window: { location: { href: "", reload() {} } },
+    });
+    const pegar = vm.runInContext(`(${CATCH.replace(/^\.catch\(/, "").replace(/\);\s*$/, "")})`, ctx);
+    pegar(new TypeError("x"));
+    assert.strictEqual(sidebar.style.display, "none");
+    assert.strictEqual(avisos.length, 1);
+    assert.strictEqual(ctx.localStorage.dados.token, "tok");
+    assert.strictEqual(ctx.window.location.href, "");
+});
+
 test("erro de tela depois do /perfil bom não desloga nem apaga o token", () => {
     const erros = [];
     const ctx = vm.createContext({
         _gcSaindo: false,
         _gcPerfilOk: true,
+        _gcMenuFiltrado: true,
         console: { error: (...a) => erros.push(a) },
         gcEstaComo: () => false,
         sessionStorage: armazem({}),
