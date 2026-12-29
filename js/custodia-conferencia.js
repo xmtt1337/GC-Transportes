@@ -201,9 +201,10 @@ function _cucPintar() {
     _cucPintarTabela(d);
 }
 
+// "excluido": tiraram da lista pelo Excluir, e o pacote estava na prateleira.
 function _cucSituacao(l) {
-    if (l.situacao === "saiu") {
-        return `Saiu em ${l.saiu_em || "—"}${l.saiu_por ? " · " + l.saiu_por : ""}`;
+    if (l.situacao === "saiu" || l.situacao === "excluido") {
+        return `${l.situacao === "saiu" ? "Saiu" : "Excluído"} em ${l.saiu_em || "—"}${l.saiu_por ? " · " + l.saiu_por : ""}`;
     }
     return "Nunca deu entrada";
 }
@@ -377,8 +378,11 @@ function _cucRegistrar(codigoLido) {
             const b = d.bipe || {};
             responder(`${codigo} já tinha sido bipado${b.usuario_nome ? " por " + b.usuario_nome : ""}${b.data_hora_brasilia ? " às " + String(b.data_hora_brasilia).slice(-8) : ""}`, "aviso");
         } else {
-            responder(`${codigo} não está na custódia: ${d.situacao === "saiu"
-                ? `saiu em ${d.saiu_em || "—"}${d.saiu_por ? " (" + d.saiu_por + ")" : ""}` : "nunca deu entrada"}`, "erro");
+            const quando = `em ${d.saiu_em || "—"}${d.saiu_por ? " (" + d.saiu_por + ")" : ""}`;
+            responder(`${codigo} não está na custódia: ${
+                d.situacao === "saiu" ? "saiu " + quando
+                : d.situacao === "excluido" ? "foi excluído " + quando
+                : "nunca deu entrada"}`, "erro");
         }
         _cucSincronizarDepois();
     })
@@ -438,7 +442,7 @@ function _cucPintarMotivos() {
     el.innerHTML = _cusObs.length
         ? _cusObs.map((o, i) =>
             `<button type="button" class="cus-chip${_cucEntrada.motivo === o.texto ? " ativo" : ""}" onclick="_cucEscolherMotivo(${i})">${_cusEsc(o.texto)}</button>`).join("")
-        : `<span class="cuc-sem-motivo">Nenhum motivo cadastrado.</span>`;
+        : `<span class="cuc-sem-motivo">Nenhum motivo cadastrado. Peça ao diretor para cadastrar.</span>`;
 }
 
 function _cucEscolherMotivo(i) {
@@ -453,7 +457,11 @@ function _cucConfirmarEntrada() {
     if (!_cucEntrada) return;
     const { codigo, motivo } = _cucEntrada;
     const erro = document.getElementById("cuc-entrada-erro");
-    if (_cusObs.length && !motivo) { erro.textContent = "Escolha o motivo da entrada."; return; }
+    // Sem motivo o servidor recusa (toda entrada tem observação), então nem tenta.
+    if (!motivo) {
+        erro.textContent = _cusObs.length ? "Escolha o motivo da entrada." : "Nenhum motivo cadastrado. Peça ao diretor para cadastrar.";
+        return;
+    }
     const botao = document.getElementById("cuc-entrada-ok");
     botao.disabled = true;   // clique duplo daria "já está em custódia" no segundo
     fetch(`${API}/custodia/movimento`, {
@@ -467,7 +475,7 @@ function _cucConfirmarEntrada() {
         if (!ok) { erro.textContent = d.error || "Não foi possível dar entrada."; return; }
         _fecharModal("modal-cuc-entrada");
         _cucEntrada = null;
-        _cusResposta(`${codigo} entrou na custódia${motivo ? ` (${motivo})` : ""} e foi conferido`, "ok", codigo, "cuc-campo", "cuc-msg");
+        _cusResposta(`${codigo} entrou na custódia (${motivo}) e foi conferido`, "ok", codigo, "cuc-campo", "cuc-msg");
         _cucCarregar();
     })
     .catch(() => { botao.disabled = false; erro.textContent = "Erro ao conectar com o servidor."; });

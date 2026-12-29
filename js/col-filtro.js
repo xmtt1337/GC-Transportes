@@ -72,9 +72,7 @@ function colfAbrir(anchorEl, opts) {
     // abriu o outro já rodou até aqui antes do listener de "fora" existir (ele
     // só é ligado no próximo tick, mais abaixo), então _colfAberto ainda é o
     // popover anterior nesse instante — dá pra comparar com segurança.
-    const mesma = _colfAberto && _colfAberto.anchor === anchorEl;
-    _colfFechar();
-    if (mesma) return;
+    if (_colfAlternar(anchorEl)) return;
 
     const contagem = new Map();
     (opts.contagem || []).forEach(({ valor, qtd }) => {
@@ -152,11 +150,23 @@ function colfAbrir(anchorEl, opts) {
         _colfFechar();
     };
 
+    _colfPrender(anchorEl, el, 240);
+}
+
+/** Fecha o popover aberto. Devolve true quando o clique foi no mesmo funil (só fechar). */
+function _colfAlternar(anchorEl) {
+    const mesma = _colfAberto && _colfAberto.anchor === anchorEl;
+    _colfFechar();
+    return !!mesma;
+}
+
+/** Põe o popover ao lado do funil e liga o fechar por clique fora e por rolagem. */
+function _colfPrender(anchorEl, el, largura) {
     // Fixo (não absoluto) porque o gatilho pode estar em qualquer coluna da
     // tabela — sem isso o popover nasceria sempre colado no canto errado.
     // Posição: ver colfPosicao (nunca nasce cortado fora da tela).
     const r = anchorEl.getBoundingClientRect();
-    const pos = colfPosicao(r, el.offsetHeight, 240, { w: window.innerWidth, h: window.innerHeight });
+    const pos = colfPosicao(r, el.offsetHeight, largura, { w: window.innerWidth, h: window.innerHeight });
     el.style.top  = pos.top + "px";
     el.style.left = pos.left + "px";
     if (pos.maxHeight) { el.style.maxHeight = pos.maxHeight + "px"; el.style.overflowY = "auto"; }
@@ -177,4 +187,179 @@ function colfAbrir(anchorEl, opts) {
     }, 0);
 
     _colfAberto = { anchor: anchorEl, el, onDocClick, onScroll };
+}
+
+// ───── FILTRO DE PERÍODO (coluna de data e hora) ─────
+//
+// O irmão do filtro acima pra coluna de data: em vez da lista de valores, um calendário de
+// intervalo e as horas. É um período corrido, igual ao da exportação da Trampay: "das 14:00
+// do primeiro dia até as 10:30 do último". Um dia só vale clicando nele uma vez.
+//
+// O período que chega em `aoAplicar` é { de, ate, horaDe, horaAte } ("AAAA-MM-DD" e "HH:MM")
+// ou null (sem filtro). Quem filtra é a tela, com colfPeriodoLimites.
+
+const _COLF_MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho",
+                     "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+function _colfDia(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function _colfDiaBR(chave) {
+    const [a, m, d] = String(chave).split("-");
+    return `${d}/${m}/${a}`;
+}
+function _colfHora(v, padrao) {
+    return /^\d{2}:\d{2}$/.test(String(v || "")) ? v : padrao;
+}
+
+/**
+ * Pontas do período pra comparar com "AAAA-MM-DD HH:MM:SS" (texto ordena igual a data).
+ * @param {{de: string, ate: string, horaDe: string, horaAte: string}} p
+ * @return {{ini: string, fim: string}}
+ */
+function colfPeriodoLimites(p) {
+    return {
+        ini: `${p.de} ${_colfHora(p.horaDe, "00:00")}:00`,
+        fim: `${p.ate || p.de} ${_colfHora(p.horaAte, "23:59")}:59`,
+    };
+}
+
+/** "28/12/2026 14:00 – 29/12/2026 10:30"; dia inteiro sai sem hora. */
+function colfPeriodoTexto(p) {
+    if (!p || !p.de) return "";
+    const ate = p.ate || p.de;
+    const hDe = _colfHora(p.horaDe, "00:00"), hAte = _colfHora(p.horaAte, "23:59");
+    if (hDe === "00:00" && hAte === "23:59") {
+        return ate === p.de ? _colfDiaBR(p.de) : `${_colfDiaBR(p.de)} – ${_colfDiaBR(ate)}`;
+    }
+    return `${_colfDiaBR(p.de)} ${hDe} – ${_colfDiaBR(ate)} ${hAte}`;
+}
+
+/**
+ * @param {HTMLElement} anchorEl O funil que abriu.
+ * @param {Object} opts
+ * @param {?Object} opts.periodo O período de agora, ou null.
+ * @param {{atual: ?string}=} opts.ordenar Mostra "Mais recentes" (desc) e "Mais antigos" (asc).
+ * @param {Function} opts.aoAplicar (periodoOuNull, novaOrdem) => void.
+ */
+function colfAbrirPeriodo(anchorEl, opts) {
+    if (_colfAlternar(anchorEl)) return;
+
+    const atual = opts.periodo || null;
+    let ini = atual ? atual.de : null;
+    let fim = atual ? (atual.ate || atual.de) : null;
+    let ordem = opts.ordenar ? opts.ordenar.atual || null : null;
+    const mes = ini ? new Date(Number(ini.slice(0, 4)), Number(ini.slice(5, 7)) - 1, 1) : new Date();
+    mes.setDate(1);
+
+    const el = document.createElement("div");
+    el.className = "colf-pop colf-periodo";
+    el.innerHTML = `
+        ${opts.ordenar ? `
+        <div class="colf-ordenar">
+            <button type="button" class="colf-ord-btn${ordem === "desc" ? " active" : ""}" data-dir="desc">Mais recentes</button>
+            <button type="button" class="colf-ord-btn${ordem === "asc" ? " active" : ""}" data-dir="asc">Mais antigos</button>
+        </div>` : ""}
+        <div class="drp-panel-head">
+            <button type="button" class="drp-nav" data-passo="-1" aria-label="Mês anterior">‹</button>
+            <span class="colf-mes"></span>
+            <button type="button" class="drp-nav" data-passo="1" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="drp-grid-dow"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+        <div class="drp-grid"></div>
+        <div class="colf-horas">
+            <label>Das <input type="time" class="colf-hora" data-ponta="de" value="${_colfHora(atual && atual.horaDe, "00:00")}"></label>
+            <label>Até <input type="time" class="colf-hora" data-ponta="ate" value="${_colfHora(atual && atual.horaAte, "23:59")}"></label>
+        </div>
+        <div class="colf-periodo-txt"></div>
+        <div class="colf-periodo-erro"></div>
+        <div class="colf-rodape">
+            <button type="button" class="colf-link colf-limpar">Limpar</button>
+            <button type="button" class="colf-cancelar">Cancelar</button>
+            <button type="button" class="colf-ok">OK</button>
+        </div>`;
+    document.body.appendChild(el);
+
+    const grade = el.querySelector(".drp-grid");
+    const horaDe = el.querySelector('.colf-hora[data-ponta="de"]');
+    const horaAte = el.querySelector('.colf-hora[data-ponta="ate"]');
+    const txt = el.querySelector(".colf-periodo-txt");
+    const erro = el.querySelector(".colf-periodo-erro");
+
+    function periodo() {
+        return ini ? { de: ini, ate: fim || ini, horaDe: _colfHora(horaDe.value, "00:00"), horaAte: _colfHora(horaAte.value, "23:59") } : null;
+    }
+
+    function pintar() {
+        el.querySelector(".colf-mes").textContent = `${_COLF_MESES[mes.getMonth()]} ${mes.getFullYear()}`;
+        const hoje = _colfDia(new Date());
+        const cursor = new Date(mes.getFullYear(), mes.getMonth(), 1);
+        cursor.setDate(1 - cursor.getDay());
+        let html = "";
+        for (let i = 0; i < 42; i++) {
+            const chave = _colfDia(cursor);
+            const dow = cursor.getDay();
+            const ate = fim || ini;
+            const dentro = ini && chave >= ini && chave <= ate;
+            let cls = "drp-day";
+            if (cursor.getMonth() !== mes.getMonth()) cls += " fora-mes";
+            if (chave === hoje) cls += " hoje";
+            if (dentro && ini !== ate) {
+                cls += " in-range";
+                if (dow === 0 || chave === ini) cls += " range-l";
+                if (dow === 6 || chave === ate) cls += " range-r";
+            }
+            if (chave === ini || chave === ate) cls += " selecionado";
+            html += `<button type="button" class="${cls}" data-dia="${chave}">${cursor.getDate()}</button>`;
+            cursor.setDate(cursor.getDate() + 1);
+        }
+        grade.innerHTML = html;
+        const p = periodo();
+        txt.textContent = !p ? "Escolha o primeiro e o último dia" : colfPeriodoTexto(p);
+    }
+    pintar();
+
+    grade.addEventListener("click", e => {
+        const b = e.target.closest("[data-dia]");
+        if (!b) return;
+        const d = b.dataset.dia;
+        // Intervalo fechado começa um novo; clique antes do início inverte as pontas.
+        if (!ini || fim) { ini = d; fim = null; }
+        else if (d < ini) { fim = ini; ini = d; }
+        else { fim = d; }
+        erro.textContent = "";
+        pintar();
+    });
+    el.querySelectorAll(".drp-nav").forEach(b => b.onclick = () => {
+        mes.setMonth(mes.getMonth() + Number(b.dataset.passo));
+        pintar();
+    });
+    [horaDe, horaAte].forEach(h => h.addEventListener("change", () => { erro.textContent = ""; pintar(); }));
+    el.querySelectorAll(".colf-ord-btn").forEach(btn => btn.onclick = () => {
+        ordem = ordem === btn.dataset.dir ? null : btn.dataset.dir;
+        el.querySelectorAll(".colf-ord-btn").forEach(b => b.classList.toggle("active", b.dataset.dir === ordem));
+    });
+
+    el.querySelector(".colf-limpar").onclick = () => {
+        ini = null; fim = null;
+        horaDe.value = "00:00"; horaAte.value = "23:59";
+        erro.textContent = "";
+        pintar();
+    };
+    el.querySelector(".colf-cancelar").onclick = _colfFechar;
+    el.querySelector(".colf-ok").onclick = () => {
+        const p = periodo();
+        if (!p && (horaDe.value !== "00:00" || horaAte.value !== "23:59")) {
+            erro.textContent = "Escolha o dia no calendário.";
+            return;
+        }
+        if (p) {
+            const lim = colfPeriodoLimites(p);
+            if (lim.ini > lim.fim) { erro.textContent = "A hora final é antes da inicial."; return; }
+        }
+        opts.aoAplicar(p, ordem);
+        _colfFechar();
+    };
+
+    _colfPrender(anchorEl, el, 272);
 }

@@ -3171,6 +3171,24 @@ td.cad-nome { color: #e2e8f0; }
 .colf-cancelar:hover { background: rgba(255,255,255,0.09); }
 .colf-ok { background: #3a86ff; color: #fff; }
 .colf-ok:hover { background: #2563eb; }
+/* Filtro de período: a grade é a do seletor de intervalo (.drp-*), mais as horas. */
+.colf-periodo { width: 272px; box-sizing: border-box; }
+.colf-horas { display: flex; gap: 10px; margin: 10px 0 8px; }
+.colf-horas label {
+    flex: 1; display: flex; flex-direction: column; gap: 4px;
+    font-size: 11.5px; font-weight: 600; color: #8494a9;
+}
+.colf-hora {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(58,134,255,0.18);
+    color: #f1f5f9; border-radius: 8px; padding: 6px 8px; font-size: 12.5px;
+    font-family: inherit; outline: none; color-scheme: dark; min-width: 0;
+}
+.colf-hora:focus { border-color: rgba(58,134,255,0.5); }
+.colf-periodo-txt { font-size: 12px; color: #cbd5e1; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.colf-periodo-erro { font-size: 12px; color: #f87171; margin-bottom: 8px; }
+.colf-periodo-erro:empty { display: none; }
+.colf-periodo .colf-rodape { align-items: center; }
+.colf-periodo .colf-limpar { margin-right: auto; }
 .rd-chart-card {
     display: flex; align-items: center; gap: 18px;
     border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
@@ -6006,6 +6024,16 @@ label.check { display:flex; flex-direction:row; align-items:center; gap:8px;
 .cus-tipo { font-size: 12.5px; font-weight: 600; }
 .cus-tipo.entrada { color: #34d399; }
 .cus-tipo.saida   { color: #f59e0b; }
+.cus-tipo.exclusao { color: #f87171; }
+
+/* Filtros da lista (funil no cabeçalho, js/col-filtro.js): quantos sobraram e o período. */
+.cus-filtro-conta { font-size: 12.5px; color: #8494a9; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cus-filtro-conta:empty { display: none; }
+
+/* Janela de excluir da custódia: o motivo é texto livre, e o botão é o único vermelho. */
+.cus-excluir-motivo { resize: vertical; min-height: 72px; font-family: inherit; line-height: 1.4; }
+.usr-modal-btn-primary.cus-excluir-ok { background: #dc2626; }
+.usr-modal-btn-primary.cus-excluir-ok:hover:not(:disabled) { background: #b91c1c; }
 
 /* Conferência */
 .cuc-cab {
@@ -6060,6 +6088,17 @@ label.check { display:flex; flex-direction:row; align-items:center; gap:8px;
     .cus-tabela td.cus-cod::before { content: none; }
     .cus-tabela td.cuc-acao-td::before, .cus-tabela td.cus-vazio::before { content: none; }
     .cus-tabela td.cus-vazio { justify-content: center; }
+    /* Sem cabeçalho de tabela no celular, os funis viram uma linha de botões em cima da
+       lista (só as colunas que filtram). */
+    .cus-lista thead { display: block; }
+    .cus-lista thead tr {
+        display: flex; flex-wrap: wrap; gap: 6px 16px;
+        padding: 10px 0; margin: 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .cus-lista thead th { display: none; padding: 0; border: 0; }
+    .cus-lista thead th:has(.colf-btn) { display: block; }
+    .cus-lista .colf-btn { width: 26px; height: 26px; }
+    .cus-barra-dir { flex-wrap: wrap; }
 }
 
 /* ===== CENTRAL DE ATENDIMENTO =====

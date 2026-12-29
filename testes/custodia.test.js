@@ -6,6 +6,9 @@
 // faltando, sobrando entra em sobrando, repetido não conta de novo) e toca o som certo; bipe
 // sem conferência aberta recarrega a tela; Dar entrada no que sobrou pede o motivo da lista;
 // código e observação com aspas não quebram o onclick; o index tem as quatro abas.
+// Bipe de entrada/saída sem observação marcada não sai. Em custódia: funil por coluna (valores
+// e ordem), período com dia e hora na coluna de data; Excluir pede motivo e o movimento
+// "Excluído" aparece em Movimentos com o motivo.
 //
 // Dados de TESTE, inventados.
 
@@ -16,13 +19,16 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const ler = (...p) => fs.readFileSync(path.join(__dirname, "..", ...p), "utf8");
-const fonte = ler("js", "custodia.js") + "\n" + ler("js", "custodia-conferencia.js");
+const fonte = ler("js", "col-filtro.js") + "\n" + ler("js", "custodia.js") + "\n" + ler("js", "custodia-conferencia.js");
 const indexHtml = ler("index.html");
 
 const ponte = `
 ;globalThis.__cus = {
     abrirCustodia, _cusTrocarTipo, _cusPintarChips, _cucAbrir, _cucRegistrar, _cucPct, _cucDarEntrada,
     _cucTrocarAba, _cucRender, _cucEscolherMotivo, _cucConfirmarEntrada,
+    _cusRegistrar, _cusEscolherObs, _cusTrocarAba, _cusAbrirFiltro, _cusLimparFiltros, _cusFiltrar,
+    _cusAbrirExcluir, _cusMotivoExcluir, _cusConfirmarExcluir, _cusChaveQuando,
+    colfPeriodoLimites, colfPeriodoTexto,
     estado: () => _cucEstado,
     setObs: (o) => { _cusObs = o; },
 };`;
@@ -82,7 +88,7 @@ function carregar(respostas = [], { role = "user" } = {}) {
     });
     contexto.globalThis = contexto;
     vm.runInContext(fonte + ponte, contexto, { filename: "custodia.js" });
-    return { api: contexto.__cus, el: pegar, modos, chamadas };
+    return { api: contexto.__cus, el: pegar, modos, chamadas, ctx: contexto };
 }
 
 const espera = () => new Promise(r => setImmediate(r));
@@ -298,4 +304,215 @@ test("o index carrega a conferência depois da custódia, tem as quatro abas e a
     // A lista do estoque mora na aba dela, não junto do campo de entrada.
     const mov = indexHtml.slice(indexHtml.indexOf('id="cus-area-mov"'), indexHtml.indexOf('id="cus-area-est"'));
     assert.ok(!mov.includes('id="cus-tbody"'));
+    ["modal-cus-excluir", "cus-excluir-motivo", "cus-excluir-ok", "cus-filtro-conta", "cus-limpar-filtros"].forEach(id =>
+        assert.ok(indexHtml.includes(`id="${id}"`), id));
+    assert.ok(indexHtml.includes('<option value="exclusao">Só exclusões</option>'), "exportação filtra exclusões");
+    const colf = indexHtml.indexOf('src="js/col-filtro.js?v=');
+    assert.ok(colf > 0 && colf < i, "o filtro de coluna carrega antes da custódia");
+});
+
+// ── Observação obrigatória no bipe ──
+
+test("bipe sem observação marcada não é registrado: apita erro e diz o que falta", async () => {
+    const s = carregar([{ corpo: [{ id: 1, texto: "Devolução" }] }, { corpo: { success: true, movimento: { tipo: "entrada" } } }]);
+    s.api.abrirCustodia(null);
+    await espera(); await espera();
+    s.el("cus-codigo").value = "teste0001";
+    s.api._cusRegistrar();
+    await espera();
+    assert.ok(!s.chamadas.fetch.some(c => c.url.endsWith("/custodia/movimento")), "nada vai pro servidor");
+    assert.deepStrictEqual(s.chamadas.beeps, ["erro"]);
+    assert.match(s.el("cus-msg").innerHTML, /TESTE0001<\/span> não foi registrado: escolha a observação antes de bipar/);
+    assert.strictEqual(s.el("cus-codigo").value, "", "o campo limpa (o próximo bipe não cola no anterior)");
+
+    s.api._cusEscolherObs(0);
+    s.api._cusRegistrar("teste0001");
+    await espera(); await espera();
+    const mov = s.chamadas.fetch.find(c => c.url.endsWith("/custodia/movimento"));
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(mov.corpo)), { codigo: "TESTE0001", tipo: "entrada", observacao: "Devolução" });
+});
+
+test("sem observação cadastrada, o bipe avisa pra pedir ao diretor", async () => {
+    const s = carregar([{ corpo: [] }]);
+    s.api.abrirCustodia(null, "saida");
+    await espera(); await espera();
+    s.api._cusRegistrar("TESTE0001");
+    assert.match(s.el("cus-msg").innerHTML, /nenhuma observação cadastrada\. Peça ao diretor para cadastrar/);
+    assert.ok(!s.chamadas.fetch.some(c => c.url.endsWith("/custodia/movimento")));
+});
+
+// ── Em custódia: filtros ──
+
+const MOVS = [
+    { id: 5, codigo: "TESTE0005", tipo: "exclusao", observacao: "Bipado por engano", usuario_nome: "Pessoa C", data_hora_brasilia: "29/12/2026, 10:31:00" },
+    { id: 4, codigo: "TESTE0004", tipo: "saida",    observacao: "Devolução",         usuario_nome: "Pessoa B", data_hora_brasilia: "29/12/2026, 10:30:59" },
+    { id: 3, codigo: "TESTE0003", tipo: "entrada",  observacao: "Avaria",            usuario_nome: "Pessoa A", data_hora_brasilia: "28/12/2026, 14:00:00" },
+    { id: 2, codigo: "TESTE0002", tipo: "entrada",  observacao: null,                usuario_nome: "Pessoa B", data_hora_brasilia: "28/12/2026, 13:59:59" },
+];
+const ESTOQUE = [
+    { codigo: "TESTE0003", observacao: "Avaria", usuario_nome: "Pessoa A", data_hora_brasilia: "28/12/2026, 14:00:00" },
+    { codigo: "TESTE0002", observacao: "Devolução", usuario_nome: "Pessoa B", data_hora_brasilia: "28/12/2026, 13:59:59" },
+];
+
+async function abrirLista(extra = []) {
+    const s = carregar([{ corpo: [] }, { corpo: { estoque: ESTOQUE, movimentos: MOVS, resumo: { em_custodia: 2 } } }, ...extra]);
+    s.api.abrirCustodia(null, "estoque");
+    await espera(); await espera();
+    s.funil = null;
+    s.ctx.colfAbrir = (btn, opts) => { s.funil = { tipo: "valores", opts }; };
+    s.ctx.colfAbrirPeriodo = (btn, opts) => { s.funil = { tipo: "periodo", opts }; };
+    return s;
+}
+const codigos = (html) => [...html.matchAll(/class="cus-cod">([^<]+)</g)].map(m => m[1]);
+
+test("Movimentos mostra a exclusão com o motivo, e cada coluna de filtro tem o funil", async () => {
+    const s = await abrirLista();
+    s.api._cusTrocarAba("movimentos");
+    const corpo = s.el("cus-tbody").innerHTML;
+    assert.match(corpo, /<span class="cus-tipo exclusao">Excluído<\/span>/);
+    assert.match(corpo, /<td data-label="Observação">Bipado por engano<\/td>/);
+    const cab = s.el("cus-thead").innerHTML;
+    ["tipo", "observacao", "usuario", "quando"].forEach(c => assert.match(cab, new RegExp(`_cusAbrirFiltro\\(this,'${c}'\\)`), c));
+    assert.ok(!cab.includes("_cusAbrirFiltro(this,'codigo')"), "código já tem a busca");
+});
+
+test("funil de valores: filtra, ordena, a coluna aberta não se filtra e Limpar volta tudo", async () => {
+    const s = await abrirLista();
+    s.api._cusTrocarAba("movimentos");
+    s.api._cusAbrirFiltro({}, "tipo");
+    assert.strictEqual(s.funil.tipo, "valores");
+    assert.deepStrictEqual([...s.funil.opts.valores].sort(), ["Entrada", "Entrada", "Excluído", "Saída"]);
+    s.funil.opts.aoAplicar(new Set(["Entrada"]), null);
+    assert.deepStrictEqual(codigos(s.el("cus-tbody").innerHTML), ["TESTE0003", "TESTE0002"]);
+    assert.match(s.el("cus-thead").innerHTML, /colf-btn ativo" data-col="tipo"/);
+    assert.strictEqual(s.el("cus-filtro-conta").textContent, "2 de 4");
+    assert.strictEqual(s.el("cus-limpar-filtros").style.display, "");
+
+    // Usuário oferece só o que passou pelo filtro de Movimento; o próprio Movimento oferece tudo.
+    s.api._cusAbrirFiltro({}, "usuario");
+    assert.deepStrictEqual([...s.funil.opts.valores].sort(), ["Pessoa A", "Pessoa B"]);
+    s.funil.opts.aoAplicar(null, "desc");
+    assert.deepStrictEqual(codigos(s.el("cus-tbody").innerHTML), ["TESTE0002", "TESTE0003"], "Z → A por usuário");
+    s.api._cusAbrirFiltro({}, "tipo");
+    assert.strictEqual(s.funil.opts.valores.length, 4);
+    assert.deepStrictEqual([...s.funil.opts.selecionados], ["Entrada"]);
+
+    // Observação vazia entra como valor próprio.
+    s.funil.opts.aoAplicar(null, null);
+    s.api._cusAbrirFiltro({}, "observacao");
+    s.funil.opts.aoAplicar(new Set([""]), null);
+    assert.deepStrictEqual(codigos(s.el("cus-tbody").innerHTML), ["TESTE0002"]);
+
+    s.api._cusLimparFiltros();
+    assert.strictEqual(codigos(s.el("cus-tbody").innerHTML).length, 4);
+    assert.strictEqual(s.el("cus-limpar-filtros").style.display, "none");
+    assert.strictEqual(s.el("cus-filtro-conta").textContent, "");
+});
+
+test("período com dia e hora: das 14:00 do primeiro dia até as 10:30 do último, e ordem por data", async () => {
+    const s = await abrirLista();
+    s.api._cusTrocarAba("movimentos");
+    s.api._cusAbrirFiltro({}, "quando");
+    assert.strictEqual(s.funil.tipo, "periodo");
+    assert.strictEqual(s.funil.opts.periodo, null);
+    s.funil.opts.aoAplicar({ de: "2026-12-28", ate: "2026-12-29", horaDe: "14:00", horaAte: "10:30" }, "asc");
+    assert.deepStrictEqual(codigos(s.el("cus-tbody").innerHTML), ["TESTE0003", "TESTE0004"],
+        "13:59:59 fica fora; 10:30:59 entra; 10:31 fica fora; mais antigo primeiro");
+    assert.strictEqual(s.el("cus-filtro-conta").textContent, "2 de 4 · 28/12/2026 14:00 – 29/12/2026 10:30");
+    assert.match(s.el("cus-thead").innerHTML, /title="28\/12\/2026 14:00 – 29\/12\/2026 10:30"/);
+
+    // Cada lista guarda os seus filtros.
+    s.api._cusTrocarAba("estoque");
+    assert.strictEqual(codigos(s.el("cus-tbody").innerHTML).length, 2);
+    s.api._cusTrocarAba("movimentos");
+    assert.strictEqual(codigos(s.el("cus-tbody").innerHTML).length, 2);
+
+    // A busca por código soma com o filtro.
+    s.api._cusFiltrar("0004");
+    assert.deepStrictEqual(codigos(s.el("cus-tbody").innerHTML), ["TESTE0004"]);
+    s.api._cusFiltrar("0002");
+    assert.match(s.el("cus-tbody").innerHTML, /Nenhum pacote com esses filtros/);
+});
+
+test("data da lista vira chave que ordena; pontas e texto do período", () => {
+    const s = carregar();
+    assert.strictEqual(s.api._cusChaveQuando("29/12/2026, 14:15:04"), "2026-12-29 14:15:04");
+    assert.strictEqual(s.api._cusChaveQuando("01/01/2027 08:05"), "2027-01-01 08:05:00");
+    assert.strictEqual(s.api._cusChaveQuando(""), "");
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(s.api.colfPeriodoLimites({ de: "2026-12-28", ate: "2026-12-28" }))),
+        { ini: "2026-12-28 00:00:00", fim: "2026-12-28 23:59:59" });
+    assert.strictEqual(s.api.colfPeriodoTexto({ de: "2026-12-28", ate: "2026-12-28", horaDe: "00:00", horaAte: "23:59" }), "28/12/2026");
+    assert.strictEqual(s.api.colfPeriodoTexto({ de: "2026-12-28", ate: "2026-12-30" }), "28/12/2026 – 30/12/2026");
+    assert.strictEqual(s.api.colfPeriodoTexto({ de: "2026-12-28", ate: "2026-12-28", horaDe: "08:00", horaAte: "12:00" }), "28/12/2026 08:00 – 28/12/2026 12:00");
+});
+
+// ── Excluir ──
+
+test("Excluir pede motivo de verdade, manda pro servidor e recarrega a lista", async () => {
+    const s = await abrirLista([{ corpo: { success: true, movimento: { tipo: "exclusao" } } },
+        { corpo: { estoque: ESTOQUE.slice(1), movimentos: MOVS, resumo: {} } }]);
+    assert.match(s.el("cus-tbody").innerHTML, /class="pv-acao cuc-perigo" onclick="_cusAbrirExcluir\(0\)">Excluir</);
+    s.api._cusAbrirExcluir(0);
+    assert.ok(s.chamadas.modais.includes("abrir:modal-cus-excluir"));
+    assert.strictEqual(s.el("cus-excluir-cod").textContent, "TESTE0003");
+    assert.strictEqual(s.el("cus-excluir-ok").disabled, true, "sem motivo o botão fica apagado");
+
+    s.el("cus-excluir-motivo").value = " ab ";
+    s.api._cusMotivoExcluir();
+    assert.strictEqual(s.el("cus-excluir-ok").disabled, true);
+    s.api._cusConfirmarExcluir();
+    assert.strictEqual(s.el("cus-excluir-erro").textContent, "Escreva o motivo da exclusão.");
+    assert.ok(!s.chamadas.fetch.some(c => c.url.endsWith("/custodia/exclusao")));
+
+    s.el("cus-excluir-motivo").value = "  Bipado por engano ";
+    s.api._cusMotivoExcluir();
+    assert.strictEqual(s.el("cus-excluir-ok").disabled, false);
+    s.api._cusConfirmarExcluir();
+    await espera(); await espera(); await espera();
+    const ex = s.chamadas.fetch.find(c => c.url.endsWith("/custodia/exclusao"));
+    assert.strictEqual(ex.metodo, "POST");
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(ex.corpo)), { codigo: "TESTE0003", motivo: "Bipado por engano" });
+    assert.ok(s.chamadas.modais.includes("fechar:modal-cus-excluir"));
+    assert.strictEqual(s.chamadas.fetch.filter(c => c.url.endsWith("/custodia")).length, 2, "lista recarregada");
+    assert.deepStrictEqual(codigos(s.el("cus-tbody").innerHTML), ["TESTE0002"]);
+});
+
+test("Excluir na lista filtrada aponta pro pacote certo; recusa fica na janela", async () => {
+    const s = await abrirLista([{ status: 409, corpo: { error: "Esse pacote já saiu da custódia em 29/12/2026." } }]);
+    s.api._cusAbrirFiltro({}, "usuario");
+    s.funil.opts.aoAplicar(new Set(["Pessoa B"]), null);
+    s.api._cusAbrirExcluir(0);
+    assert.strictEqual(s.el("cus-excluir-cod").textContent, "TESTE0002");
+    s.el("cus-excluir-motivo").value = "Não está na prateleira";
+    s.api._cusConfirmarExcluir();
+    await espera(); await espera();
+    assert.strictEqual(s.el("cus-excluir-erro").textContent, "Esse pacote já saiu da custódia em 29/12/2026.");
+    assert.ok(!s.chamadas.modais.includes("fechar:modal-cus-excluir"));
+    assert.strictEqual(s.el("cus-excluir-ok").disabled, false);
+});
+
+// ── Conferência e a exclusão ──
+
+test("conferência: pacote excluído que estava na prateleira diz quando e quem excluiu", async () => {
+    const s = await abrirConferencia([
+        { corpo: { success: true, resultado: "sobrando", codigo: "TESTE0005", situacao: "excluido", saiu_em: "29/12/2026, 10:31:00", saiu_por: "Pessoa C", bipe: {} } },
+    ]);
+    s.api._cucRegistrar("TESTE0005");
+    await espera(); await espera();
+    assert.match(s.el("cuc-msg").innerHTML, /não está na custódia: foi excluído em 29\/12\/2026, 10:31:00 \(Pessoa C\)/);
+    s.api._cucTrocarAba("sobrando");
+    assert.match(s.el("cuc-tbody").innerHTML, /Excluído em 29\/12\/2026, 10:31:00 · Pessoa C/);
+});
+
+test("Dar entrada sem motivo cadastrado não manda nada e pede ao diretor", async () => {
+    const est = estadoAberto();
+    est.comparacao.sobrando = [{ codigo: "TESTE0008", situacao: "nunca_entrou" }];
+    const s = carregar([{ corpo: [] }, { corpo: est }, { corpo: [] }]);
+    s.api.abrirCustodia(null, "conferencia");
+    await espera(); await espera();
+    s.api._cucDarEntrada(0);
+    await espera(); await espera();
+    s.api._cucConfirmarEntrada();
+    assert.strictEqual(s.el("cuc-entrada-erro").textContent, "Nenhum motivo cadastrado. Peça ao diretor para cadastrar.");
+    assert.ok(!s.chamadas.fetch.some(c => c.url.endsWith("/custodia/movimento")));
 });

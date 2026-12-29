@@ -81,7 +81,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261229a">
+<link rel="stylesheet" href="style.css?v=20261229b">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -3423,6 +3423,8 @@ if (_BASE) {
                             <button type="button" class="filtro-tab" data-aba="movimentos" onclick="_cusTrocarAba('movimentos')">Movimentos</button>
                         </div>
                         <div class="cus-barra-dir">
+                            <span class="cus-filtro-conta" id="cus-filtro-conta"></span>
+                            <button type="button" class="pv-acao" id="cus-limpar-filtros" style="display:none" onclick="_cusLimparFiltros()">Limpar filtros</button>
                             <input type="text" id="cus-busca" class="cus-busca" placeholder="Buscar código"
                                    oninput="_cusFiltrar(this.value)" autocomplete="off" spellcheck="false">
                             <button type="button" class="pv-acao" onclick="_cusAbrirExportar()">Exportar XLSX</button>
@@ -3431,7 +3433,7 @@ if (_BASE) {
 
                     <div class="fechamento-empty" id="cus-empty"><div class="xm-carregando xm-carregando-p" role="status"><span>Carregando</span></div></div>
                     <div id="cus-resultado" style="display:none">
-                        <table class="ant-hist-table cus-tabela">
+                        <table class="ant-hist-table cus-tabela cus-lista">
                             <thead id="cus-thead"></thead>
                             <tbody id="cus-tbody"></tbody>
                         </table>
@@ -5148,7 +5150,7 @@ if (_BASE) {
 
 <script src="js/core.js?v=20261229c"></script>
 <script src="js/anos.js?v=20261222a"></script>
-<script src="js/col-filtro.js?v=20261016c"></script>
+<script src="js/col-filtro.js?v=20261229a"></script>
 <script src="js/router.js?v=20261229b"></script>
 <script src="js/sidebar.js?v=20261210a"></script>
 <script src="js/nav.js?v=20261222b"></script>
@@ -5223,8 +5225,8 @@ if (_BASE) {
 <script src="js/antecipacoes-admin.js?v=20261222a"></script>
 <script src="js/xm-camera.js?v=20261021a"></script>
 <script src="js/baixas.js?v=20261104c"></script>
-<script src="js/custodia.js?v=20261229a"></script>
-<script src="js/custodia-conferencia.js?v=20261229a"></script>
+<script src="js/custodia.js?v=20261229b"></script>
+<script src="js/custodia-conferencia.js?v=20261229b"></script>
 <script src="js/devolucoes.js?v=20261125a"></script>
 <script src="js/shopee-polo.js?v=20261215a"></script>
 <script src="js/perfil-conta.js?v=20261015c"></script>
@@ -6261,9 +6263,10 @@ if (_BASE) {
             <div class="usr-modal-field">
                 <label class="usr-modal-label">Movimento</label>
                 <select class="usr-modal-input" id="cus-exp-tipo">
-                    <option value="">Entradas e saídas</option>
+                    <option value="">Todos os movimentos</option>
                     <option value="entrada">Só entradas</option>
                     <option value="saida">Só saídas</option>
+                    <option value="exclusao">Só exclusões</option>
                 </select>
             </div>
             <div class="usr-modal-field">
@@ -6305,6 +6308,24 @@ if (_BASE) {
     </div>
 </div>
 
+
+<!-- Custódia: excluir um pacote guardado (motivo obrigatório; vai pra Movimentos) -->
+<div class="usr-modal-overlay" id="modal-cus-excluir" onclick="_fecharModalSeBackdrop(event,'modal-cus-excluir')">
+    <div class="usr-modal">
+        <div class="usr-modal-title">Excluir da custódia</div>
+        <div class="usr-modal-sub cuc-entrada-cod" id="cus-excluir-cod"></div>
+        <div class="usr-modal-field">
+            <label class="usr-modal-label" for="cus-excluir-motivo">Motivo</label>
+            <textarea class="usr-modal-input cus-excluir-motivo" id="cus-excluir-motivo" rows="3" maxlength="300"
+                      placeholder="Ex.: bipado por engano" oninput="_cusMotivoExcluir()"></textarea>
+        </div>
+        <div class="usr-modal-error" id="cus-excluir-erro"></div>
+        <div class="usr-modal-btns">
+            <button class="usr-modal-btn-cancel" onclick="_fecharModal('modal-cus-excluir')">Cancelar</button>
+            <button class="usr-modal-btn-primary cus-excluir-ok" id="cus-excluir-ok" onclick="_cusConfirmarExcluir()" disabled>Excluir</button>
+        </div>
+    </div>
+</div>
 
 <div class="usr-modal-overlay" id="modal-cus-obs" onclick="_fecharModalSeBackdrop(event,'modal-cus-obs')">
     <div class="usr-modal">

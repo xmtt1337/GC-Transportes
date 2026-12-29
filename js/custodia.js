@@ -15,6 +15,8 @@ let _cusTipo  = "entrada"; // entrada | saida | estoque | conferencia
 let _cusAba   = "estoque";
 let _cusBusca = "";
 let _cusMsgTimer = null;
+let _cusVisiveis = [];     // linhas na tela agora (o Excluir aponta pelo índice)
+let _cusExcluindo = null;  // código na janela de exclusão
 
 const _CUS_TIPOS = ["entrada", "saida", "estoque", "conferencia"];
 
@@ -35,6 +37,7 @@ function abrirCustodia(event, modo) {
     _cusBusca  = "";
     _cusObsSel = "";
     _cusCarregou = false;
+    _cusFiltros = { estoque: _cusFiltroVazio(), movimentos: _cusFiltroVazio() };
     const busca = document.getElementById("cus-busca");
     if (busca) busca.value = "";
     mostrarTela("tela-custodia");
@@ -161,6 +164,13 @@ function _cusRegistrar(codigoLido) {
     if (!codigo) return;
     const tipo = _cusTipo;
     const obs  = _cusObsSel;
+    // Sem observação marcada o pacote não é registrado (o servidor recusa igual). O campo já
+    // foi limpo: com leitor de código, o próximo bipe colaria no texto que ficou.
+    if (!obs) {
+        return _cusResposta(_cusObs.length
+            ? `${codigo} não foi registrado: escolha a observação antes de bipar.`
+            : `${codigo} não foi registrado: nenhuma observação cadastrada. Peça ao diretor para cadastrar.`, "erro", codigo);
+    }
 
     fetch(`${API}/custodia/movimento`, {
         method: "POST",
@@ -270,40 +280,169 @@ function _cusTdTexto(rotulo, v, classe) {
     return `<td data-label="${rotulo}"${classe ? ` class="${classe}"` : ""}>${v ? _cusEsc(v) : `<span class="cus-nada">—</span>`}</td>`;
 }
 
+// ── Filtros das listas ──
+// Funil no cabeçalho, o mesmo do Backlog da Shopee (js/col-filtro.js): marcar valores e
+// ordenar. Na coluna de data o funil abre o período, com dia e hora. Guardados e Movimentos
+// guardam cada um os seus filtros; tudo roda aqui, sobre o que já veio do servidor.
+const _CUS_COLUNAS = {
+    estoque: [
+        { chave: "codigo",     rotulo: "Código" },
+        { chave: "observacao", rotulo: "Observação",   filtro: "valores" },
+        { chave: "usuario",    rotulo: "Guardado por", filtro: "valores" },
+        { chave: "quando",     rotulo: "Entrou em",    filtro: "periodo" },
+    ],
+    movimentos: [
+        { chave: "codigo",     rotulo: "Código" },
+        { chave: "tipo",       rotulo: "Movimento",  filtro: "valores" },
+        { chave: "observacao", rotulo: "Observação", filtro: "valores" },
+        { chave: "usuario",    rotulo: "Usuário",    filtro: "valores" },
+        { chave: "quando",     rotulo: "Data/Hora",  filtro: "periodo" },
+    ],
+};
+const _CUS_ROTULO_TIPO = { entrada: "Entrada", saida: "Saída", exclusao: "Excluído" };
+const _CUS_FUNIL = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`;
+
+let _cusFiltros = { estoque: _cusFiltroVazio(), movimentos: _cusFiltroVazio() };
+// valores: { coluna: Set dos valores que ficam (sem a chave = todos) }; ordem: { chave, dir }.
+function _cusFiltroVazio() { return { valores: {}, periodo: null, ordem: null }; }
+
+function _cusValor(l, chave) {
+    if (chave === "tipo") return _CUS_ROTULO_TIPO[l.tipo] || l.tipo || "";
+    if (chave === "observacao") return l.observacao || "";
+    if (chave === "usuario") return l.usuario_nome || "";
+    if (chave === "codigo") return l.codigo || "";
+    return l.data_hora_brasilia || "";
+}
+
+// "29/12/2026, 14:15:04" → "2026-12-29 14:15:04": ordena e compara como texto.
+function _cusChaveQuando(dataHora) {
+    const m = String(dataHora || "").match(/^(\d{2})\/(\d{2})\/(\d{4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    return m ? `${m[3]}-${m[2]}-${m[1]} ${m[4].padStart(2, "0")}:${m[5]}:${m[6] || "00"}` : "";
+}
+
+function _cusTemFiltro(f) {
+    return !!(f.periodo || f.ordem || Object.values(f.valores).some(Boolean));
+}
+
+// Linhas que passam pela busca e pelos filtros. `exceto`: a coluna cujo funil está abrindo
+// não se filtra a si mesma, senão o que foi desmarcado sumiria da lista pra marcar de novo
+// (é o que a planilha faz).
+function _cusLinhas(exceto) {
+    const f = _cusFiltros[_cusAba];
+    const bruto = _cusAba === "estoque" ? (_cusDados.estoque || []) : (_cusDados.movimentos || []);
+    const lim = f.periodo && exceto !== "quando" ? colfPeriodoLimites(f.periodo) : null;
+    return bruto.filter(l => {
+        if (_cusBusca && !String(l.codigo || "").toUpperCase().includes(_cusBusca)) return false;
+        for (const chave in f.valores) {
+            const sel = f.valores[chave];
+            if (!sel || chave === exceto) continue;
+            if (!sel.has(String(_cusValor(l, chave)).trim())) return false;
+        }
+        if (lim) {
+            const q = _cusChaveQuando(l.data_hora_brasilia);
+            if (!q || q < lim.ini || q > lim.fim) return false;
+        }
+        return true;
+    });
+}
+
+function _cusListaVisivel() {
+    const lista = _cusLinhas(null);
+    const o = _cusFiltros[_cusAba].ordem;
+    if (!o) return lista;
+    if (o.chave === "quando") {
+        const sinal = o.dir === "desc" ? -1 : 1;
+        return lista.slice().sort((a, b) => {
+            const x = _cusChaveQuando(a.data_hora_brasilia), y = _cusChaveQuando(b.data_hora_brasilia);
+            return (x < y ? -1 : x > y ? 1 : 0) * sinal;
+        });
+    }
+    return lista.slice().sort((a, b) => colfCompara(_cusValor(a, o.chave), _cusValor(b, o.chave), o.dir));
+}
+
+function _cusAbrirFiltro(btn, chave) {
+    const f = _cusFiltros[_cusAba];
+    const atual = f.ordem && f.ordem.chave === chave ? f.ordem.dir : null;
+    // Uma ordem por vez: ordenar por outra coluna troca; desligar aqui só desliga se era esta.
+    const ordenar = dir => {
+        if (dir) f.ordem = { chave, dir };
+        else if (f.ordem && f.ordem.chave === chave) f.ordem = null;
+    };
+    if (chave === "quando") {
+        colfAbrirPeriodo(btn, {
+            periodo: f.periodo,
+            ordenar: { atual },
+            aoAplicar: (periodo, dir) => { f.periodo = periodo; ordenar(dir); _cusRenderLista(); },
+        });
+        return;
+    }
+    colfAbrir(btn, {
+        valores: _cusLinhas(chave).map(l => _cusValor(l, chave)),
+        selecionados: f.valores[chave] || null,
+        ordenar: { atual },
+        aoAplicar: (sel, dir) => { f.valores[chave] = sel; ordenar(dir); _cusRenderLista(); },
+    });
+}
+
+function _cusLimparFiltros() {
+    _cusFiltros[_cusAba] = _cusFiltroVazio();
+    _cusRenderLista();
+}
+
+function _cusTh(col) {
+    if (!col.filtro) return `<th>${col.rotulo}</th>`;
+    const f = _cusFiltros[_cusAba];
+    const filtrado = col.filtro === "periodo" ? !!f.periodo : !!f.valores[col.chave];
+    const ativo = filtrado || (f.ordem && f.ordem.chave === col.chave);
+    const dica = col.filtro === "periodo" && f.periodo ? colfPeriodoTexto(f.periodo) : "Filtrar / ordenar";
+    return `<th><span class="colf-th">${col.rotulo}<button type="button" class="colf-btn${ativo ? " ativo" : ""}" data-col="${col.chave}" onclick="_cusAbrirFiltro(this,'${col.chave}')" title="${_cusEsc(dica)}" aria-label="Filtrar ${col.rotulo}">${_CUS_FUNIL}</button></span></th>`;
+}
+
 function _cusRenderLista() {
     const estoque = _cusAba === "estoque";
-    const bruto = estoque ? (_cusDados.estoque || []) : (_cusDados.movimentos || []);
-    const lista = _cusBusca
-        ? bruto.filter(l => String(l.codigo || "").toUpperCase().includes(_cusBusca))
-        : bruto;
+    const f = _cusFiltros[_cusAba];
+    const total = (estoque ? _cusDados.estoque : _cusDados.movimentos) || [];
+    const lista = _cusListaVisivel();
+    const comFiltro = _cusTemFiltro(f);
 
-    document.getElementById("cus-thead").innerHTML = estoque
-        ? `<tr><th>Código</th><th>Observação</th><th>Guardado por</th><th>Entrou em</th></tr>`
-        : `<tr><th>Código</th><th>Movimento</th><th>Observação</th><th>Usuário</th><th>Data/Hora</th></tr>`;
+    // Guardados ganha a coluna do Excluir, sem título.
+    document.getElementById("cus-thead").innerHTML =
+        `<tr>${_CUS_COLUNAS[_cusAba].map(_cusTh).join("")}${estoque ? "<th></th>" : ""}</tr>`;
 
-    const colunas = estoque ? 4 : 5;
+    // Com filtro ligado a barra diz quantos sobraram e oferece limpar; o período escrito,
+    // porque o funil azul sozinho não diz qual é.
+    const conta = document.getElementById("cus-filtro-conta");
+    const limpar = document.getElementById("cus-limpar-filtros");
+    if (conta) conta.textContent = (comFiltro || _cusBusca)
+        ? `${lista.length} de ${total.length}${f.periodo ? " · " + colfPeriodoTexto(f.periodo) : ""}` : "";
+    if (limpar) limpar.style.display = comFiltro ? "" : "none";
+
+    const colunas = 5;   // Guardados: 4 + Excluir; Movimentos: 5
     if (!lista.length) {
+        _cusVisiveis = [];
         document.getElementById("cus-tbody").innerHTML =
             `<tr><td colspan="${colunas}" class="cus-vazio">${
-                _cusBusca ? "Nenhum código com essa busca."
-                    : estoque ? "Nenhum pacote em custódia." : "Nenhum movimento registrado."}</td></tr>`;
+                comFiltro ? "Nenhum pacote com esses filtros."
+                : _cusBusca ? "Nenhum código com essa busca."
+                : estoque ? "Nenhum pacote em custódia." : "Nenhum movimento registrado."}</td></tr>`;
         return;
     }
 
     // A tela mostra o começo da lista; o arquivo inteiro sai pela exportação. Despejar
     // milhares de linhas aqui trava o navegador e não ajuda ninguém a achar nada.
     const mostrar = lista.slice(0, 300);
-    document.getElementById("cus-tbody").innerHTML = mostrar.map(l => estoque ? `
+    _cusVisiveis = mostrar;
+    document.getElementById("cus-tbody").innerHTML = mostrar.map((l, i) => estoque ? `
         <tr>
             ${_cusTdCodigo(l.codigo)}
             ${_cusTdTexto("Observação", l.observacao)}
             ${_cusTdTexto("Guardado por", l.usuario_nome)}
             ${_cusTdTexto("Entrou em", l.data_hora_brasilia, "cus-quando")}
+            <td data-label="" class="cuc-acao-td"><button type="button" class="pv-acao cuc-perigo" onclick="_cusAbrirExcluir(${i})">Excluir</button></td>
         </tr>` : `
         <tr>
             ${_cusTdCodigo(l.codigo)}
-            <td data-label="Movimento"><span class="cus-tipo ${l.tipo === "entrada" ? "entrada" : "saida"}">${
-                l.tipo === "entrada" ? "Entrada" : "Saída"}</span></td>
+            <td data-label="Movimento"><span class="cus-tipo ${_CUS_ROTULO_TIPO[l.tipo] ? l.tipo : ""}">${_cusEsc(_cusValor(l, "tipo"))}</span></td>
             ${_cusTdTexto("Observação", l.observacao)}
             ${_cusTdTexto("Usuário", l.usuario_nome)}
             ${_cusTdTexto("Data/Hora", l.data_hora_brasilia, "cus-quando")}
@@ -311,6 +450,51 @@ function _cusRenderLista() {
         ? `<tr><td colspan="${colunas}" class="cus-vazio">
              + ${lista.length - mostrar.length} não mostrados — use a exportação para ver tudo</td></tr>`
         : "");
+}
+
+// ── Excluir um pacote guardado ──
+// Tira da lista sem contar como saída (bipe por engano, pacote que nunca esteve ali). O motivo
+// é obrigatório e vai pra Movimentos, junto com quem excluiu e quando.
+function _cusAbrirExcluir(i) {
+    const l = _cusVisiveis[i];
+    if (!l) return;
+    _cusExcluindo = l.codigo;
+    document.getElementById("cus-excluir-cod").textContent = l.codigo;
+    document.getElementById("cus-excluir-motivo").value = "";
+    document.getElementById("cus-excluir-erro").textContent = "";
+    document.getElementById("cus-excluir-ok").disabled = true;
+    _abrirModal("modal-cus-excluir");
+    setTimeout(() => document.getElementById("cus-excluir-motivo").focus(), 60);
+}
+
+// O botão só acende com motivo de verdade (3 letras ou mais), a mesma regra do servidor.
+function _cusMotivoExcluir() {
+    const motivo = document.getElementById("cus-excluir-motivo").value.trim();
+    document.getElementById("cus-excluir-ok").disabled = motivo.length < 3;
+    document.getElementById("cus-excluir-erro").textContent = "";
+    return motivo;
+}
+
+function _cusConfirmarExcluir() {
+    if (!_cusExcluindo) return;
+    const codigo = _cusExcluindo;
+    const motivo = document.getElementById("cus-excluir-motivo").value.trim();
+    const erro = document.getElementById("cus-excluir-erro");
+    if (motivo.length < 3) { erro.textContent = "Escreva o motivo da exclusão."; return; }
+    const botao = document.getElementById("cus-excluir-ok");
+    botao.disabled = true;   // clique duplo daria "já foi excluído" no segundo
+    fetch(`${API}/custodia/exclusao`, {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ codigo, motivo })
+    }).then(r => r.json().then(d => ({ ok: r.ok, d })))
+    .then(({ ok, d }) => {
+        if (!ok) { botao.disabled = false; erro.textContent = d.error || "Não foi possível excluir."; return; }
+        _fecharModal("modal-cus-excluir");
+        _cusExcluindo = null;
+        _cusCarregar(true);
+    })
+    .catch(() => { botao.disabled = false; erro.textContent = "Erro ao conectar com o servidor."; });
 }
 
 // ───── EXPORTAÇÃO ─────
@@ -404,14 +588,14 @@ function _cusExportar() {
     // movimentação se lê do começo pro fim.
     const linhas = filtrados.slice().reverse().map(r => ({
         "Código":     r.codigo || "",
-        "Movimento":  r.tipo === "entrada" ? "Entrada" : "Saída",
+        "Movimento":  _cusValor(r, "tipo"),
         "Observação": r.observacao || "",
         "Usuário":    r.usuario_nome || "",
         "Data/Hora":  r.data_hora_brasilia || "",
     }));
 
     const nome = ["Custodia_Movimentos"];
-    if (tipo) nome.push(tipo === "entrada" ? "Entradas" : "Saidas");
+    if (tipo) nome.push({ entrada: "Entradas", saida: "Saidas", exclusao: "Exclusoes" }[tipo] || tipo);
     if (usr)  nome.push(usr);
     if (obs)  nome.push(obs);
     if (de || ate) nome.push(`${de || "inicio"}_a_${ate || "fim"}`);
