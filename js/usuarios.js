@@ -23,7 +23,7 @@ function _carregarUsuarios() {
         empty.style.display = "none";
         res.style.display = "";
         const podeFaltante = ["admin", "dev", "diretor", "sac"].includes((window._gcUser && window._gcUser.role) || "");
-        const podeNF       = ["admin", "dev", "diretor", "finance"].includes((window._gcUser && window._gcUser.role) || "");
+        const podeNF       = ["admin", "dev", "diretor", "finance", "fechamento"].includes((window._gcUser && window._gcUser.role) || "");
         // Mesma alçada de quem cria motorista: quem não pode cadastrar um não deveria poder
         // transformar um entregador em um por outra porta.
         const podeMotorista = ["admin", "dev", "diretor", "finance"].includes((window._gcUser && window._gcUser.role) || "");

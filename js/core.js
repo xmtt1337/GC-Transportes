@@ -393,8 +393,9 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
     }
 
     // Fechamento (o topo dá o cargo): faz o fechamento inteiro e aprova as viagens. Vê Fechamento,
-    // Financeiro e, de Cadastros, o que é de pagamento (Dados entregadores, Trampay, TicketLog);
-    // Entregadores, Motoristas e Usuários somem pelo data-roles. Sem Sistema e Macros.
+    // Financeiro e, de Cadastros, Entregadores (cria e edita só entregador) e o que é de pagamento
+    // (Dados entregadores, Trampay, TicketLog); Motoristas e Usuários somem pelo data-roles. Sem
+    // Sistema e Macros.
     if (role === "fechamento") {
         _showOperacional();
         _showFechamentosAdmin();
@@ -402,6 +403,7 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
         _showCadastros();
         show("menu-item-ticketlog");
         show("menu-item-log-valores");
+        show("btn-add-entregador");
     }
 
     if (role === "sac") {

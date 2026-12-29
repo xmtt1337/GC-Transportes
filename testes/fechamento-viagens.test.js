@@ -165,11 +165,15 @@ test("cargo fechamento: só o topo dá; vê Fechamento, Financeiro e as partes t
         assert.ok(bloco.includes(f), f);
     }
     assert.ok(!bloco.includes("_showSistema") && !bloco.includes("menu-macros"), "sem Sistema e Macros");
-    // Cadastros: o que é de pagamento fica; Entregadores, Motoristas e Usuários somem pro cargo.
-    for (const rota of ["Cadastros/Entregadores", "Cadastros/Motoristas", "Cadastros/Usuarios"]) {
+    // Cadastros: o que é de pagamento e Entregadores (29/12/2026) ficam; Motoristas e Usuários
+    // somem pro cargo.
+    for (const rota of ["Cadastros/Motoristas", "Cadastros/Usuarios"]) {
         const li = html.match(new RegExp(`<li([^>]*)><a href="#" data-rota="${rota}"`));
         assert.ok(li && /data-roles="[^"]*"/.test(li[1]) && !/fechamento/.test(li[1]), rota);
     }
+    const ent = html.match(/<li([^>]*)><a href="#" data-rota="Cadastros\/Entregadores"/);
+    assert.ok(ent && /data-roles="[^"]*\bfechamento\b[^"]*"/.test(ent[1]), "Cadastros/Entregadores");
+
     for (const [arq, re] of [["fechamento-criar.js", /\["dev", "diretor", "fechamento"\]/], ["fechamento-regras.js", /\["dev", "diretor", "fechamento"\]/],
         ["precificacao.js", /\["dev", "diretor", "fechamento"\]/], ["conversoes.js", /\["dev", "diretor", "fechamento"\]/]]) {
         assert.match(ler("js", arq), re, arq);

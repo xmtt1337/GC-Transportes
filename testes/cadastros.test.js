@@ -99,6 +99,29 @@ test("entregadores: linha de quem esta inativo vem marcada, e o menu oferece Ati
   assert.ok(html.includes("_toggleAtivoUsuario(1,false)\">Inativar<"));
 });
 
+test("entregadores: o cargo fechamento ativa, gera senha e libera sem NF; o resto não", async () => {
+  const { ctx, els } = carregar({ role: "fechamento", resposta: ENTREGADORES });
+  ctx._carregarUsuarios();
+  await esperar();
+  const html = els["adm-usr-tbody"].innerHTML;
+  for (const acao of ["_toggleAtivoUsuario(1,false)", "_resetarSenha(1,", "_toggleIsentoNF(1,false,"]) assert.ok(html.includes(acao), acao);
+  for (const acao of ["_toggleFaltante(", "_toggleFazMotorista(", "_toggleAnotaQuantidade(", "_toggleVerNaRua(", "_toggleAntecipaForaPrazo("]) {
+    assert.ok(!html.includes(acao), acao);
+  }
+});
+
+test("entregadores: o cargo fechamento vê o menu e o + Adicionar; Motoristas e Usuários não", () => {
+  const raiz = path.join(__dirname, "..");
+  const html = fs.readFileSync(path.join(raiz, "index.html"), "utf8");
+  const papeis = (rota) => (html.match(new RegExp(`<li data-roles="([^"]*)"><a href="#" data-rota="${rota}"`)) || [])[1] || "";
+  assert.ok(papeis("Cadastros/Entregadores").split(" ").includes("fechamento"));
+  for (const rota of ["Cadastros/Motoristas", "Cadastros/Usuarios"]) assert.ok(!papeis(rota).split(" ").includes("fechamento"), rota);
+  const core = ler("core.js");
+  const bloco = core.slice(core.indexOf('if (role === "fechamento") {'), core.indexOf('if (role === "sac") {'));
+  assert.ok(bloco.includes('show("btn-add-entregador")'));
+  assert.ok(!bloco.includes('show("btn-add-motorista")'));
+});
+
 // ── Motoristas ──────────────────────────────────────────────────────────────
 test("motoristas: mesma linha simples, com contagem e menu Editar", async () => {
   const { ctx, els } = carregar({ resposta: [{ id: 5, name: "Motorista Um", username: "mot.um", active: true }] });
