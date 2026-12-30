@@ -8,6 +8,9 @@
 // Uma conferência aberta por vez, e várias pessoas bipam nela ao mesmo tempo, cada uma num
 // corredor. Finalizar congela o resultado no histórico. É a última aba da tela da custódia
 // (js/custodia.js), depois de Entrada, Saída e Em custódia.
+//
+// Em cima, o alternador Bipando | Por planilha: o outro tipo de conferência, que cruza uma
+// planilha com o que está guardado, mora em js/custodia-planilha.js (área cup-area).
 
 let _cucEstado = null;      // { aberta, comparacao, historico, em_custodia } do servidor
 let _cucVendo  = null;      // conferência finalizada aberta pelo histórico
@@ -15,6 +18,7 @@ let _cucAba    = "faltando";
 let _cucBusca  = "";
 let _cucMontada = "";       // qual esqueleto está na tela: inicio | aberta | detalhe
 let _cucSincTimer = null;
+let _cucTipo = "bipe";      // bipe | planilha
 
 const _CUC_ABAS = [
     { chave: "faltando",   rotulo: "Faltando" },
@@ -23,13 +27,31 @@ const _CUC_ABAS = [
 ];
 
 function _cucAbrir() {
+    _cucPintarTipo();
+    if (_cucTipo === "planilha") { _cupAbrir(); return; }
     _cucVendo   = null;
     _cucAba     = "faltando";
     _cucBusca   = "";
     _cucMontada = "";
-    const area = document.getElementById("cus-area-conf");
+    const area = document.getElementById("cuc-area");
     area.innerHTML = `<div class="fechamento-empty"><div class="xm-carregando xm-carregando-p" role="status"><span>Carregando</span></div></div>`;
     _cucCarregar();
+}
+
+function _cucTrocarTipo(tipo) {
+    if (tipo === _cucTipo) return;
+    _cucTipo = tipo === "planilha" ? "planilha" : "bipe";
+    _cucAbrir();
+}
+
+function _cucPintarTipo() {
+    document.querySelectorAll("#cuc-tipos .quinzena-btn").forEach(b => {
+        const ativo = b.dataset.tipo === _cucTipo;
+        b.classList.toggle("active", ativo);
+        b.setAttribute("aria-selected", ativo ? "true" : "false");
+    });
+    document.getElementById("cuc-area").style.display = _cucTipo === "bipe" ? "" : "none";
+    document.getElementById("cup-area").style.display = _cucTipo === "planilha" ? "" : "none";
 }
 
 function _cucCarregar() {
@@ -45,7 +67,7 @@ function _cucCarregar() {
 
 function _cucErroGeral(msg) {
     _cucMontada = "";
-    document.getElementById("cus-area-conf").innerHTML = `<div class="fechamento-empty">${_cusEsc(msg)}</div>`;
+    document.getElementById("cuc-area").innerHTML = `<div class="fechamento-empty">${_cusEsc(msg)}</div>`;
 }
 
 // Porcentagem com duas casas, cortada e não arredondada: 99,99% nunca vira 100%.
@@ -78,7 +100,7 @@ function _cucRenderInicio() {
             <td data-label="" class="cuc-acao-td"><button type="button" class="pv-acao" onclick="_cucVer(${Number(h.id)})">Ver</button></td>
         </tr>`).join("");
 
-    document.getElementById("cus-area-conf").innerHTML = `
+    document.getElementById("cuc-area").innerHTML = `
         <div class="cuc-inicio">
             <div class="pv-titulo">Conferência da prateleira</div>
             <p class="cuc-texto">Bipe cada pacote que está guardado. O sistema compara com ${
@@ -100,7 +122,7 @@ function _cucRenderInicio() {
 // bipe só os números e a tabela são repintados: refazer o campo tiraria o foco dele, e o
 // leitor de código mandaria o próximo pacote pra lugar nenhum.
 function _cucRenderLista(modo) {
-    const area = document.getElementById("cus-area-conf");
+    const area = document.getElementById("cuc-area");
     if (_cucMontada !== modo) {
         _cucMontada = modo;
         const aberta = modo === "aberta";

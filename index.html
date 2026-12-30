@@ -81,7 +81,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261230k">
+<link rel="stylesheet" href="style.css?v=20261230l">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -3434,8 +3434,16 @@ if (_BASE) {
                     </div>
                 </div>
 
-                <!-- CONFERÊNCIA (js/custodia-conferencia.js) -->
-                <div id="cus-area-conf" style="display:none"></div>
+                <!-- CONFERÊNCIA: bipando a prateleira (js/custodia-conferencia.js) ou por planilha
+                     (js/custodia-planilha.js) -->
+                <div id="cus-area-conf" style="display:none">
+                    <div class="quinzena-toggle cuc-tipos" id="cuc-tipos" role="tablist" aria-label="Tipo de conferência">
+                        <button type="button" class="quinzena-btn active" data-tipo="bipe" role="tab" onclick="_cucTrocarTipo('bipe')">Bipando</button>
+                        <button type="button" class="quinzena-btn" data-tipo="planilha" role="tab" onclick="_cucTrocarTipo('planilha')">Por planilha</button>
+                    </div>
+                    <div id="cuc-area"></div>
+                    <div id="cup-area" style="display:none"></div>
+                </div>
             </div>
         </div><!-- /tela-custodia -->
 
@@ -5221,7 +5229,8 @@ if (_BASE) {
 <script src="js/xm-camera.js?v=20261230a"></script>
 <script src="js/baixas.js?v=20261230a"></script>
 <script src="js/custodia.js?v=20261230a"></script>
-<script src="js/custodia-conferencia.js?v=20261229b"></script>
+<script src="js/custodia-conferencia.js?v=20261230a"></script>
+<script src="js/custodia-planilha.js?v=20261230a"></script>
 <script src="js/devolucoes.js?v=20261230a"></script>
 <script src="js/shopee-polo.js?v=20261215a"></script>
 <script src="js/perfil-conta.js?v=20261230a"></script>

@@ -10,6 +10,8 @@
 // e ordem), período com dia e hora na coluna de data; Excluir pede motivo e o movimento
 // "Excluído" aparece em Movimentos com o motivo. Código fora da regra da empresa (a GC exige
 // "TX") é recusado pelo servidor com apito de erro; só o diretor vê e muda a regra.
+// Conferência por planilha: acha a coluna dos códigos pela regra (TX no começo ou no fim),
+// manda só os códigos, mostra em custódia e fora, e o relatório leva as linhas da planilha.
 //
 // Dados de TESTE, inventados.
 
@@ -20,7 +22,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const ler = (...p) => fs.readFileSync(path.join(__dirname, "..", ...p), "utf8");
-const fonte = ler("js", "col-filtro.js") + "\n" + ler("js", "custodia.js") + "\n" + ler("js", "custodia-conferencia.js");
+const fonte = ["col-filtro.js", "custodia.js", "custodia-conferencia.js", "custodia-planilha.js"].map(f => ler("js", f)).join("\n");
 const indexHtml = ler("index.html");
 
 const ponte = `
@@ -31,6 +33,8 @@ const ponte = `
     _cusAbrirExcluir, _cusMotivoExcluir, _cusConfirmarExcluir, _cusChaveQuando,
     colfPeriodoLimites, colfPeriodoTexto,
     _cusAbrirRegra, _cusRegraAdicionar, _cusRegraTirar, _cusSalvarRegra, regraEdit: () => _cusRegraEdit,
+    _cucTrocarTipo, _cupPareceCodigo, _cupDetectar, _cupCarregarAbas, _cupTrocarColuna, _cupTrocarLista,
+    _cupLinhasRelatorio, _cupBaixar,
     estado: () => _cucEstado,
     setObs: (o) => { _cusObs = o; },
 };`;
@@ -58,6 +62,8 @@ function carregar(respostas = [], { role = "user" } = {}) {
     const elementos = {};
     const pegar = id => (elementos[id] ||= elementoFalso(id));
     const modos = ["entrada", "saida", "estoque", "conferencia"].map(t => Object.assign(elementoFalso(), { dataset: { tipo: t } }));
+    const tiposConf = ["bipe", "planilha"].map(t => Object.assign(elementoFalso(), { dataset: { tipo: t } }));
+    const planilhas = [];
     const chamadas = { fetch: [], beeps: [], alertas: [], timers: [], modais: [] };
     const fila = [...respostas];
     const contexto = vm.createContext({
@@ -65,10 +71,16 @@ function carregar(respostas = [], { role = "user" } = {}) {
         encodeURIComponent,
         document: {
             getElementById: pegar,
-            querySelectorAll: sel => (sel === "#cus-modos .cus-modo" ? modos : []),
+            querySelectorAll: sel => (sel === "#cus-modos .cus-modo" ? modos : sel === "#cuc-tipos .quinzena-btn" ? tiposConf : []),
             addEventListener() {},
         },
         window: { _gcUser: { role } },
+        // Planilha de mentira: guarda o que seria baixado.
+        XLSX: { utils: {
+            book_new: () => ({ abas: [] }),
+            aoa_to_sheet: aoa => ({ aoa }),
+            book_append_sheet: (wb, ws, nome) => wb.abas.push({ nome, linhas: ws.aoa }),
+        }, writeFile: (wb, nome) => planilhas.push({ nome, abas: wb.abas }) },
         API: "https://api.teste", token: "tk",
         mostrarTela() {}, skMostrar() {}, skFim() {},
         _abrirModal: id => chamadas.modais.push("abrir:" + id),
@@ -90,7 +102,7 @@ function carregar(respostas = [], { role = "user" } = {}) {
     });
     contexto.globalThis = contexto;
     vm.runInContext(fonte + ponte, contexto, { filename: "custodia.js" });
-    return { api: contexto.__cus, el: pegar, modos, chamadas, ctx: contexto };
+    return { api: contexto.__cus, el: pegar, modos, tiposConf, planilhas, chamadas, ctx: contexto };
 }
 
 const espera = () => new Promise(r => setImmediate(r));
@@ -230,7 +242,7 @@ test("bipe sem conferência aberta avisa e recarrega a tela", async () => {
     await espera(); await espera(); await espera();
     assert.deepStrictEqual(s.chamadas.beeps, ["erro"]);
     assert.strictEqual(s.chamadas.fetch.filter(c => c.url.endsWith("/custodia/conferencia") && c.metodo === "GET").length, 2);
-    assert.match(s.el("cus-area-conf").innerHTML, /Começar conferência/);
+    assert.match(s.el("cuc-area").innerHTML, /Começar conferência/);
 });
 
 test("Dar entrada abre a lista de motivos e só manda com um escolhido", async () => {
@@ -288,7 +300,7 @@ test("sem conferência aberta, a tela diz quantos pacotes vai procurar e lista o
     } }]);
     s.api.abrirCustodia(null, "conferencia");
     await espera(); await espera();
-    const html = s.el("cus-area-conf").innerHTML;
+    const html = s.el("cuc-area").innerHTML;
     assert.match(html, /os <b>47<\/b> pacotes/);
     assert.match(html, /onclick="_cucVer\(9\)"/);
     assert.match(html, /cuc-num falta">1</);
@@ -298,10 +310,11 @@ test("o index carrega a conferência depois da custódia, tem as quatro abas e a
     const i = indexHtml.indexOf('src="js/custodia.js?v=');
     const j = indexHtml.indexOf('src="js/custodia-conferencia.js?v=');
     assert.ok(i > 0 && j > i);
+    assert.ok(indexHtml.indexOf('src="js/custodia-planilha.js?v=') > j, "a planilha carrega depois da conferência");
     const ordem = ["entrada", "saida", "estoque", "conferencia"].map(t => indexHtml.indexOf(`class="cus-modo" data-tipo="${t}"`));
     assert.ok(ordem.every(p => p > 0), "as quatro abas existem");
     assert.deepStrictEqual([...ordem].sort((a, b) => a - b), ordem, "na ordem Entrada, Saída, Em custódia, Conferência");
-    ["cus-area-mov", "cus-area-est", "cus-area-conf", "modal-cuc-entrada", "cuc-entrada-chips"].forEach(id =>
+    ["cus-area-mov", "cus-area-est", "cus-area-conf", "cuc-tipos", "cuc-area", "cup-area", "modal-cuc-entrada", "cuc-entrada-chips"].forEach(id =>
         assert.ok(indexHtml.includes(`id="${id}"`), id));
     // A lista do estoque mora na aba dela, não junto do campo de entrada.
     const mov = indexHtml.slice(indexHtml.indexOf('id="cus-area-mov"'), indexHtml.indexOf('id="cus-area-est"'));
@@ -580,4 +593,114 @@ test("regra vazia: aceita qualquer código; tirar o último deixa um campo pra e
     s.api._cusRegraTirar(0);
     assert.deepStrictEqual([...s.api.regraEdit()], [""]);
     assert.ok(indexHtml.includes('id="modal-cus-regra"') && indexHtml.includes('id="cus-regra"'));
+});
+
+// ── Conferência por planilha ──
+
+const ABA_PEDIDOS = {
+    nome: "Pedidos",
+    linhas: [
+        ["Pedido", "Cliente", "Rastreio", "Obs"],
+        ["1001", "Loja Teste", "TX0001BR", "TEXTO"],
+        ["1002", "Loja Teste", "br0002tx", ""],
+        ["1003", "Loja Teste", "TX0003BR", "TX não"],
+        ["1001", "Loja Teste", "TX0001BR", "repetida"],
+        ["", "", "Total: 4", ""],
+    ],
+};
+
+test("acha a coluna dos códigos pelo TX no começo ou no fim, e se a primeira linha é título", () => {
+    const s = carregar();
+    assert.strictEqual(s.api._cupPareceCodigo(" tx12345 ", ["TX"]), true);
+    assert.strictEqual(s.api._cupPareceCodigo("BR123tx", ["TX"]), true);
+    assert.strictEqual(s.api._cupPareceCodigo("BR1TX23", ["TX"]), false, "TX no meio não conta");
+    assert.strictEqual(s.api._cupPareceCodigo("TEXTO", ["TX"]), false);
+    const d = s.api._cupDetectar([{ nome: "Vazia", linhas: [] }, ABA_PEDIDOS], ["TX"]);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(d)), { aba: 1, coluna: 2, cabecalho: true, achados: 4 });
+    const semTitulo = s.api._cupDetectar([{ nome: "A", linhas: [["TX1"], ["TX2"]] }], ["TX"]);
+    assert.strictEqual(semTitulo.cabecalho, false);
+    // Empresa sem regra: letras e números do tamanho de um código de rastreio.
+    const livre = s.api._cupDetectar([{ nome: "A", linhas: [["Nome", "Código"], ["Pessoa Teste", "AB12345678"]] }], []);
+    assert.strictEqual(livre.coluna, 1);
+});
+
+async function abrirPlanilha(extra = []) {
+    const s = carregar([{ corpo: [] }, { corpo: estadoAberto() }, { corpo: { entrada_contem: ["TX"] } }, ...extra]);
+    s.api.abrirCustodia(null, "conferencia");
+    await espera(); await espera();
+    s.api._cucTrocarTipo("planilha");
+    await espera(); await espera();
+    return s;
+}
+
+const RESPOSTA_PLANILHA = {
+    em_custodia: [{ codigo: "TX0001BR", observacao: "Devolução", guardado_por: "Pessoa A", entrou_em: "29/12/2026, 10:00:00" }],
+    fora: [
+        { codigo: "BR0002TX", situacao: "saiu", saiu_em: "28/12/2026, 17:00:00", saiu_por: "Pessoa B" },
+        { codigo: "TX0003BR", situacao: "nunca_entrou", saiu_em: null, saiu_por: null },
+    ],
+    totais: { planilha: 3, em_custodia: 1, fora: 2 },
+};
+
+test("Por planilha: troca a área, manda só os códigos e mostra em custódia e fora", async () => {
+    const s = await abrirPlanilha([{ corpo: RESPOSTA_PLANILHA }]);
+    assert.strictEqual(s.el("cuc-area").style.display, "none");
+    assert.strictEqual(s.el("cup-area").style.display, "");
+    assert.strictEqual(s.tiposConf[1].classList.contains("active"), true);
+    assert.match(s.el("cup-area").innerHTML, /Subir planilha/);
+
+    s.api._cupCarregarAbas([ABA_PEDIDOS], "pedidos.xlsx");
+    await espera(); await espera();
+    const envio = s.chamadas.fetch.find(c => c.url.endsWith("/custodia/planilha"));
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(envio.corpo)), { codigos: ["TX0001BR", "BR0002TX", "TX0003BR"] },
+        "sem o título, sem o total, repetido uma vez");
+    const html = s.el("cup-area").innerHTML;
+    assert.match(html, /Planilha <b>pedidos\.xlsx<\/b>/);
+    assert.match(html, /<option value="2" selected>Rastreio \(coluna C\)<\/option>/);
+    assert.match(html, /Na planilha<\/span><span class="pv-kpi-val">3</);
+    assert.match(s.el("cup-tbody").innerHTML, /TX0001BR[\s\S]*Devolução[\s\S]*Pessoa A/);
+    assert.match(s.el("cup-abas").innerHTML, /Fora da custódia<span class="cus-conta">2<\/span>/);
+
+    s.api._cupTrocarLista("fora");
+    assert.match(s.el("cup-tbody").innerHTML, /Saiu em 28\/12\/2026, 17:00:00 · Pessoa B/);
+    assert.match(s.el("cup-tbody").innerHTML, /Nunca deu entrada/);
+
+    // Voltar pro Bipando não perde a planilha.
+    s.api._cucTrocarTipo("bipe");
+    assert.strictEqual(s.el("cup-area").style.display, "none");
+});
+
+test("relatório: linhas da planilha como vieram, mais as colunas da custódia", async () => {
+    const s = await abrirPlanilha([{ corpo: RESPOSTA_PLANILHA }]);
+    s.api._cupCarregarAbas([ABA_PEDIDOS], "pedidos.xlsx");
+    await espera(); await espera();
+    s.api._cupBaixar();
+    assert.strictEqual(s.planilhas.length, 1);
+    const { nome, abas } = s.planilhas[0];
+    assert.match(nome, /^Custodia_pedidos_\d{4}-\d{2}-\d{2}\.xlsx$/);
+    assert.deepStrictEqual(abas.map(a => a.nome), ["Em custódia", "Fora da custódia"]);
+    const dentro = JSON.parse(JSON.stringify(abas[0].linhas));
+    assert.deepStrictEqual(dentro[0], ["Pedido", "Cliente", "Rastreio", "Obs", "Observação da custódia", "Guardado por", "Entrou em"]);
+    assert.deepStrictEqual(dentro.slice(1), [
+        ["1001", "Loja Teste", "TX0001BR", "TEXTO", "Devolução", "Pessoa A", "29/12/2026, 10:00:00"],
+        ["1001", "Loja Teste", "TX0001BR", "repetida", "Devolução", "Pessoa A", "29/12/2026, 10:00:00"],
+    ]);
+    const fora = JSON.parse(JSON.stringify(abas[1].linhas));
+    assert.deepStrictEqual(fora.map(l => l[4]), ["Situação na custódia", "Saiu em 28/12/2026, 17:00:00 · Pessoa B", "Nunca deu entrada"]);
+});
+
+test("coluna escolhida na lista confere de novo; sem coluna de código, avisa", async () => {
+    const s = await abrirPlanilha([{ corpo: RESPOSTA_PLANILHA }, { corpo: RESPOSTA_PLANILHA }]);
+    s.api._cupCarregarAbas([ABA_PEDIDOS], "pedidos.xlsx");
+    await espera(); await espera();
+    s.api._cupTrocarColuna("0");
+    await espera(); await espera();
+    const envios = s.chamadas.fetch.filter(c => c.url.endsWith("/custodia/planilha"));
+    assert.strictEqual(envios.length, 2);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(envios[1].corpo)), { codigos: ["1001", "1002", "1003"] },
+        "coluna sem TX: vale o texto dela, sem o título");
+
+    s.api._cupCarregarAbas([{ nome: "A", linhas: [["Nome"], ["Pessoa Teste"]] }], "outra.xlsx");
+    assert.match(s.el("cup-area").innerHTML, /Não achei a coluna dos códigos com &quot;TX&quot; no começo ou no fim nesta planilha/);
+    assert.strictEqual(s.chamadas.fetch.filter(c => c.url.endsWith("/custodia/planilha")).length, 2);
 });
