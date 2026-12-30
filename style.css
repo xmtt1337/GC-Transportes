@@ -2520,6 +2520,72 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 .fin-anexada-hora { margin-left: 6px; font-size: 12px; color: #7b98b5; }
 .adm-nf-table td.fin-sem-resultado { padding: 22px 16px; text-align: center; font-size: 13px; color: #8494a9; }
 
+/* ===== PAGAMENTOS: visual sóbrio (paleta Grafite, 30/12/2026) =====
+   Pedido: "não parecer IA". Cinza neutro (tons do GitHub escuro), cantos retos, nada de
+   pílula colorida: tipo da chave e conferência em texto, botões só texto azul, valor líquido
+   em negrito na cor normal, valores alinhados à direita. A quinzena é um alternador reto ao
+   lado do mês e do ano. Tudo preso a #tela-admin-pagamentos: as outras telas que usam
+   .fech-select, .adm-nf-table e .fechamento-empty continuam como estavam. */
+#tela-admin-pagamentos .fech-select {
+    height: 32px; padding: 0 32px 0 10px; border-radius: 2px; border-color: #30363d; font-size: 13px;
+    background: #0d1117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 10px center;
+}
+#tela-admin-pagamentos .fech-select:hover { border-color: #484f58; }
+#tela-admin-pagamentos .fech-select:focus { border-color: #4493f8; box-shadow: none; }
+#tela-admin-pagamentos .adm-search-input-area.fin-busca { height: 32px; padding: 0 10px; border-radius: 2px; border-color: #30363d; background: #0d1117; }
+#tela-admin-pagamentos .adm-search-input-area.fin-busca:focus-within { border-color: #4493f8; box-shadow: none; }
+#tela-admin-pagamentos .adm-search-input-area svg { stroke: #8b949e; }
+#tela-admin-pagamentos .adm-search-input-area input { font-size: 13px; }
+#tela-admin-pagamentos .adm-search-input-area input::placeholder { color: #8b949e; }
+
+.pag-quinzenas { display: flex; }
+.pag-qz {
+    height: 32px; padding: 0 14px; border: 1px solid #30363d; border-radius: 0; background: transparent;
+    color: #8b949e; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+}
+.pag-qz + .pag-qz { margin-left: -1px; }
+.pag-qz:hover:not(.active) { color: #c9d1d9; }
+.pag-qz.active { background: #21262d; color: #e6edf3; }
+.pag-qz:focus-visible { position: relative; outline: 2px solid #4493f8; outline-offset: -2px; }
+
+.pag-topo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.pag-contador { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 13px; color: #8b949e; }
+.pag-contador strong { color: #e6edf3; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pag-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
+.pag-acao {
+    background: none; border: 0; padding: 4px 0; color: #4493f8; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 500; text-underline-offset: 3px;
+}
+.pag-acao:hover { text-decoration: underline; }
+.pag-pago { align-items: center; gap: 12px; font-size: 13px; color: #c9d1d9; }
+
+#tela-admin-pagamentos .adm-nf-wrap { background: none; border: 0; border-radius: 0; overflow-x: auto; }
+#tela-admin-pagamentos .adm-nf-table th {
+    padding: 10px 12px; background: #161b22; color: #8b949e; font-size: 12.5px; font-weight: 600;
+    text-transform: none; letter-spacing: 0; border-top: 1px solid #30363d; border-bottom: 1px solid #30363d;
+}
+#tela-admin-pagamentos .adm-nf-table th:nth-child(2),
+#tela-admin-pagamentos .adm-nf-table th:nth-child(3),
+#tela-admin-pagamentos .adm-nf-table th:nth-child(4) { text-align: right; }
+#tela-admin-pagamentos .adm-nf-table td { padding: 11px 12px; border-bottom: 1px solid #21262d; color: #c9d1d9; }
+#tela-admin-pagamentos .adm-nf-table tr:last-child td { border-bottom: 1px solid #21262d; }
+#tela-admin-pagamentos .adm-nf-table tbody tr:hover td { background: #161b22; }
+#tela-admin-pagamentos td.adm-nf-entregador { color: #e6edf3; font-weight: 500; }
+#tela-admin-pagamentos td.pag-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#tela-admin-pagamentos td.pag-liq { color: #e6edf3; font-weight: 600; }
+#tela-admin-pagamentos td.pag-mudo, #tela-admin-pagamentos .pag-mudo { color: #8b949e; }
+#tela-admin-pagamentos .pag-erro { color: #f85149; }
+#tela-admin-pagamentos td .pag-acao { padding: 0; } /* "PDF" sem crescer a linha */
+#tela-admin-pagamentos td.pag-doc { font-family: inherit; font-size: 13px; font-variant-numeric: tabular-nums; }
+#tela-admin-pagamentos td.pag-pix { font-size: 13px; }
+#tela-admin-pagamentos .pag-sem-cad { font-style: normal; font-size: 13px; color: #8b949e; }
+#tela-admin-pagamentos .fin-anexada { color: #c9d1d9; }
+#tela-admin-pagamentos .fin-anexada-hora { color: #8b949e; }
+#tela-admin-pagamentos .fechamento-empty:not(.sk-mode) {
+    background: none; border: 0; border-radius: 0; min-height: 0; padding: 20px 0;
+    justify-content: flex-start; font-size: 13.5px; color: #8b949e;
+}
+
 /* ===== SUBMENU 3º NÍVEL ===== */
 /* ── Subgroup header (nível 1: ex "Bipagem") ── */
 /* Grupo dentro da área: mesma altura e alinhamento dos links, só com a seta. */

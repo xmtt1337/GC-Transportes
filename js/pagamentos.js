@@ -9,8 +9,7 @@ function abrirAdminPagamentos(event) {
     if (event) event.preventDefault();
     _pagQuinzena = null;
     _pagReqId++; // resposta ainda pendente não pode pintar a tela sem quinzena escolhida
-    document.getElementById("pag-btn-1q").classList.remove("active");
-    document.getElementById("pag-btn-2q").classList.remove("active");
+    _pagMarcarQuinzena(null);
     document.getElementById("pag-empty").innerText = "Selecione o mês, ano e quinzena para ver os pagamentos.";
     document.getElementById("pag-empty").style.display = "";
     document.getElementById("pag-resultado").style.display = "none";
@@ -25,9 +24,47 @@ function _iniciarSelectsPag() {
 
 function selecionarQuinzenaPag(q) {
     _pagQuinzena = q;
-    document.getElementById("pag-btn-1q").classList.toggle("active", q === 1);
-    document.getElementById("pag-btn-2q").classList.toggle("active", q === 2);
+    _pagMarcarQuinzena(q);
     buscarPagamentos();
+}
+
+/** Alternador reto 1ª/2ª quinzena: marca o botão escolhido (null = nenhum). */
+function _pagMarcarQuinzena(q) {
+    for (const n of [1, 2]) {
+        const b = document.getElementById(`pag-btn-${n}q`);
+        b.classList.toggle("active", q === n);
+        b.setAttribute("aria-pressed", q === n ? "true" : "false");
+    }
+}
+
+function _pagEsc(t) {
+    return String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// Tipo da chave Pix como vem de dados_entregadores (cpf, cnpj, email, telefone, aleatorio),
+// escrito por extenso e sem pílula colorida.
+const _PAG_TIPO_PIX = { cpf: "CPF", cnpj: "CNPJ", email: "E-mail", telefone: "Telefone", aleatorio: "Aleatória" };
+function _pagTipoPix(tipo) {
+    const t = String(tipo || "").trim();
+    return _PAG_TIPO_PIX[t.toLowerCase()] || _pagEsc(t);
+}
+
+/** Conferência da NF em texto: só "Diverge" ganha cor (é erro). */
+function _pagConferencia(d) {
+    if (!d.emitiu_nf) return `<span class="pag-mudo">Não enviou</span>`;
+    if (d.status_nf === "confere") return "Confere";
+    if (d.status_nf === "diverge") return `<span class="pag-erro">Diverge</span>`;
+    return `<span class="pag-mudo">—</span>`;
+}
+
+/** Linha do topo: quantos entregadores e os totais, rótulo apagado e valor na cor normal. */
+function _pagContadorHtml(data) {
+    const bruto = data.reduce((s, d) => s + (d.total_num || 0), 0);
+    const ant   = data.reduce((s, d) => s + (d.antecipado_num || 0), 0);
+    const liq   = data.reduce((s, d) => s + (d.liquido_num != null ? d.liquido_num : d.total_num || 0), 0);
+    const item  = (rotulo, valor) => `<span>${rotulo} <strong>${moedaJS(valor)}</strong></span>`;
+    return `<span><strong>${data.length}</strong> entregadores</span>` +
+        item("Bruto", bruto) + (ant > 0 ? item("Antecipado", ant) : "") + item("Líquido", liq);
 }
 
 function buscarPagamentos() {
@@ -57,13 +94,7 @@ function buscarPagamentos() {
         empty.style.display = "none";
         resultado.style.display = "";
 
-        const totalBruto  = data.reduce((s, d) => s + (d.total_num || 0), 0);
-        const totalAnt    = data.reduce((s, d) => s + (d.antecipado_num || 0), 0);
-        const totalLiq    = data.reduce((s, d) => s + (d.liquido_num != null ? d.liquido_num : d.total_num || 0), 0);
-        document.getElementById("pag-counter").innerHTML =
-            `${data.length} entregadores &nbsp;·&nbsp; Bruto: <strong>${moedaJS(totalBruto)}</strong>` +
-            (totalAnt > 0 ? ` &nbsp;·&nbsp; Antecipado: <strong style="color:#fb923c">${moedaJS(totalAnt)}</strong>` : "") +
-            ` &nbsp;·&nbsp; Líquido: <strong style="color:#22c55e">${moedaJS(totalLiq)}</strong>`;
+        document.getElementById("pag-counter").innerHTML = _pagContadorHtml(data);
 
         _pagRows = data;
         _pagRenderTabela();
@@ -74,35 +105,23 @@ function buscarPagamentos() {
 // Os totais do contador são da quinzena inteira; a busca só recorta as linhas.
 function _pagRenderTabela() {
     const data = finFiltrarPorEntregador(_pagRows, finTermoBusca("pag-busca"), d => d.nome);
+    const sem = `<span class="pag-sem-cad">—</span>`;
     document.getElementById("pag-tbody").innerHTML = !data.length ? finLinhaSemResultado(10) : data.map(d => {
         const temAnt = (d.antecipado_num || 0) > 0;
-        let confBadge;
-        if (!d.emitiu_nf) {
-            confBadge = `<span class="adm-nf-badge pendente">Não enviou</span>`;
-        } else if (d.status_nf === "confere") {
-            confBadge = `<span class="adm-nf-badge confere">✓ Confere</span>`;
-        } else if (d.status_nf === "diverge") {
-            confBadge = `<span class="adm-nf-badge diverge">⚠ Diverge</span>`;
-        } else {
-            confBadge = `<span class="adm-nf-badge pendente">—</span>`;
-        }
-        const pdfBtn = (d.nota_id && d.tem_pdf)
-            ? `<button class="adm-nf-pdf-btn" onclick="_pagBaixarNFPdf(${d.nota_id}, '${String(d.nome).replace(/[^\wÀ-ÿ .-]/g, "")}')" title="Baixar o PDF anexado">
-                   <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                   PDF
-               </button>`
-            : `<span class="pag-sem-cad">—</span>`;
+        const pdf = (d.nota_id && d.tem_pdf)
+            ? `<button type="button" class="pag-acao" onclick="_pagBaixarNFPdf(${Number(d.nota_id)}, '${String(d.nome).replace(/[^\wÀ-ÿ .-]/g, "")}')" title="Baixar o PDF anexado">PDF</button>`
+            : sem;
         return `<tr>
-            <td class="adm-nf-entregador">${d.nome}</td>
-            <td class="pag-valor" style="color:#94a3b8">${d.total}</td>
-            <td class="pag-valor" style="color:${temAnt ? '#fb923c' : '#7b98b5'}">${temAnt ? d.antecipado : '—'}</td>
-            <td class="pag-valor" style="color:#22c55e;font-weight:700">${d.liquido || d.total}</td>
-            <td class="pag-doc">${d.documento || '<span class="pag-sem-cad">—</span>'}</td>
-            <td class="pag-pix">${d.chave_pix || '<span class="pag-sem-cad">—</span>'}</td>
-            <td>${d.tipo_pix ? `<span class="pag-pix-badge">${d.tipo_pix}</span>` : '<span class="pag-sem-cad">—</span>'}</td>
-            <td>${confBadge}</td>
+            <td class="adm-nf-entregador">${_pagEsc(d.nome)}</td>
+            <td class="pag-num">${_pagEsc(d.total)}</td>
+            <td class="pag-num${temAnt ? "" : " pag-mudo"}">${temAnt ? _pagEsc(d.antecipado) : "—"}</td>
+            <td class="pag-num pag-liq">${_pagEsc(d.liquido || d.total)}</td>
+            <td class="pag-doc">${d.documento ? _pagEsc(d.documento) : sem}</td>
+            <td class="pag-pix">${d.chave_pix ? _pagEsc(d.chave_pix) : sem}</td>
+            <td class="pag-mudo">${_pagTipoPix(d.tipo_pix) || "—"}</td>
+            <td>${_pagConferencia(d)}</td>
             <td>${finAnexadaEmHtml(d.anexada_em)}</td>
-            <td>${pdfBtn}</td>
+            <td>${pdf}</td>
         </tr>`;
     }).join("");
 }

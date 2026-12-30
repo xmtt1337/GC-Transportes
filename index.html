@@ -81,7 +81,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261230f">
+<link rel="stylesheet" href="style.css?v=20261230g">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -1266,34 +1266,28 @@ if (_BASE) {
                         <option value="11">Novembro</option><option value="12">Dezembro</option>
                     </select>
                     <select class="fech-select" id="pag-ano" onchange="buscarPagamentos()"></select>
+                    <div class="pag-quinzenas" role="group" aria-label="Quinzena">
+                        <button type="button" class="pag-qz" id="pag-btn-1q" aria-pressed="false" title="Dias 1 a 15" onclick="selecionarQuinzenaPag(1)">1ª quinzena</button>
+                        <button type="button" class="pag-qz" id="pag-btn-2q" aria-pressed="false" title="Dia 16 até o fim do mês" onclick="selecionarQuinzenaPag(2)">2ª quinzena</button>
+                    </div>
                     <div class="adm-search-input-area fin-busca">
                         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                         <input type="text" id="pag-busca" placeholder="Buscar entregador" oninput="_pagRenderTabela()" autocomplete="off">
                     </div>
                 </div>
-                <div class="quinzena-toggle">
-                    <button class="quinzena-btn" id="pag-btn-1q" onclick="selecionarQuinzenaPag(1)">1ª Quinzena &nbsp;(1 – 15)</button>
-                    <button class="quinzena-btn" id="pag-btn-2q" onclick="selecionarQuinzenaPag(2)">2ª Quinzena &nbsp;(16 – fim)</button>
-                </div>
             </div>
             <div class="fech-body">
                 <div class="fechamento-empty" id="pag-empty">Selecione o mês, ano e quinzena para ver os pagamentos.</div>
                 <div id="pag-resultado" style="display:none">
-                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-                        <div class="adm-nf-counter" id="pag-counter" style="margin-bottom:0"></div>
-                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                            <button id="pag-pagar-btn" onclick="_pagarQuinzena()" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;border:1px solid rgba(58,134,255,0.35);background:rgba(58,134,255,0.08);color:#3a86ff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:0.2s" onmouseover="this.style.background='rgba(58,134,255,0.16)'" onmouseout="this.style.background='rgba(58,134,255,0.08)'">
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                Marcar Quinzena como Paga
-                            </button>
-                            <div id="pag-status-pago" style="display:none;align-items:center;gap:10px;padding:8px 14px;border-radius:10px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25)">
-                                <span style="color:#22c55e;font-size:13px;font-weight:700">✓ Pago em <span id="pag-pago-data"></span></span>
-                                <button onclick="_desfazerPagamento()" style="background:none;border:none;color:#8494a9;font-size:12px;cursor:pointer;padding:0;font-family:inherit;text-decoration:underline">Desfazer</button>
+                    <div class="pag-topo">
+                        <div class="pag-contador" id="pag-counter"></div>
+                        <div class="pag-acoes">
+                            <button type="button" id="pag-pagar-btn" class="pag-acao" onclick="_pagarQuinzena()">Marcar quinzena como paga</button>
+                            <div id="pag-status-pago" class="pag-pago" style="display:none">
+                                <span>Paga em <span id="pag-pago-data"></span></span>
+                                <button type="button" class="pag-acao" onclick="_desfazerPagamento()">Desfazer</button>
                             </div>
-                            <button onclick="_baixarCsvPagamentos()" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;border:1px solid rgba(52,211,153,0.35);background:rgba(52,211,153,0.08);color:#34d399;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:0.2s" onmouseover="this.style.background='rgba(52,211,153,0.16)'" onmouseout="this.style.background='rgba(52,211,153,0.08)'">
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                                CSV Modelo Trampay
-                            </button>
+                            <button type="button" class="pag-acao" onclick="_baixarCsvPagamentos()">Baixar CSV Trampay</button>
                         </div>
                     </div>
                     <div class="adm-nf-wrap">
@@ -1301,11 +1295,11 @@ if (_BASE) {
                             <thead>
                                 <tr>
                                     <th>Entregador</th>
-                                    <th>Valor Bruto</th>
+                                    <th>Valor bruto</th>
                                     <th>Antecipado</th>
-                                    <th>Valor Líquido</th>
+                                    <th>Valor líquido</th>
                                     <th>Documento</th>
-                                    <th>Chave PIX</th>
+                                    <th>Chave Pix</th>
                                     <th>Tipo</th>
                                     <th>Conferência</th>
                                     <th>Anexada em</th>
@@ -5168,7 +5162,7 @@ if (_BASE) {
 <script src="js/trampay.js?v=20261105b"></script>
 <script src="js/usuarios.js?v=20261229a"></script>
 <script src="js/motoristas.js?v=20261215a"></script>
-<script src="js/pagamentos.js?v=20261222a"></script>
+<script src="js/pagamentos.js?v=20261230a"></script>
 <script src="js/faturas.js?v=20261224a"></script>
 <script src="js/notas-fiscais.js?v=20261222a"></script>
 <script src="js/dash-crescimento.js?v=20261216a"></script>
