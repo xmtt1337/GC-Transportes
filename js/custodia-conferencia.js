@@ -455,20 +455,22 @@ function _cucDarEntrada(i) {
     _cucPintarMotivos();
     _abrirModal("modal-cuc-entrada");
     // Quem abriu a conferência direto pode ainda não ter a lista.
-    if (!_cusObs.length) _cusCarregarObs().then(_cucPintarMotivos);
+    if (!_cusObsDe("entrada").length) _cusCarregarObs().then(_cucPintarMotivos);
 }
 
 function _cucPintarMotivos() {
     const el = document.getElementById("cuc-entrada-chips");
     if (!el || !_cucEntrada) return;
-    el.innerHTML = _cusObs.length
-        ? _cusObs.map((o, i) =>
+    // Pacote sobrando que fica na prateleira é uma entrada: os motivos são os da lista de entrada.
+    const lista = _cusObsDe("entrada");
+    el.innerHTML = lista.length
+        ? lista.map((o, i) =>
             `<button type="button" class="cus-chip${_cucEntrada.motivo === o.texto ? " ativo" : ""}" onclick="_cucEscolherMotivo(${i})">${_cusEsc(o.texto)}</button>`).join("")
         : `<span class="cuc-sem-motivo">Nenhum motivo cadastrado. Peça ao diretor para cadastrar.</span>`;
 }
 
 function _cucEscolherMotivo(i) {
-    const o = _cusObs[i];
+    const o = _cusObsDe("entrada")[i];
     if (!o || !_cucEntrada) return;
     _cucEntrada.motivo = o.texto;
     document.getElementById("cuc-entrada-erro").textContent = "";
@@ -481,7 +483,7 @@ function _cucConfirmarEntrada() {
     const erro = document.getElementById("cuc-entrada-erro");
     // Sem motivo o servidor recusa (toda entrada tem observação), então nem tenta.
     if (!motivo) {
-        erro.textContent = _cusObs.length ? "Escolha o motivo da entrada." : "Nenhum motivo cadastrado. Peça ao diretor para cadastrar.";
+        erro.textContent = _cusObsDe("entrada").length ? "Escolha o motivo da entrada." : "Nenhum motivo cadastrado. Peça ao diretor para cadastrar.";
         return;
     }
     const botao = document.getElementById("cuc-entrada-ok");

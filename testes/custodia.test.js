@@ -13,6 +13,9 @@
 // Conferência por planilha: acha a coluna dos códigos pela regra (TX no começo ou no fim),
 // manda só os códigos, mostra em custódia, já saíram (com o motivo) e fora, e o relatório leva
 // as linhas da planilha.
+// Observações: entrada e saída têm listas separadas (a antiga, sem tipo, é de entrada); cada aba
+// mostra a sua e lembra a sua marcada; Nova observação grava na lista da aba; Dar entrada da
+// conferência usa a lista de entrada.
 //
 // Dados de TESTE, inventados.
 
@@ -30,7 +33,7 @@ const ponte = `
 ;globalThis.__cus = {
     abrirCustodia, _cusTrocarTipo, _cusPintarChips, _cucAbrir, _cucRegistrar, _cucPct, _cucDarEntrada,
     _cucTrocarAba, _cucRender, _cucEscolherMotivo, _cucConfirmarEntrada,
-    _cusRegistrar, _cusEscolherObs, _cusTrocarAba, _cusAbrirFiltro, _cusLimparFiltros, _cusFiltrar,
+    _cusRegistrar, _cusEscolherObs, _cusAbrirNovaObs, _cusSalvarObs, _cusTrocarAba, _cusAbrirFiltro, _cusLimparFiltros, _cusFiltrar,
     _cusAbrirExcluir, _cusMotivoExcluir, _cusConfirmarExcluir, _cusChaveQuando,
     colfPeriodoLimites, colfPeriodoTexto,
     _cusAbrirRegra, _cusRegraAdicionar, _cusRegraTirar, _cusSalvarRegra, regraEdit: () => _cusRegraEdit,
@@ -250,7 +253,8 @@ test("Dar entrada abre a lista de motivos e só manda com um escolhido", async (
     const est = estadoAberto();
     est.comparacao.sobrando = [{ codigo: "TESTE'7", situacao: "nunca_entrou", bipado_por: "Pessoa Teste" }];
     est.comparacao.totais.sobrando = 1;
-    const motivos = [{ id: 1, texto: "Devolução" }, { id: 2, texto: 'Caixa "aberta"' }];
+    // A do meio é de saída: não aparece, e o índice dos chips é o da lista de entrada.
+    const motivos = [{ id: 1, texto: "Devolução" }, { id: 3, texto: "Retirado pelo cliente", tipo: "saida" }, { id: 2, texto: 'Caixa "aberta"', tipo: "entrada" }];
     const s = carregar([{ corpo: motivos }, { corpo: est }, { corpo: { success: true } }, { corpo: est }]);
     s.api.abrirCustodia(null, "conferencia");
     await espera(); await espera();
@@ -262,6 +266,7 @@ test("Dar entrada abre a lista de motivos e só manda com um escolhido", async (
     assert.strictEqual(s.el("cuc-entrada-cod").textContent, "TESTE'7");
     const chips = s.el("cuc-entrada-chips").innerHTML;
     assert.match(chips, /onclick="_cucEscolherMotivo\(1\)">Caixa &quot;aberta&quot;</);
+    assert.ok(!chips.includes("Retirado pelo cliente"), "motivo de saída não entra no Dar entrada");
 
     // Sem motivo não vai.
     s.api._cucConfirmarEntrada();
@@ -320,7 +325,7 @@ test("o index carrega a conferência depois da custódia, tem as quatro abas e a
     // A lista do estoque mora na aba dela, não junto do campo de entrada.
     const mov = indexHtml.slice(indexHtml.indexOf('id="cus-area-mov"'), indexHtml.indexOf('id="cus-area-est"'));
     assert.ok(!mov.includes('id="cus-tbody"'));
-    ["modal-cus-excluir", "cus-excluir-motivo", "cus-excluir-ok", "cus-filtro-conta", "cus-limpar-filtros"].forEach(id =>
+    ["modal-cus-excluir", "cus-excluir-motivo", "cus-excluir-ok", "cus-filtro-conta", "cus-limpar-filtros", "cus-obs-titulo"].forEach(id =>
         assert.ok(indexHtml.includes(`id="${id}"`), id));
     assert.ok(indexHtml.includes('<option value="exclusao">Só exclusões</option>'), "exportação filtra exclusões");
     const colf = indexHtml.indexOf('src="js/col-filtro.js?v=');
@@ -353,8 +358,82 @@ test("sem observação cadastrada, o bipe avisa pra pedir ao diretor", async () 
     s.api.abrirCustodia(null, "saida");
     await espera(); await espera();
     s.api._cusRegistrar("TESTE0001");
-    assert.match(s.el("cus-msg").innerHTML, /nenhuma observação cadastrada\. Peça ao diretor para cadastrar/);
+    assert.match(s.el("cus-msg").innerHTML, /nenhuma observação de saída cadastrada\. Peça ao diretor para cadastrar/);
     assert.ok(!s.chamadas.fetch.some(c => c.url.endsWith("/custodia/movimento")));
+});
+
+// ── Observações: uma lista pra entrada, outra pra saída ──
+
+const OBS_DUAS = [
+    { id: 1, texto: "Devolução", tipo: "entrada" },
+    { id: 2, texto: "Retirado pelo cliente", tipo: "saida" },
+    { id: 3, texto: "Avaria" },                       // de antes da divisão: é de entrada
+    { id: 4, texto: "Voltou pra rota", tipo: "saida" },
+];
+const chipsDe = (html) => [...html.matchAll(/class="cus-chip[^"]*" onclick="_cusEscolherObs\((\d+)\)">([^<]+)</g)].map(m => m[2]);
+const marcado = (html) => (html.match(/class="cus-chip ativo" onclick="_cusEscolherObs\(\d+\)">([^<]+)</) || [])[1] || "";
+
+test("Entrada e Saída têm listas separadas: cada aba mostra a sua e lembra a sua marcada", async () => {
+    const s = carregar([{ corpo: OBS_DUAS }, { corpo: { success: true, movimento: { tipo: "saida" } } }]);
+    s.api.abrirCustodia(null);
+    await espera(); await espera();
+    assert.deepStrictEqual(chipsDe(s.el("cus-chips").innerHTML), ["Devolução", "Avaria"]);
+    s.api._cusEscolherObs(1);
+    assert.strictEqual(marcado(s.el("cus-chips").innerHTML), "Avaria");
+
+    s.api._cusTrocarTipo("saida");
+    assert.deepStrictEqual(chipsDe(s.el("cus-chips").innerHTML), ["Retirado pelo cliente", "Voltou pra rota"]);
+    assert.strictEqual(marcado(s.el("cus-chips").innerHTML), "", "a marcada da entrada não vale na saída");
+    s.api._cusRegistrar("TESTE0001");
+    assert.match(s.el("cus-msg").innerHTML, /escolha a observação antes de bipar/);
+    assert.ok(!s.chamadas.fetch.some(c => c.url.endsWith("/custodia/movimento")));
+
+    s.api._cusEscolherObs(1);
+    s.api._cusRegistrar("TESTE0001");
+    await espera(); await espera();
+    const mov = s.chamadas.fetch.find(c => c.url.endsWith("/custodia/movimento"));
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(mov.corpo)), { codigo: "TESTE0001", tipo: "saida", observacao: "Voltou pra rota" });
+
+    s.api._cusTrocarTipo("entrada");
+    assert.strictEqual(marcado(s.el("cus-chips").innerHTML), "Avaria", "volta pra entrada com a dela marcada");
+});
+
+test("Nova observação grava na lista da aba aberta e já fica marcada", async () => {
+    const nova = { id: 5, texto: "Cliente buscou", tipo: "saida" };
+    // O diretor também pede a regra da entrada ao abrir.
+    const s = carregar([{ corpo: OBS_DUAS }, { corpo: { entrada_contem: ["TX"] } }, { corpo: { success: true, observacao: nova } }, { corpo: [...OBS_DUAS, nova] }], { role: "diretor" });
+    s.api.abrirCustodia(null, "saida");
+    await espera(); await espera();
+    s.api._cusAbrirNovaObs();
+    assert.strictEqual(s.el("cus-obs-titulo").textContent, "Nova observação de saída");
+    s.el("cus-obs-nova").value = "  Cliente buscou ";
+    s.api._cusSalvarObs();
+    await espera(); await espera(); await espera();
+    const post = s.chamadas.fetch.find(c => c.url.endsWith("/custodia/observacoes") && c.metodo === "POST");
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(post.corpo)), { texto: "Cliente buscou", tipo: "saida" });
+    assert.deepStrictEqual(chipsDe(s.el("cus-chips").innerHTML), ["Retirado pelo cliente", "Voltou pra rota", "Cliente buscou"]);
+    assert.strictEqual(marcado(s.el("cus-chips").innerHTML), "Cliente buscou");
+
+    s.api._cusTrocarTipo("entrada");
+    assert.ok(!s.el("cus-chips").innerHTML.includes("Cliente buscou"), "não aparece na entrada");
+    s.api._cusAbrirNovaObs();
+    assert.strictEqual(s.el("cus-obs-titulo").textContent, "Nova observação de entrada");
+});
+
+test("lista de saída vazia: quem não é diretor vê que não tem, o diretor vê o Nova observação", async () => {
+    const soEntrada = [{ id: 1, texto: "Devolução" }];
+    const user = carregar([{ corpo: soEntrada }]);
+    user.api.abrirCustodia(null, "saida");
+    await espera(); await espera();
+    assert.match(user.el("cus-chips").innerHTML, /Nenhuma observação de saída cadastrada\./);
+    user.api._cusTrocarTipo("entrada");
+    assert.ok(!user.el("cus-chips").innerHTML.includes("Nenhuma"));
+
+    const dir = carregar([{ corpo: soEntrada }], { role: "diretor" });
+    dir.api.abrirCustodia(null, "saida");
+    await espera(); await espera();
+    assert.ok(dir.el("cus-chips").innerHTML.includes("Nova observação"));
+    assert.ok(!dir.el("cus-chips").innerHTML.includes("Nenhuma"));
 });
 
 // ── Em custódia: filtros ──

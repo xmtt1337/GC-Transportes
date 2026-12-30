@@ -9,8 +9,8 @@
 
 let _cusDados = { estoque: [], movimentos: [], resumo: {} };
 let _cusCarregou = false;  // a lista já veio uma vez (as próximas idas à aba não piscam)
-let _cusObs   = [];        // observações rápidas cadastradas
-let _cusObsSel = "";       // a que está marcada agora
+let _cusObs   = [];        // observações rápidas cadastradas (as duas listas: entrada e saída)
+let _cusObsSel = { entrada: "", saida: "" };  // a marcada em cada aba
 let _cusTipo  = "entrada"; // entrada | saida | estoque | conferencia
 let _cusAba   = "estoque";
 let _cusBusca = "";
@@ -38,7 +38,7 @@ function abrirCustodia(event, modo) {
     if (event) event.preventDefault();
     _cusAba    = "estoque";
     _cusBusca  = "";
-    _cusObsSel = "";
+    _cusObsSel = { entrada: "", saida: "" };
     _cusCarregou = false;
     _cusFiltros = { estoque: _cusFiltroVazio(), movimentos: _cusFiltroVazio() };
     const busca = document.getElementById("cus-busca");
@@ -57,6 +57,7 @@ function _cusTrocarTipo(tipo) {
     _cusTipo = tipo;
     _cusPintarTipo();
     _cusPintarRegra();
+    _cusPintarChips();
     const areas = { "cus-area-mov": tipo === "entrada" || tipo === "saida", "cus-area-est": tipo === "estoque", "cus-area-conf": tipo === "conferencia" };
     for (const id in areas) document.getElementById(id).style.display = areas[id] ? "" : "none";
     if (tipo === "conferencia") { _cucAbrir(); return; }
@@ -86,6 +87,9 @@ function _cusPintarTipo() {
 // O motivo de guardar um pacote se repete o dia inteiro. Digitar à mão toda vez é trabalho
 // jogado fora, então os atalhos são o caminho normal e a lista mora no banco: quem cadastrar
 // "Avaria" hoje resolve pros outros também.
+// Entrada e saída têm listas separadas: o motivo de guardar (devolução, avaria) não é o de
+// tirar (retirado pelo cliente, voltou pra rota). Cada aba mostra só a sua e lembra a sua
+// marcada. Observação antiga, de antes da divisão, é de entrada.
 // Devolve a promessa: a janela de motivo da conferência espera a lista chegar.
 function _cusCarregarObs() {
     return fetch(`${API}/custodia/observacoes`, { headers: { "Authorization": "Bearer " + token } })
@@ -94,23 +98,34 @@ function _cusCarregarObs() {
     .catch(() => { _cusObs = []; _cusPintarChips(); });
 }
 
+function _cusObsDe(tipo) {
+    return _cusObs.filter(o => (o.tipo === "saida" ? "saida" : "entrada") === tipo);
+}
+
+// Só Entrada e Saída têm observação; nas outras abas fica a da entrada (os chips nem aparecem).
+function _cusTipoObs() { return _cusTipo === "saida" ? "saida" : "entrada"; }
+
 function _cusPintarChips() {
     const el = document.getElementById("cus-chips");
     if (!el) return;
+    const tipo = _cusTipoObs();
+    const sel = _cusObsSel[tipo];
+    const lista = _cusObsDe(tipo);
     // O texto vai pelo índice, não dentro do onclick: observação com aspas quebraria o HTML.
-    el.innerHTML = _cusObs.map((o, i) =>
-        `<button type="button" class="cus-chip${_cusObsSel === o.texto ? " ativo" : ""}" onclick="_cusEscolherObs(${i})">${_cusEsc(o.texto)}</button>`
+    el.innerHTML = lista.map((o, i) =>
+        `<button type="button" class="cus-chip${sel === o.texto ? " ativo" : ""}" onclick="_cusEscolherObs(${i})">${_cusEsc(o.texto)}</button>`
     ).join("") + (_cusPodeCriarObs()
         ? `<button type="button" class="pv-acao cus-obs-nova" onclick="_cusAbrirNovaObs()">Nova observação</button>`
-        : "");
+        : (lista.length ? "" : `<span class="cus-obs-vazia">Nenhuma observação de ${tipo === "saida" ? "saída" : "entrada"} cadastrada.</span>`));
 }
 
 // Clicar de novo na mesma desmarca: é comum o pacote seguinte não ter observação nenhuma, e
 // sem como desmarcar a pessoa carregaria o motivo do anterior sem perceber.
 function _cusEscolherObs(i) {
-    const o = _cusObs[i];
+    const tipo = _cusTipoObs();
+    const o = _cusObsDe(tipo)[i];
     if (!o) return;
-    _cusObsSel = (_cusObsSel === o.texto) ? "" : o.texto;
+    _cusObsSel[tipo] = (_cusObsSel[tipo] === o.texto) ? "" : o.texto;
     _cusPintarChips();
     const campo = document.getElementById("cus-codigo");
     if (campo) campo.focus();
@@ -120,6 +135,8 @@ function _cusAbrirNovaObs() {
     if (!_cusPodeCriarObs()) return;
     document.getElementById("cus-obs-nova").value = "";
     document.getElementById("cus-obs-erro").textContent = "";
+    const titulo = document.getElementById("cus-obs-titulo");
+    if (titulo) titulo.textContent = _cusTipoObs() === "saida" ? "Nova observação de saída" : "Nova observação de entrada";
     _abrirModal("modal-cus-obs");
     setTimeout(() => document.getElementById("cus-obs-nova").focus(), 60);
 }
@@ -129,17 +146,19 @@ function _cusSalvarObs() {
     const erro  = document.getElementById("cus-obs-erro");
     erro.textContent = "";
     if (!texto) { erro.textContent = "Escreva a observação."; return; }
+    // Vai pra lista da aba aberta (a janela não muda de aba, então o tipo é o de quando abriu).
+    const tipo = _cusTipoObs();
 
     fetch(`${API}/custodia/observacoes`, {
         method: "POST",
         headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-        body: JSON.stringify({ texto })
+        body: JSON.stringify({ texto, tipo })
     }).then(r => r.json().then(d => ({ ok: r.ok, d })))
     .then(({ ok, d }) => {
         if (!ok) { erro.textContent = d.error || "Não foi possível salvar."; return; }
         _fecharModal("modal-cus-obs");
         // Já deixa marcada: quem acabou de cadastrar é porque vai usar agora.
-        _cusObsSel = (d.observacao && d.observacao.texto) || texto;
+        _cusObsSel[tipo] = (d.observacao && d.observacao.texto) || texto;
         _cusCarregarObs();
         const campo = document.getElementById("cus-codigo");
         if (campo) campo.focus();
@@ -251,13 +270,13 @@ function _cusRegistrar(codigoLido) {
     if (codigoLido == null) { campo.value = ""; campo.focus(); }
     if (!codigo) return;
     const tipo = _cusTipo;
-    const obs  = _cusObsSel;
+    const obs  = _cusObsSel[_cusTipoObs()];
     // Sem observação marcada o pacote não é registrado (o servidor recusa igual). O campo já
     // foi limpo: com leitor de código, o próximo bipe colaria no texto que ficou.
     if (!obs) {
-        return _cusResposta(_cusObs.length
+        return _cusResposta(_cusObsDe(_cusTipoObs()).length
             ? `${codigo} não foi registrado: escolha a observação antes de bipar.`
-            : `${codigo} não foi registrado: nenhuma observação cadastrada. Peça ao diretor para cadastrar.`, "erro", codigo);
+            : `${codigo} não foi registrado: nenhuma observação de ${tipo === "saida" ? "saída" : "entrada"} cadastrada. Peça ao diretor para cadastrar.`, "erro", codigo);
     }
 
     fetch(`${API}/custodia/movimento`, {
