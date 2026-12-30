@@ -1702,35 +1702,39 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 .ini-tab th:first-child, .ini-tab td:first-child { text-align: left; padding-left: 0; }
 .ini-tab td.ini-m { color: #8494a9; }
 .ini-tab tr.ini-total td { font-weight: 700; }
-/* Rosca: a parte de cada transportadora no mês. O mouse numa fatia (js/inicio.js, iniPizzaFoco)
-   a tira pra fora, apaga as outras e mostra o cartão logo acima (sem cobrir a tabela). Só o
-   colorido sai do lugar; a área do mouse fica parada, por baixo. */
+/* Rosca: a parte de cada transportadora no mês, quase da altura da tabela. No furo, o total; o
+   mouse numa fatia (js/inicio.js, iniPizzaFoco) a tira pra fora, apaga as outras e troca o furo
+   pelos números dela. Só o colorido sai do lugar; a área do mouse fica parada, por baixo. */
 .ini-pizza-bloco { display: flex; justify-content: flex-end; }
-.ini-pizza-caixa { position: relative; width: 88px; height: 88px; flex-shrink: 0; }
+.ini-pizza-caixa { position: relative; width: 144px; height: 144px; flex-shrink: 0; }
 .ini-rosca { display: block; width: 100%; height: 100%; overflow: visible; }
 .ini-fatia-cor { pointer-events: none; transition: transform 0.15s ease, opacity 0.15s ease; }
 .ini-rosca.ini-com-foco .ini-fatia-cor { opacity: 0.35; }
 .ini-rosca .ini-fatia.ini-foco .ini-fatia-cor { opacity: 1; transform: translate(var(--dx), var(--dy)); }
-.ini-pizza-dica {
-    position: absolute; right: 0; bottom: calc(100% - 2px);
-    background: #0f1520; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
-    padding: 7px 10px; white-space: nowrap; text-align: left; pointer-events: none; z-index: 3;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+.ini-pizza-centro {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none; text-align: center;
 }
-.ini-pizza-dica[hidden] { display: none; }
-.ini-pd-nome { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: #e2e8f0; }
-.ini-pd-nome i { width: 8px; height: 8px; border-radius: 2px; }
-.ini-pd-num { font-size: 11.5px; color: #8494a9; margin-top: 3px; padding-left: 15px; font-variant-numeric: tabular-nums; }
-.ini-pd-num b { color: #e2e8f0; font-weight: 600; }
+.ini-pc-repouso, .ini-pc-foco { display: flex; flex-direction: column; align-items: center; max-width: 90px; }
+.ini-pc-repouso[hidden], .ini-pc-foco[hidden] { display: none; }
+.ini-pizza-centro span {
+    display: flex; align-items: center; gap: 5px; font-size: 10px; line-height: 13px; color: #8494a9;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90px;
+}
+.ini-pizza-centro b { font-size: 17px; font-weight: 700; color: #e2e8f0; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.ini-pizza-centro i { width: 6px; height: 6px; border-radius: 2px; flex-shrink: 0; }
 /* Baixas por dia: o mês inteiro; a quantidade aparece ao passar o mouse, sem esperar. */
 .ini-dias { margin-top: 14px; }
 .ini-dias-cab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
 .ini-rot { font-size: 11.5px; color: #707f96; }
 .ini-pico { font-size: 12px; color: #8494a9; }
 .ini-pico b { color: #e2e8f0; font-weight: 600; }
-.ini-barras { display: flex; align-items: stretch; gap: 3px; height: 48px; }
-.ini-col { flex: 1; min-width: 2px; position: relative; display: flex; align-items: flex-end; }
-.ini-col i { display: block; width: 100%; background: rgba(148,163,184,0.35); border-radius: 1px; }
+/* Cada coluna: a barra (até 48px) e o dia da semana embaixo. */
+.ini-barras { display: flex; align-items: stretch; gap: 3px; height: 63px; }
+.ini-col { flex: 1; min-width: 2px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; }
+.ini-col i { display: block; width: 100%; flex-shrink: 0; background: rgba(148,163,184,0.35); border-radius: 1px; }
+.ini-col span { display: block; margin-top: 4px; font-size: 9.5px; line-height: 11px; color: #707f96; text-align: center; white-space: nowrap; }
+.ini-col.ini-pico-b span { color: #e2e8f0; }
 .ini-col.ini-pico-b i { background: #3a86ff; }
 .ini-col:hover i { background: rgba(148,163,184,0.7); }
 .ini-col.ini-pico-b:hover i { background: #60a5fa; }
@@ -1741,10 +1745,14 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
     color: #e2e8f0; font-size: 11.5px; padding: 3px 7px; display: none;
 }
 .ini-col:hover::after { display: block; }
-.ini-eixo { display: flex; justify-content: space-between; font-size: 10.5px; color: #707f96; margin-top: 4px; }
+/* Primeiro e último dia: só no celular, onde o dia da semana não cabe embaixo das barras. */
+.ini-eixo { display: none; justify-content: space-between; font-size: 10.5px; color: #707f96; margin-top: 4px; }
 @media (max-width: 760px) {
     .ini-corpo { grid-template-columns: 1fr; gap: 12px; }
     .ini-pizza-bloco { justify-content: center; }
+    .ini-col span { display: none; }
+    .ini-barras { height: 48px; }
+    .ini-eixo { display: flex; }
     .ini-tab th, .ini-tab td { padding-left: 8px; }
 }
 

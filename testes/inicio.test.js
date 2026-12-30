@@ -8,8 +8,9 @@
 //     servidor só troca a tela se for mais novo; sem resumo, não aparece nada;
 //   - o mês: título, comparação com o mês anterior (some sem ele) e a hora na mesma linha, sem
 //     coluna de prazo; a rosca com a parte de cada transportadora na cor dela, sem legenda: o
-//     mouse tira a fatia pra fora e mostra o cartão; as baixas de cada dia aparecem ao passar o
-//     mouse (data-dica, sem o title que demora);
+//     furo mostra o total, e o mouse tira a fatia pra fora e põe os números dela no furo; as
+//     baixas de cada dia têm o dia da semana embaixo e aparecem ao passar o mouse (data-dica,
+//     sem o title que demora);
 //   - tamanho fixo de 150%: o zoom do navegador é compensado; falta de largura amplia menos mas
 //     nunca deixa menor que o normal; com o resumo, a tela cabe na altura (até o tamanho de 100%);
 //   - nome que veio do banco não vira HTML; cor só a de cada transportadora.
@@ -102,12 +103,13 @@ test("rosca: a parte de cada transportadora, na cor dela, sem quem não entregou
     assert.deepStrictEqual(cores, ["#F97316", "#12A5E8", "#22C55E"]);
     // Shopee: 75% a partir de cima (com o vão), arco grande; sai pra fora no meio dela (135°).
     assert.match(h, /<g class="ini-fatia" style="--dx:2\.83px;--dy:2\.83px" data-nome="Shopee" data-pct="75,00%" data-qtd="7\.500" data-cor="#F97316" onmouseenter="iniPizzaFoco\(this, true\)" onmouseleave="iniPizzaFoco\(this, false\)">/);
-    assert.match(h, /class="ini-fatia-cor" d="M0\.73 -41\.99A42 42 0 1 1 /);
+    assert.match(h, /class="ini-fatia-cor" d="M0\.77 -43\.99A44 44 0 1 1 /);
     assert.match(h, /data-nome="Anjun" data-pct="5,00%" data-qtd="500"/);
     assert.match(h, /class="ini-fatia-area" d="[^"]+" fill="transparent"/, "a área do mouse fica parada");
     assert.ok(!/data-nome="Imile"/.test(h), "quem não entregou no mês não entra na rosca");
     assert.match(h, /<svg class="ini-rosca" viewBox="-50 -50 100 100" role="img" aria-label="Shopee 75,00%, Loggi 20,00%, Anjun 5,00%">/);
-    assert.match(h, /<div class="ini-pizza-dica" hidden><\/div>/);
+    // No furo: o total; os números da fatia entram no mouse.
+    assert.match(h, /<div class="ini-pc-repouso"><span>Total<\/span><b>10\.000<\/b><span>entregues<\/span><\/div>\s*<div class="ini-pc-foco" hidden><\/div>/);
     assert.ok(!/<li>|ini-legenda|conic-gradient|<title>/.test(h), "sem legenda nem dica do navegador");
     assert.strictEqual(ini.iniCorDa("Total Express"), "#EAB308");
     assert.strictEqual(ini.iniCorDa("iMile"), "#9333EA");
@@ -119,18 +121,17 @@ test("rosca com uma transportadora só: o anel inteiro, sem sair do lugar", () =
     const { ini } = carregar();
     const h = ini.iniPainelHtml({ ...RESUMO, transportadoras: [{ nome: "Loggi", entregues: 300, anterior: 0 }], total: { entregues: 300, anterior: 0 } });
     assert.match(h, /style="--dx:0\.00px;--dy:0\.00px" data-nome="Loggi" data-pct="100,00%"/);
-    assert.match(h, /class="ini-fatia-cor" d="M0 -42A42 42 0 1 1 0 42A42 42 0 1 1 0 -42ZM0 -27A27 27 0 1 0 0 27A27 27 0 1 0 0 -27Z"/);
+    assert.match(h, /class="ini-fatia-cor" d="M0 -44A44 44 0 1 1 0 44A44 44 0 1 1 0 -44ZM0 -32A32 32 0 1 0 0 32A32 32 0 1 0 0 -32Z"/);
 });
 
-test("mouse na fatia: ela sai, as outras apagam e o cartão mostra a transportadora; ao sair, volta", () => {
+test("mouse na fatia: ela sai, as outras apagam e o furo mostra a transportadora; ao sair, volta o total", () => {
     const { ini } = carregar();
     const classes = () => { const c = new Set(); return { c, toggle: (n, on) => (on ? c.add(n) : c.delete(n)) }; };
     const rosca = { classList: classes() };
-    const dica = { hidden: true, innerHTML: "", style: {} };
-    const caixa = {
-        querySelectorAll: () => fatias,
-        querySelector: (s) => (s === ".ini-rosca" ? rosca : s === ".ini-pizza-dica" ? dica : null),
-    };
+    const repouso = { hidden: false, innerHTML: "total" };
+    const foco = { hidden: true, innerHTML: "" };
+    const pega = { ".ini-rosca": rosca, ".ini-pc-repouso": repouso, ".ini-pc-foco": foco };
+    const caixa = { querySelectorAll: () => fatias, querySelector: (s) => pega[s] || null };
     const fatia = (dataset) => ({ classList: classes(), dataset, closest: (s) => (s === ".ini-pizza-caixa" ? caixa : null) });
     const fatias = [
         fatia({ nome: "Shopee", pct: "75,00%", qtd: "7.500", cor: "#F97316" }),
@@ -139,30 +140,37 @@ test("mouse na fatia: ela sai, as outras apagam e o cartão mostra a transportad
     ini.iniPizzaFoco(fatias[1], true);
     assert.ok(fatias[1].classList.c.has("ini-foco") && !fatias[0].classList.c.has("ini-foco"));
     assert.ok(rosca.classList.c.has("ini-com-foco"));
-    assert.strictEqual(dica.hidden, false);
-    assert.match(dica.innerHTML, /<i style="background:#64748B"><\/i>&lt;b&gt;Nova&lt;\/b&gt;<\/div>/, "nome escapado");
-    assert.match(dica.innerHTML, /<b>25,00%<\/b> · 2\.500 entregues/);
+    assert.strictEqual(foco.hidden, false);
+    assert.strictEqual(repouso.hidden, true);
+    assert.strictEqual(foco.innerHTML, '<span><i style="background:#64748B"></i>&lt;b&gt;Nova&lt;/b&gt;</span><b>25,00%</b><span>2.500 entregues</span>', "nome escapado");
     ini.iniPizzaFoco(fatias[1], false);
     assert.ok(!fatias[1].classList.c.has("ini-foco") && !rosca.classList.c.has("ini-com-foco"));
-    assert.strictEqual(dica.hidden, true);
+    assert.strictEqual(foco.hidden, true);
+    assert.strictEqual(repouso.hidden, false);
+    assert.strictEqual(repouso.innerHTML, "total", "o total não é refeito");
     ini.iniPizzaFoco(null, true); // sem fatia: nada quebra
     const css = ler("style.css");
     assert.match(css, /\.ini-fatia-cor \{ pointer-events: none;/, "só a área parada pega o mouse");
     assert.match(css, /\.ini-fatia\.ini-foco \.ini-fatia-cor \{[^}]*transform: translate\(var\(--dx\), var\(--dy\)\)/);
-    assert.match(css, /\.ini-pizza-dica\[hidden\] \{ display: none; \}/);
+    assert.match(css, /\.ini-pc-repouso\[hidden\], \.ini-pc-foco\[hidden\] \{ display: none; \}/);
+    assert.match(css, /\.ini-pizza-caixa \{[^}]*width: 144px; height: 144px;/, "quase da altura da tabela");
 });
 
-test("baixas por dia: a quantidade de cada dia ao passar o mouse, o pico e os dias vazios", () => {
+test("baixas por dia: o dia da semana embaixo, o dia e a quantidade ao passar o mouse, o pico e os dias vazios", () => {
     const { ini } = carregar();
     const h = ini.iniPainelHtml(RESUMO);
-    assert.match(h, /<div class="ini-col" data-dica="01\/11: 0"><i style="height:0px"><\/i><\/div>/);
-    assert.match(h, /<div class="ini-col" data-dica="02\/11: 812"><i style="height:31px"><\/i><\/div>/);
-    assert.match(h, /<div class="ini-col ini-pico-b" data-dica="03\/11: 1\.240"><i style="height:48px"><\/i><\/div>/);
+    assert.match(h, /<div class="ini-col" data-dica="Dom, 01\/11: 0"><i style="height:0px"><\/i><span>Dom<\/span><\/div>/);
+    assert.match(h, /<div class="ini-col" data-dica="Seg, 02\/11: 812"><i style="height:31px"><\/i><span>Seg<\/span><\/div>/);
+    assert.match(h, /<div class="ini-col ini-pico-b" data-dica="Ter, 03\/11: 1\.240"><i style="height:48px"><\/i><span>Ter<\/span><\/div>/);
     assert.ok(!/title=/.test(h), "sem title: a dica do navegador demora");
-    assert.match(h, /Pico em 03\/11: <b>1\.240<\/b>/);
+    assert.match(h, /Pico em Ter, 03\/11: <b>1\.240<\/b>/);
+    // A semana inteira e a virada do ano (a data é só o dia: o fuso não muda o dia da semana).
+    const semana = ini.iniPainelHtml({ ...RESUMO, pico: null, dias: ["2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-12-31", "2027-01-01"].map(dia => ({ dia, baixas: 1 })) });
+    assert.deepStrictEqual([...semana.matchAll(/<span>([^<]+)<\/span><\/div>/g)].map(m => m[1]).filter(s => s.length === 3), ["Qua", "Qui", "Sex", "Sáb", "Qui", "Sex"]);
     const css = ler("style.css");
     assert.match(css, /\.ini-col::after \{[^}]*content: attr\(data-dica\)/);
     assert.match(css, /\.ini-col:hover::after \{ display: block; \}/);
+    assert.match(css, /@media \(max-width: 760px\) \{[^}]*\}[^@]*\.ini-col span \{ display: none; \}/, "no celular não cabe: só o primeiro e o último dia");
 });
 
 test("sem mês anterior no sistema: colunas e comparação somem", () => {

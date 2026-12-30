@@ -60,8 +60,8 @@ function _iniAtualizado(iso) {
 }
 
 // A rosca: raio de fora, do furo e quanto a fatia sai pra fora no mouse (viewBox de 100).
-const _INI_RAIO = 42;
-const _INI_FURO = 27;
+const _INI_RAIO = 44;
+const _INI_FURO = 32;
 const _INI_SAI = 4;
 
 const _iniPonto = (a, raio) => `${(raio * Math.sin(a)).toFixed(2)} ${(-raio * Math.cos(a)).toFixed(2)}`;
@@ -79,9 +79,9 @@ function _iniFatiaD(a0, a1) {
 }
 
 /**
- * A rosca com a parte de cada transportadora no mês, sem legenda: o mouse numa fatia a tira pra
- * fora e mostra o cartão dela (iniPizzaFoco). A área do mouse é um desenho parado, por baixo; só
- * o colorido sai do lugar (senão a fatia foge do mouse e fica tremendo).
+ * A rosca com a parte de cada transportadora no mês, sem legenda. No furo, o total; o mouse numa
+ * fatia a tira pra fora e troca o furo pelos números dela (iniPizzaFoco). A área do mouse é um
+ * desenho parado, por baixo; só o colorido sai do lugar (senão a fatia foge do mouse e treme).
  */
 function _iniPizzaHtml(transportadoras, total) {
     const com = transportadoras.filter(t => t.entregues > 0);
@@ -106,38 +106,55 @@ function _iniPizzaHtml(transportadoras, total) {
     const rotulo = com.map(t => `${t.nome} ${_iniPct(t.entregues, total)}`).join(", ");
     return `<div class="ini-pizza-bloco"><div class="ini-pizza-caixa">
             <svg class="ini-rosca" viewBox="-50 -50 100 100" role="img" aria-label="${_iniEsc(rotulo)}">${fatias.join("")}</svg>
-            <div class="ini-pizza-dica" hidden></div>
+            <div class="ini-pizza-centro">
+                <div class="ini-pc-repouso"><span>Total</span><b>${_iniNum(total)}</b><span>entregues</span></div>
+                <div class="ini-pc-foco" hidden></div>
+            </div>
         </div></div>`;
 }
 
-/** Mouse numa fatia: ela sai um pouco pra fora, as outras apagam e o cartão mostra a transportadora. */
+/** Mouse numa fatia: ela sai um pouco pra fora, as outras apagam e o furo mostra a transportadora. */
 function iniPizzaFoco(fatia, ligar) {
     const caixa = fatia && fatia.closest ? fatia.closest(".ini-pizza-caixa") : null;
     if (!caixa) return;
     caixa.querySelectorAll(".ini-fatia").forEach(f => f.classList.toggle("ini-foco", !!ligar && f === fatia));
     const rosca = caixa.querySelector(".ini-rosca");
     if (rosca) rosca.classList.toggle("ini-com-foco", !!ligar);
-    const dica = caixa.querySelector(".ini-pizza-dica");
-    if (!dica) return;
-    if (!ligar) { dica.hidden = true; return; }
-    const d = fatia.dataset || {};
-    dica.innerHTML = `<div class="ini-pd-nome"><i style="background:${_iniEsc(d.cor)}"></i>${_iniEsc(d.nome)}</div>`
-        + `<div class="ini-pd-num"><b>${_iniEsc(d.pct)}</b> · ${_iniEsc(d.qtd)} entregues</div>`;
-    dica.hidden = false;
+    const repouso = caixa.querySelector(".ini-pc-repouso"), foco = caixa.querySelector(".ini-pc-foco");
+    if (!repouso || !foco) return;
+    if (ligar) {
+        const d = fatia.dataset || {};
+        foco.innerHTML = `<span><i style="background:${_iniEsc(d.cor)}"></i>${_iniEsc(d.nome)}</span>`
+            + `<b>${_iniEsc(d.pct)}</b><span>${_iniEsc(d.qtd)} entregues</span>`;
+    }
+    foco.hidden = !ligar;
+    repouso.hidden = !!ligar;
 }
 
-/** As baixas de cada dia do mês; a quantidade aparece ao passar o mouse (CSS, sem esperar). */
+/**
+ * As baixas de cada dia do mês, com o dia da semana embaixo de cada barra; o dia e a quantidade
+ * aparecem ao passar o mouse (CSS, sem esperar).
+ */
 const _INI_ALT_BARRA = 48;
+const _INI_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+/** "Qua" de "2026-11-18" (a data é só o dia: sem fuso no meio). */
+function _iniSemana(dia) {
+    const [a, m, d] = String(dia || "").split("-").map(Number);
+    if (!a || !m || !d) return "";
+    return _INI_SEMANA[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
+}
+const _iniDiaComSemana = d => `${_iniSemana(d)}, ${_iniDiaMes(d)}`;
+
 function _iniDiasHtml(dias, pico) {
     if (!dias.length) return "";
     const max = Math.max(1, ...dias.map(d => d.baixas || 0));
     const picoDia = pico ? pico.dia : null;
     const colunas = dias.map(d => {
         const alt = d.baixas ? Math.max(2, Math.round((d.baixas * _INI_ALT_BARRA) / max)) : 0;
-        return `<div class="ini-col${d.dia === picoDia ? " ini-pico-b" : ""}" data-dica="${_iniDiaMes(d.dia)}: ${_iniNum(d.baixas)}"><i style="height:${alt}px"></i></div>`;
+        return `<div class="ini-col${d.dia === picoDia ? " ini-pico-b" : ""}" data-dica="${_iniDiaComSemana(d.dia)}: ${_iniNum(d.baixas)}"><i style="height:${alt}px"></i><span>${_iniSemana(d.dia)}</span></div>`;
     }).join("");
     return `<div class="ini-dias">
-            <div class="ini-dias-cab"><span class="ini-rot">Baixas por dia</span>${pico ? `<span class="ini-pico">Pico em ${_iniDiaMes(pico.dia)}: <b>${_iniNum(pico.baixas)}</b></span>` : ""}</div>
+            <div class="ini-dias-cab"><span class="ini-rot">Baixas por dia</span>${pico ? `<span class="ini-pico">Pico em ${_iniDiaComSemana(pico.dia)}: <b>${_iniNum(pico.baixas)}</b></span>` : ""}</div>
             <div class="ini-barras">${colunas}</div>
             <div class="ini-eixo"><span>${_iniDiaMes(dias[0].dia)}</span><span>${_iniDiaMes(dias[dias.length - 1].dia)}</span></div>
         </div>`;
