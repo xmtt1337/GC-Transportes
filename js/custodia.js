@@ -17,6 +17,8 @@ let _cusBusca = "";
 let _cusMsgTimer = null;
 let _cusVisiveis = [];     // linhas na tela agora (o Excluir aponta pelo índice)
 let _cusExcluindo = null;  // código na janela de exclusão
+let _cusRegra = [];        // textos que o código precisa ter pra entrar (regra da empresa)
+let _cusRegraEdit = [];    // cópia de trabalho da janela da regra
 
 const _CUS_TIPOS = ["entrada", "saida", "estoque", "conferencia"];
 
@@ -27,9 +29,10 @@ function _cusEsc(t) {
 // Observação nova é do topo da empresa (diretor, e o dev): a lista é o motivo que sai no
 // relatório, e cada um criando a sua versão espalhava o mesmo motivo em vários nomes.
 // O servidor recusa igual; aqui só some o botão.
-function _cusPodeCriarObs() {
+function _cusEhTopo() {
     return !!(window._gcUser && ["dev", "diretor"].includes(window._gcUser.role));
 }
+function _cusPodeCriarObs() { return _cusEhTopo(); }
 
 function abrirCustodia(event, modo) {
     if (event) event.preventDefault();
@@ -43,6 +46,7 @@ function abrirCustodia(event, modo) {
     mostrarTela("tela-custodia");
     _cusPintarAbas();
     _cusCarregarObs();
+    _cusCarregarRegra();
     _cusTrocarTipo(_CUS_TIPOS.includes(modo) ? modo : "entrada");
 }
 
@@ -52,6 +56,7 @@ function abrirCustodia(event, modo) {
 function _cusTrocarTipo(tipo) {
     _cusTipo = tipo;
     _cusPintarTipo();
+    _cusPintarRegra();
     const areas = { "cus-area-mov": tipo === "entrada" || tipo === "saida", "cus-area-est": tipo === "estoque", "cus-area-conf": tipo === "conferencia" };
     for (const id in areas) document.getElementById(id).style.display = areas[id] ? "" : "none";
     if (tipo === "conferencia") { _cucAbrir(); return; }
@@ -142,6 +147,89 @@ function _cusSalvarObs() {
     .catch(() => { erro.textContent = "Erro ao conectar com o servidor."; });
 }
 
+// ── Códigos aceitos na entrada ──
+// Regra da empresa (custodia.entrada_contem): o código tem que ter um destes textos pra entrar
+// (a GC exige "TX"). Quem recusa é o servidor, com o apito de erro de sempre; aqui o diretor vê
+// a regra na aba Entrada e muda. Os outros não veem a linha: a recusa já diz o que falta.
+function _cusCarregarRegra() {
+    if (!_cusEhTopo()) return;
+    fetch(`${API}/custodia/regras`, { headers: { "Authorization": "Bearer " + token } })
+    .then(r => r.json())
+    .then(d => { _cusRegra = Array.isArray(d && d.entrada_contem) ? d.entrada_contem : []; _cusPintarRegra(); })
+    .catch(() => {});
+}
+
+function _cusTextoRegra(lista) {
+    return lista.length ? "código com " + lista.map(t => `"${_cusEsc(t)}"`).join(" ou ") : "qualquer código";
+}
+
+function _cusPintarRegra() {
+    const el = document.getElementById("cus-regra");
+    if (!el) return;
+    const mostra = _cusEhTopo() && _cusTipo === "entrada";
+    el.style.display = mostra ? "" : "none";
+    if (!mostra) return;
+    el.innerHTML = `<span class="cus-obs-rot">Aceita</span><span class="cus-regra-val">${_cusTextoRegra(_cusRegra)}</span>` +
+        `<button type="button" class="pv-acao" onclick="_cusAbrirRegra()">Alterar</button>`;
+}
+
+const _CUS_REGRA_MAX = 10;
+
+function _cusAbrirRegra() {
+    if (!_cusEhTopo()) return;
+    _cusRegraEdit = _cusRegra.length ? _cusRegra.slice() : [""];
+    document.getElementById("cus-regra-erro").textContent = "";
+    _cusRegraDesenhar();
+    _abrirModal("modal-cus-regra");
+}
+
+function _cusRegraDesenhar() {
+    const el = document.getElementById("cus-regra-lista");
+    if (!el) return;
+    el.innerHTML = _cusRegraEdit.map((t, i) => `
+        <div class="cus-regra-item">
+            <input type="text" class="usr-modal-input" value="${_cusEsc(t)}" maxlength="30" placeholder="Ex.: TX"
+                   aria-label="Texto ${i + 1}" autocomplete="off" spellcheck="false" oninput="_cusRegraEdit[${i}] = this.value">
+            <button type="button" class="mac-remover" onclick="_cusRegraTirar(${i})">Remover</button>
+        </div>`).join("");
+    document.getElementById("cus-regra-mais").style.display = _cusRegraEdit.length >= _CUS_REGRA_MAX ? "none" : "";
+}
+
+function _cusRegraAdicionar() {
+    if (_cusRegraEdit.length >= _CUS_REGRA_MAX) return;
+    _cusRegraEdit.push("");
+    _cusRegraDesenhar();
+}
+
+function _cusRegraTirar(i) {
+    _cusRegraEdit.splice(i, 1);
+    if (!_cusRegraEdit.length) _cusRegraEdit.push("");
+    _cusRegraDesenhar();
+}
+
+function _cusSalvarRegra() {
+    const erro = document.getElementById("cus-regra-erro");
+    const botao = document.getElementById("cus-regra-salvar");
+    erro.textContent = "";
+    const valor = _cusRegraEdit.map(t => String(t || "").trim()).filter(Boolean);
+    botao.disabled = true;
+    fetch(`${API}/admin/empresa/config/custodia.entrada_contem`, {
+        method: "PUT",
+        headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ valor })
+    }).then(r => r.json().then(d => ({ ok: r.ok, d })))
+    .then(({ ok, d }) => {
+        botao.disabled = false;
+        if (!ok) { erro.textContent = d.error || "Não foi possível salvar."; return; }
+        _cusRegra = Array.isArray(d.valor) ? d.valor : valor;
+        _cusPintarRegra();
+        _fecharModal("modal-cus-regra");
+        const campo = document.getElementById("cus-codigo");
+        if (campo) campo.focus();
+    })
+    .catch(() => { botao.disabled = false; erro.textContent = "Erro ao conectar com o servidor."; });
+}
+
 // ── Bipagem ──
 function _cusCodigoEnter(e) {
     if (e.key === "Enter") { e.preventDefault(); _cusRegistrar(); }
@@ -178,7 +266,7 @@ function _cusRegistrar(codigoLido) {
         body: JSON.stringify({ codigo, tipo, observacao: obs })
     }).then(r => r.json().then(d => ({ ok: r.ok, d })))
     .then(({ ok, d }) => {
-        if (!ok) return _cusResposta(d.error || "Não foi possível registrar.", "erro");
+        if (!ok) return _cusResposta(d.error || "Não foi possível registrar.", "erro", codigo);
         const m = d.movimento || {};
         _cusResposta(`${codigo} ${m.tipo === "entrada" ? "entrou na" : "saiu da"} custódia${obs ? " · " + obs : ""}`, "ok", codigo);
         // A observação NÃO se limpa: quem está recebendo uma leva de devolução bipa vinte

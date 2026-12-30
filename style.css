@@ -5988,6 +5988,12 @@ label.check { display:flex; flex-direction:row; align-items:center; gap:8px;
 .cus-chip:hover { border-color: rgba(255,255,255,0.24); color: #e2e8f0; }
 .cus-chip.ativo { border-color: #3a86ff; color: #93c5fd; background: rgba(58,134,255,0.1); }
 .cus-chips .pv-acao.cus-obs-nova { margin-left: 6px; font-size: 12.5px; }
+/* Regra do código na entrada (só o diretor vê): "Aceita código com "TX"  Alterar". */
+.cus-regra { margin-top: 8px; }
+.cus-regra-val { font-size: 12.5px; color: #cbd5e1; }
+.cus-regra .pv-acao { font-size: 12.5px; margin-right: 0; }
+.cus-regra-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cus-regra-item .usr-modal-input { flex: 1; min-width: 0; text-transform: uppercase; }
 
 /* Resultado do último bipe: uma linha de texto, sem caixa. A altura fica reservada pra
    tela não pular a cada bipe. */

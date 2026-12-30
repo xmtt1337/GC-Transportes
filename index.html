@@ -81,7 +81,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261229b">
+<link rel="stylesheet" href="style.css?v=20261230a">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -3409,6 +3409,7 @@ if (_BASE) {
                         <span class="cus-obs-rot">Observação</span>
                         <div class="cus-chips" id="cus-chips"></div>
                     </div>
+                    <div class="cus-obs cus-regra" id="cus-regra" style="display:none"></div>
 
                     <div class="cus-msg" id="cus-msg" aria-live="polite"></div>
                 </div>
@@ -5225,7 +5226,7 @@ if (_BASE) {
 <script src="js/antecipacoes-admin.js?v=20261222a"></script>
 <script src="js/xm-camera.js?v=20261021a"></script>
 <script src="js/baixas.js?v=20261104c"></script>
-<script src="js/custodia.js?v=20261229b"></script>
+<script src="js/custodia.js?v=20261230a"></script>
 <script src="js/custodia-conferencia.js?v=20261229b"></script>
 <script src="js/devolucoes.js?v=20261125a"></script>
 <script src="js/shopee-polo.js?v=20261215a"></script>
@@ -6308,6 +6309,23 @@ if (_BASE) {
     </div>
 </div>
 
+
+<!-- Custódia: o que a entrada aceita (regra da empresa custodia.entrada_contem; só o diretor muda) -->
+<div class="usr-modal-overlay" id="modal-cus-regra" onclick="_fecharModalSeBackdrop(event,'modal-cus-regra')">
+    <div class="usr-modal">
+        <div class="usr-modal-title">Códigos aceitos na entrada</div>
+        <div class="usr-modal-sub">O código tem que conter um destes textos, maiúscula ou minúscula tanto faz. Sem nenhum, aceita qualquer código.</div>
+        <div class="usr-modal-field">
+            <div id="cus-regra-lista"></div>
+            <button type="button" class="pv-acao" id="cus-regra-mais" onclick="_cusRegraAdicionar()">Adicionar</button>
+        </div>
+        <div class="usr-modal-error" id="cus-regra-erro"></div>
+        <div class="usr-modal-btns">
+            <button class="usr-modal-btn-cancel" onclick="_fecharModal('modal-cus-regra')">Cancelar</button>
+            <button class="usr-modal-btn-primary" id="cus-regra-salvar" onclick="_cusSalvarRegra()">Salvar</button>
+        </div>
+    </div>
+</div>
 
 <!-- Custódia: excluir um pacote guardado (motivo obrigatório; vai pra Movimentos) -->
 <div class="usr-modal-overlay" id="modal-cus-excluir" onclick="_fecharModalSeBackdrop(event,'modal-cus-excluir')">

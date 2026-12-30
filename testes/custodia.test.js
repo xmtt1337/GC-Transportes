@@ -8,7 +8,8 @@
 // código e observação com aspas não quebram o onclick; o index tem as quatro abas.
 // Bipe de entrada/saída sem observação marcada não sai. Em custódia: funil por coluna (valores
 // e ordem), período com dia e hora na coluna de data; Excluir pede motivo e o movimento
-// "Excluído" aparece em Movimentos com o motivo.
+// "Excluído" aparece em Movimentos com o motivo. Código fora da regra da empresa (a GC exige
+// "TX") é recusado pelo servidor com apito de erro; só o diretor vê e muda a regra.
 //
 // Dados de TESTE, inventados.
 
@@ -29,6 +30,7 @@ const ponte = `
     _cusRegistrar, _cusEscolherObs, _cusTrocarAba, _cusAbrirFiltro, _cusLimparFiltros, _cusFiltrar,
     _cusAbrirExcluir, _cusMotivoExcluir, _cusConfirmarExcluir, _cusChaveQuando,
     colfPeriodoLimites, colfPeriodoTexto,
+    _cusAbrirRegra, _cusRegraAdicionar, _cusRegraTirar, _cusSalvarRegra, regraEdit: () => _cusRegraEdit,
     estado: () => _cucEstado,
     setObs: (o) => { _cusObs = o; },
 };`;
@@ -515,4 +517,67 @@ test("Dar entrada sem motivo cadastrado não manda nada e pede ao diretor", asyn
     s.api._cucConfirmarEntrada();
     assert.strictEqual(s.el("cuc-entrada-erro").textContent, "Nenhum motivo cadastrado. Peça ao diretor para cadastrar.");
     assert.ok(!s.chamadas.fetch.some(c => c.url.endsWith("/custodia/movimento")));
+});
+
+// ── Códigos aceitos na entrada (regra da empresa) ──
+
+test("código fora da regra: o servidor recusa e a tela apita erro com o código em destaque", async () => {
+    const s = carregar([{ corpo: [{ id: 1, texto: "Devolução" }] },
+        { status: 400, corpo: { error: 'TESTE0003 não é aceito na custódia: o código precisa ter "TX".', fora_do_padrao: true } }]);
+    s.api.abrirCustodia(null);
+    await espera(); await espera();
+    s.api._cusEscolherObs(0);
+    s.api._cusRegistrar("teste0003");
+    await espera(); await espera();
+    assert.deepStrictEqual(s.chamadas.beeps, ["erro"]);
+    assert.match(s.el("cus-msg").innerHTML, /<span class="cus-msg-cod">TESTE0003<\/span> não é aceito na custódia: o código precisa ter &quot;TX&quot;/);
+    assert.strictEqual(s.el("cus-msg").className, "cus-msg erro");
+});
+
+test("só o diretor (e o dev) vê a regra na aba Entrada; os outros nem pedem", async () => {
+    const u = carregar([{ corpo: [] }], { role: "user" });
+    u.api.abrirCustodia(null);
+    await espera(); await espera();
+    assert.ok(!u.chamadas.fetch.some(c => c.url.endsWith("/custodia/regras")));
+    assert.strictEqual(u.el("cus-regra").style.display, "none");
+
+    const d = carregar([{ corpo: [] }, { corpo: { entrada_contem: ["TX"] } }], { role: "diretor" });
+    d.api.abrirCustodia(null);
+    await espera(); await espera();
+    assert.strictEqual(d.el("cus-regra").style.display, "");
+    assert.match(d.el("cus-regra").innerHTML, /Aceita<\/span><span class="cus-regra-val">código com "TX"<\/span>/);
+    assert.match(d.el("cus-regra").innerHTML, /onclick="_cusAbrirRegra\(\)">Alterar</);
+    d.api._cusTrocarTipo("saida");
+    assert.strictEqual(d.el("cus-regra").style.display, "none", "a regra é da entrada");
+});
+
+test("diretor muda a regra: grava pela regra da empresa e a linha acompanha", async () => {
+    const s = carregar([{ corpo: [] }, { corpo: { entrada_contem: ["TX"] } },
+        { corpo: { success: true, chave: "custodia.entrada_contem", valor: ["TX", "SPX"] } }], { role: "diretor" });
+    s.api.abrirCustodia(null);
+    await espera(); await espera();
+    s.api._cusAbrirRegra();
+    assert.ok(s.chamadas.modais.includes("abrir:modal-cus-regra"));
+    assert.match(s.el("cus-regra-lista").innerHTML, /value="TX"/);
+    s.api._cusRegraAdicionar();
+    s.api.regraEdit()[1] = " spx ";
+    s.api._cusRegraAdicionar();   // vazio não vai
+    s.api._cusSalvarRegra();
+    await espera(); await espera();
+    const put = s.chamadas.fetch.find(c => c.metodo === "PUT");
+    assert.strictEqual(put.url, "https://api.teste/admin/empresa/config/custodia.entrada_contem");
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(put.corpo)), { valor: ["TX", "spx"] });
+    assert.ok(s.chamadas.modais.includes("fechar:modal-cus-regra"));
+    assert.match(s.el("cus-regra").innerHTML, /código com "TX" ou "SPX"/);
+});
+
+test("regra vazia: aceita qualquer código; tirar o último deixa um campo pra escrever", async () => {
+    const s = carregar([{ corpo: [] }, { corpo: { entrada_contem: [] } }], { role: "dev" });
+    s.api.abrirCustodia(null);
+    await espera(); await espera();
+    assert.match(s.el("cus-regra").innerHTML, /qualquer código/);
+    s.api._cusAbrirRegra();
+    s.api._cusRegraTirar(0);
+    assert.deepStrictEqual([...s.api.regraEdit()], [""]);
+    assert.ok(indexHtml.includes('id="modal-cus-regra"') && indexHtml.includes('id="cus-regra"'));
 });
