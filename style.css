@@ -319,8 +319,6 @@ body.sidebar-fixa .hamburger-btn .chevron-icon { transform: rotate(180deg); }
 .card h2 { color: #fff; margin-bottom: 15px; font-size: 24px; font-weight: 700; }
 .card p  { color: #aab4c8; font-size: 16px; line-height: 1.6; }
 
-.logo-central { width: 300px; height: auto; opacity: 0.04; position: absolute; }
-
 /* ===== VIEWS ===== */
 .view { display: none; width: 100%; min-width: 0; min-height: 0; }
 .active-view { display: flex; align-items: center; justify-content: center; }
@@ -1605,7 +1603,6 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
     .card { padding: 28px 18px; min-width: unset; }
     .card h2 { font-size: 20px; }
     .card p  { font-size: 14px; }
-    .logo-central { width: 200px; }
 
     .fech-select { font-size: 13px; padding: 9px 30px 9px 10px; }
     .fech-filtrar-btn { padding: 9px 14px; font-size: 13px; }
@@ -1646,21 +1643,14 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 }
 
 /* ===== HOME REDESIGN ===== */
-/* A home rola. O overflow:hidden que estava aqui existia so pra matar a barra
-   fantasma da .logo-central, mas ela e absoluta ancorada na .main, entao nunca
-   contou pro scroll desta tela — o hidden so cortava os cartoes de verdade.
-   No celular o entregador perdia o ultimo cartao e o aviso de NF sem poder rolar. */
+/* A home rola: um overflow:hidden aqui cortava os cartoes de verdade. No celular o
+   entregador perdia o ultimo cartao e o aviso de NF sem poder rolar. */
 #tela-home {
     align-items: flex-start !important;
     justify-content: flex-start !important;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-}
-.logo-central {
-    width: 340px; height: auto; opacity: 0.04; position: absolute;
-    left: 50%; top: 50%; transform: translate(-50%, -50%);
-    pointer-events: none;
 }
 .home-container {
     text-align: center; max-width: min(820px, 96vw); width: 100%;
