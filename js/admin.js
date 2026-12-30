@@ -102,157 +102,71 @@ document.querySelectorAll(".submenu a").forEach(link => {
     });
 });
 
-// ───── HOME ACTIONS ─────
+// ───── TELA INICIAL: ATALHOS ─────
+// Cada cargo tem os seus: cartões pequenos (ícone e nome) que abrem a tela. São links com o
+// data-rota da tela, como os do menu: a rodinha e o Ctrl+clique abrem em outra aba (router.js),
+// e o que a empresa não usa (Sistema › Empresas) some daqui também (modulos.js).
+// Abaixo deles: o resumo da quinzena pro topo, Fechamento e Finance (js/inicio.js).
+const _HOME_ICONES = {
+    calendario: `<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>`,
+    bipagem:    `<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/>`,
+    barras:     `<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>`,
+    pessoas:    `<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>`,
+    lupa:       `<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>`,
+    alerta:     `<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>`,
+    nota:       `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/>`,
+    subindo:    `<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>`,
+    cartao:     `<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>`,
+    carro:      `<path d="M3 17h18"/><path d="M5 17l2-6h10l2 6"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>`,
+};
+
+const _HOME_ATALHOS = {
+    meusFechamentos: { icone: "calendario", titulo: "Meus Fechamentos",     rota: "Fechamentos/Meus",          fn: "abrirFechamentos(event)" },
+    bipagem:         { icone: "bipagem",    titulo: "Bipagem",              rota: "Operacao/Bipagem",          fn: "abrirBipagens(event)" },
+    desempenho:      { icone: "barras",     titulo: "Desempenho",           rota: "Operacao/DesempenhoUsuario", fn: "abrirDesempenhoBip(event)" },
+    usuarios:        { icone: "pessoas",    titulo: "Usuários",             rota: "Cadastros/Usuarios",        fn: "abrirAdminUsuariosGC(event)" },
+    pedidos:         { icone: "lupa",       titulo: "Histórico de pedidos", rota: "Pedidos/Pesquisar",         fn: "abrirPesquisarPedidos(event)" },
+    extravios:       { icone: "alerta",     titulo: "Extravios",            rota: "Extravios/Dashboard",       fn: "abrirExtraviosDash(event)" },
+    confNF:          { icone: "nota",       titulo: "Conferência NF",       rota: "Financeiro/ConferenciaNF",  fn: "abrirConfNFs(event)" },
+    antecipacoes:    { icone: "subindo",    titulo: "Antecipações",         rota: "Financeiro/Antecipacoes",   fn: "abrirAdminAntecipacoes(event)" },
+    pagamentos:      { icone: "cartao",     titulo: "Pagamentos",           rota: "Financeiro/Pagamentos",     fn: "abrirAdminPagamentos(event)" },
+    viagens:         { icone: "carro",      titulo: "Viagens",              rota: "Fechamento/Viagens",        fn: "abrirViagensFechamento(event)" },
+    videiraDash:     { icone: "barras",     titulo: "Dashboard",            rota: "Videira/Dashboard",         fn: "abrirVideiraDash(event)" },
+    videiraPainel:   { icone: "calendario", titulo: "Meu Fechamento",       rota: "Videira/MeuFechamento",     fn: "abrirVideiraPainel(event)" },
+};
+
+// Os atalhos de cada cargo, na ordem em que aparecem.
+const _HOME_POR_CARGO = {
+    entregador:    ["meusFechamentos"],
+    admin:         ["bipagem", "desempenho", "usuarios", "pedidos", "extravios"],
+    user:          ["bipagem", "usuarios", "pedidos"],
+    dev:           ["confNF", "antecipacoes", "pagamentos", "extravios", "viagens"],
+    diretor:       ["confNF", "antecipacoes", "pagamentos", "extravios", "viagens"],
+    fechamento:    ["confNF", "antecipacoes", "pagamentos", "extravios", "viagens"],
+    finance:       ["confNF", "antecipacoes", "pagamentos", "extravios"],
+    "ADM Videira": ["videiraDash", "videiraPainel"],
+};
+
+/** Os atalhos que este cargo vê, sem os de parte que a empresa não usa. */
+function homeAtalhosDoCargo(role) {
+    return (_HOME_POR_CARGO[role] || [])
+        .map(k => _HOME_ATALHOS[k])
+        .filter(a => !(typeof xmModuloBloqueia === "function" && xmModuloBloqueia(a.rota)));
+}
+
 function renderHomeActions(role) {
     const container = document.getElementById("home-actions");
     if (!container) return;
-    const defs = [];
 
-    if (role === "entregador") {
-        defs.push({
-            color: "#3a86ff", ibg: "rgba(58,134,255,0.12)",
-            icon: `<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01"/>`,
-            title: "Meus Fechamentos",
-            desc: "Veja seus valores quinzenais.",
-            fn: "abrirFechamentos()"
-        });
-        // Dashboard do entregador desativado (05/11/2026, pedido do usuário); a tela segue no código.
-    }
-    if (role === "admin") {
-        defs.push({
-            color: "#06b6d4", ibg: "rgba(6,182,212,0.12)",
-            icon: `<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/>`,
-            title: "Bipagem — Separação",
-            desc: "Escanear pacotes e identificar o entregador.",
-            fn: "abrirBipagens(event)"
-        });
-        defs.push({
-            color: "#3a86ff", ibg: "rgba(58,134,255,0.12)",
-            icon: `<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>`,
-            title: "Desempenho",
-            desc: "Ranking de bipagens por operador.",
-            fn: "abrirDesempenhoBip(event)"
-        });
-        defs.push({
-            color: "#22c55e", ibg: "rgba(34,197,94,0.12)",
-            icon: `<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>`,
-            title: "Usuários",
-            desc: "Gerenciar entregadores e acessos.",
-            fn: "abrirAdminUsuariosGC(event)"
-        });
-        defs.push({
-            color: "#a78bfa", ibg: "rgba(167,139,250,0.12)",
-            icon: `<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>`,
-            title: "Histórico de pedidos",
-            desc: "Todo o rastro de um código no sistema.",
-            fn: "abrirPesquisarPedidos(event)"
-        });
-        defs.push({
-            color: "#fb923c", ibg: "rgba(251,146,60,0.12)",
-            icon: `<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>`,
-            title: "Extravios",
-            desc: "Análise e histórico de extravios.",
-            fn: "abrirExtraviosDash(event)"
-        });
-    }
-    if (role === "dev" || role === "diretor" || role === "finance" || role === "fechamento") {
-        defs.push({
-            color: "#14b8a6", ibg: "rgba(20,184,166,0.12)",
-            icon: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/>`,
-            title: "Conferência NF",
-            desc: "Conferir notas fiscais recebidas.",
-            fn: "abrirConfNFs(event)"
-        });
-        defs.push({
-            color: "#eab308", ibg: "rgba(234,179,8,0.12)",
-            icon: `<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>`,
-            title: "Antecipações",
-            desc: "Gerenciar antecipações de pagamento.",
-            fn: "abrirAdminAntecipacoes(event)"
-        });
-        defs.push({
-            color: "#ec4899", ibg: "rgba(236,72,153,0.12)",
-            icon: `<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>`,
-            title: "Pagamentos",
-            desc: "Controle de pagamentos aos entregadores.",
-            fn: "abrirAdminPagamentos(event)"
-        });
-        defs.push({
-            color: "#fb923c", ibg: "rgba(251,146,60,0.12)",
-            icon: `<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>`,
-            title: "Extravios",
-            desc: "Análise e histórico de extravios.",
-            fn: "abrirExtraviosDash(event)"
-        });
-    }
-    // Quem faz o fechamento aprova as viagens que o admin lança (js/fechamento-viagens.js).
-    if (role === "dev" || role === "diretor" || role === "fechamento") {
-        defs.push({
-            color: "#2dd4bf", ibg: "rgba(45,212,191,0.12)",
-            icon: `<path d="M3 17h18"/><path d="M5 17l2-6h10l2 6"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>`,
-            title: "Viagens",
-            desc: "Aprovar as viagens dos entregadores.",
-            fn: "abrirViagensFechamento(event)"
-        });
-    }
-    if (role === "user") {
-        defs.push({
-            color: "#06b6d4", ibg: "rgba(6,182,212,0.12)",
-            icon: `<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/>`,
-            title: "Bipagem — Separação",
-            desc: "Escanear pacotes e identificar o entregador.",
-            fn: "abrirBipagens(event)"
-        });
-        defs.push({
-            color: "#22c55e", ibg: "rgba(34,197,94,0.12)",
-            icon: `<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>`,
-            title: "Usuários",
-            desc: "Gerenciar entregadores e acessos.",
-            fn: "abrirAdminUsuariosGC(event)"
-        });
-        defs.push({
-            color: "#a78bfa", ibg: "rgba(167,139,250,0.12)",
-            icon: `<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>`,
-            title: "Histórico de pedidos",
-            desc: "Todo o rastro de um código no sistema.",
-            fn: "abrirPesquisarPedidos(event)"
-        });
-    }
+    container.innerHTML = homeAtalhosDoCargo(role).map(a => `
+        <a href="#" class="ini-atalho" data-rota="${a.rota}" onclick="${a.fn}">
+            <svg viewBox="0 0 24 24">${_HOME_ICONES[a.icone]}</svg><span>${a.titulo}</span>
+        </a>`).join("");
 
-    if (role === "ADM Videira") {
-        defs.push({
-            color: "#22c55e", ibg: "rgba(34,197,94,0.12)",
-            icon: `<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>`,
-            title: "Dashboard",
-            desc: "Evolução por quinzena/mês e transportadoras.",
-            fn: "abrirVideiraDash(event)"
-        });
-        defs.push({
-            color: "#3a86ff", ibg: "rgba(58,134,255,0.12)",
-            icon: `<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01"/>`,
-            title: "Meu Fechamento",
-            desc: "Veja o fechamento por cidade e transportadora.",
-            fn: "abrirVideiraPainel(event)"
-        });
-    }
-
-    container.innerHTML = defs.map(d => `
-        <div class="home-action-card" style="--ac:${d.color};--ibg:${d.ibg}" onclick="${d.fn}">
-            <div class="hac-icon" style="background:${d.ibg}"><svg viewBox="0 0 24 24">${d.icon}</svg></div>
-            <div class="hac-body">
-                <div class="hac-title">${d.title}</div>
-                <div class="hac-desc">${d.desc}</div>
-            </div>
-            <div class="hac-go">Abrir →</div>
-        </div>
-    `).join("");
-
-    if (role === "entregador")    carregarHomeNFStatus();
-    if (role === "finance")       _carregarHomeAdmin("admin");
-    if (role === "dev" || role === "diretor") _carregarHomeAdmin("admin");
-    if (role === "admin")         _carregarHomeAdmin("admin");
-    if (role === "user")          _carregarHomeUser();
-    if (role === "ADM Videira")   _carregarHomeVideira();
+    if (role === "entregador")  carregarHomeNFStatus();
+    if (role === "user")        _carregarHomeUser();
+    if (role === "ADM Videira") _carregarHomeVideira();
+    if (typeof iniCarregar === "function") iniCarregar(role);
 }
 
 function _carregarHomeUser() {
@@ -302,72 +216,6 @@ function _carregarHomeUser() {
             </div>`;
     })
     .catch(() => {});
-}
-
-function _carregarHomeAdmin(role) {
-    const dash = document.getElementById("home-admin-dash");
-    if (!dash) return;
-    const tok = localStorage.getItem("token");
-    const mesNomes = ["","Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
-
-    // Última quinzena com fechamento: a mais nova entre as planilhas e as publicadas no sistema
-    // (o backend escolhe e devolve mes/ano/quinzena junto).
-    fetch(`${API}/admin/usuarios?role=entregador`, { headers: { "Authorization": "Bearer " + tok } }).then(r => r.json())
-    .then(entregadores => {
-        const nEnt   = Array.isArray(entregadores) ? entregadores.filter(u => u.active !== false).length : "—";
-
-        fetch(`${API}/admin/resumo-quinzena?ultima=1`, {
-            headers: { "Authorization": "Bearer " + tok }
-        }).then(r => r.json()).then(resumo => {
-            if (!resumo || resumo.error || !resumo.mes) return;
-            const ultimo = { mes: resumo.mes, ano: resumo.ano, quinzena: resumo.quinzena };
-            const periodoLabel = `${ultimo.quinzena}ª Qz · ${mesNomes[ultimo.mes]} ${ultimo.ano}`;
-            const totalPagar   = resumo.total_geral || "—";
-            const totalPacotes = resumo.total_entregues ? resumo.total_entregues.toLocaleString("pt-BR") : "—";
-
-            dash.innerHTML = `
-                <div class="adm-kpi-wrap">
-                    <div class="adm-kpi-header">
-                        <span class="adm-kpi-dot"></span>
-                        <span class="adm-kpi-periodo">Último período: ${periodoLabel}</span>
-                    </div>
-                    <div class="adm-kpi-row">
-                        <div class="adm-kpi-item">
-                            <div class="adm-kpi-icon" style="background:rgba(58,134,255,0.12)">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#3a86ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
-                            </div>
-                            <div>
-                                <div class="adm-kpi-num" style="color:#3a86ff">${nEnt}</div>
-                                <div class="adm-kpi-lbl">Entregadores ativos</div>
-                            </div>
-                        </div>
-                        ${role === "finance" ? `
-                        <div class="adm-kpi-sep"></div>
-                        <div class="adm-kpi-item">
-                            <div class="adm-kpi-icon" style="background:rgba(34,197,94,0.12)">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                            </div>
-                            <div>
-                                <div class="adm-kpi-num" style="color:#22c55e">${totalPagar}</div>
-                                <div class="adm-kpi-lbl">Total a pagar</div>
-                            </div>
-                        </div>` : ""}
-                        <div class="adm-kpi-sep"></div>
-                        <div class="adm-kpi-item">
-                            <div class="adm-kpi-icon" style="background:rgba(251,146,60,0.12)">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.91 8.84L8.56 2.23a1 1 0 0 0-.97 0L2.05 5.11A1 1 0 0 0 2 6v12a1 1 0 0 0 .53.88l6.03 3.26a1 1 0 0 0 .94 0L21 15.34a1 1 0 0 0 .54-.88V9.7a1 1 0 0 0-.63-.86z"/><polyline points="7.9 4.5 12 6.86 16.1 4.5"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-                            </div>
-                            <div>
-                                <div class="adm-kpi-num" style="color:#fb923c">${totalPacotes}</div>
-                                <div class="adm-kpi-lbl">Pacotes entregues</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-        }).catch(() => {});
-    }).catch(() => {});
 }
 
 function _carregarHomeVideira() {

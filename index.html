@@ -81,7 +81,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261230b">
+<link rel="stylesheet" href="style.css?v=20261230c">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -689,15 +689,15 @@ if (_BASE) {
             <!-- Sem marca d'água: a logo de cada empresa já aparece no alto da barra lateral
                  (js/bases.js). -->
             <div class="home-container">
-                <div class="home-eyebrow">Painel de Controle</div>
                 <div class="home-greeting">Olá, <span id="welcome-name">...</span>!</div>
-                <div class="home-role-badge" id="home-role-badge">Carregando...</div>
+                <div class="home-role-badge" id="home-role-badge"></div>
                 <div id="home-dados-pagamento"></div>
                 <div id="home-na-rua"></div>
                 <div id="home-pod"></div>
                 <div class="home-actions" id="home-actions"></div>
                 <div id="home-nf-status"></div>
-                <div id="home-admin-dash"></div>
+                <!-- Resumo da quinzena: topo, Fechamento e Finance (js/inicio.js) -->
+                <div id="home-painel"></div>
                 <div id="home-user-dash"></div>
                 <div id="home-videira-dash"></div>
             </div>
@@ -5148,20 +5148,21 @@ if (_BASE) {
     </div>
 </div>
 
-<script src="js/core.js?v=20261229c"></script>
+<script src="js/core.js?v=20261230c"></script>
 <script src="js/anos.js?v=20261222a"></script>
 <script src="js/col-filtro.js?v=20261229a"></script>
 <script src="js/router.js?v=20261229b"></script>
 <script src="js/sidebar.js?v=20261210a"></script>
 <script src="js/nav.js?v=20261222b"></script>
 <script src="js/bases.js?v=20261215a"></script>
-<script src="js/modulos.js?v=20261223a"></script>
+<script src="js/modulos.js?v=20261230c"></script>
 <script src="js/empresas.js?v=20261215a"></script>
 <script src="js/atendimento.js?v=20261215a"></script>
 <script src="js/atendimento-admin.js?v=20261222a"></script>
 <script src="js/fechamentos.js?v=20261222a"></script>
 <script src="js/fechamento-entregador.js?v=20261222b"></script>
-<script src="js/admin.js?v=20261222b"></script>
+<script src="js/admin.js?v=20261230c"></script>
+<script src="js/inicio.js?v=20261230c"></script>
 <script src="js/financeiro-busca.js?v=20261217a"></script>
 <script src="js/conf-nf.js?v=20261222a"></script>
 <script src="js/trampay.js?v=20261105b"></script>

@@ -113,6 +113,12 @@ function xmModulosAplicar(modulos) {
     const desligados = xmModulosDesligados(_xmModulos);
     if (!desligados.length) return;
 
+    // Os atalhos da tela inicial (admin.js) já existem quando isto roda: somem do mesmo jeito.
+    const atalhos = document.getElementById("home-actions");
+    if (atalhos) atalhos.querySelectorAll("a[data-rota]").forEach(a => {
+        if (xmModuloDaRota(a.getAttribute("data-rota"), _xmModulos)) a.classList.add("xm-sem-modulo");
+    });
+
     for (const chave of desligados) {
         for (const id of _XM_MODULOS_REGRAS[chave].grupos || []) {
             const ul = document.getElementById(id);

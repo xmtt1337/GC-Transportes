@@ -474,18 +474,9 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
         dev: "Dev", diretor: "Diretor", admin: "Administrador", finance: "Financeiro", fechamento: "Fechamento",
         user: "Usuário", entregador: "Entregador", sac: "SAC", motorista: "Motorista"
     };
-    const badgeColors = {
-        dev: "#a78bfa", diretor: "#818cf8", admin: "#fb923c", finance: "#34d399", fechamento: "#2dd4bf",
-        user: "#3a86ff", entregador: "#22c55e", sac: "#06b6d4", "ADM Videira": "#e879f9", motorista: "#f59e0b"
-    };
+    // O cargo embaixo do "Olá": texto simples, sem bolinha nem fundo colorido.
     const badge = document.getElementById("home-role-badge");
-    if (badge) {
-        const cor = badgeColors[role] || "#3a86ff";
-        badge.innerHTML = `<span class="role-dot" style="background:${cor}"></span>${badgeLabels[role] || role}`;
-        badge.style.color       = cor;
-        badge.style.borderColor = cor + "3d";
-        badge.style.background  = cor + "14";
-    }
+    if (badge) badge.textContent = badgeLabels[role] || role;
 
     // Abre direto a tela indicada na URL (ex.: /GC-Transportes/Baixas/TotalExpress),
     // se houver uma — feito só depois dos menus do cargo estarem prontos.

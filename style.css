@@ -1657,69 +1657,65 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
     padding: 16px 20px 20px; position: relative; z-index: 1;
     margin: 0 auto;
 }
-.home-eyebrow {
-    font-size: 11px; font-weight: 600; text-transform: uppercase;
-    letter-spacing: 0.14em; color: #3a86ff; margin-bottom: 10px;
-    display: inline-flex; align-items: center; gap: 8px;
-}
-.home-eyebrow::before, .home-eyebrow::after {
-    content: ""; display: inline-block; width: 22px; height: 1px;
-    background: rgba(58,134,255,0.4);
-}
 .home-greeting {
-    font-size: 32px; font-weight: 700; color: #f1f5f9;
-    letter-spacing: -0.8px; margin-bottom: 10px; line-height: 1.15;
+    font-size: 26px; font-weight: 700; color: #f1f5f9;
+    letter-spacing: -0.6px; margin-bottom: 4px; line-height: 1.15;
 }
-.home-role-badge {
-    display: inline-flex; align-items: center; padding: 4px 14px;
-    background: rgba(58,134,255,0.08); border: 1px solid rgba(58,134,255,0.14);
-    border-radius: 20px; font-size: 11.5px; color: #5d9aff;
-    font-weight: 600; margin-bottom: 20px; letter-spacing: 0.02em;
-}
-.role-dot {
-    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-    margin-right: 8px; flex-shrink: 0;
-}
+/* O cargo embaixo do "Olá": texto simples (core.js). */
+.home-role-badge { font-size: 12px; color: #707f96; margin-bottom: 22px; }
+
+/* ── Tela inicial: atalhos do cargo (admin.js) ── */
 .home-actions {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px; width: 100%; max-width: 760px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 10px; width: 100%; margin: 0 auto;
 }
-.home-action-card {
-    background: rgba(14,22,40,0.85);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: var(--radius);
-    padding: 20px 18px 16px; cursor: pointer;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
-    transition: border-color 0.2s ease, background 0.2s ease;
+.ini-atalho {
+    flex: 1 1 140px; max-width: 160px; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+    padding: 14px 14px 12px; text-align: left; text-decoration: none;
+    background: rgba(14,22,40,0.85); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px; color: #e2e8f0; font-size: 13px; font-weight: 600; line-height: 1.3;
+    transition: border-color 0.15s ease;
 }
-.home-action-card:hover {
-    border-color: color-mix(in srgb, var(--ac, #3a86ff) 45%, transparent);
-    background: rgba(20,30,52,0.9);
-}
-.hac-icon {
-    width: 40px; height: 40px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-}
-.hac-icon svg {
-    width: 20px; height: 20px; fill: none;
-    stroke: var(--ac, #3a86ff);
+.ini-atalho:hover { border-color: rgba(58,134,255,0.45); }
+.ini-atalho svg {
+    width: 18px; height: 18px; fill: none; stroke: #3a86ff;
     stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
 }
-.hac-body { width: 100%; text-align: left; }
-.hac-title { font-size: 14px; font-weight: 700; color: #e2e8f0; margin-bottom: 4px; }
-.hac-desc  { font-size: 12px; color: #8494a9; line-height: 1.45; }
-.hac-go {
-    font-size: 11px; font-weight: 700; color: var(--ac, #3a86ff);
-    letter-spacing: 0.03em; opacity: 0.6;
-    transition: opacity 0.15s, transform 0.15s;
+
+/* ── Tela inicial: resumo da quinzena (js/inicio.js) ── */
+#home-painel { width: 100%; text-align: left; }
+.ini-painel { margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+.ini-cab {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    font-size: 12px; color: #8494a9; margin-bottom: 10px;
 }
-.home-action-card:hover .hac-go { opacity: 1; transform: translateX(3px); }
-.hac-arrow { display: none; }
+.ini-cab b { color: #e2e8f0; font-weight: 600; font-size: 13px; }
+.ini-corpo { display: grid; grid-template-columns: 1fr 260px; gap: 36px; align-items: start; }
+.ini-corpo.ini-so-tabela { grid-template-columns: 1fr; }
+.ini-tab { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ini-tab th { text-align: right; font-weight: 500; color: #707f96; font-size: 11.5px; padding: 0 0 8px 12px; white-space: nowrap; }
+.ini-tab td { text-align: right; padding: 7px 0 7px 12px; color: #e2e8f0; border-top: 1px solid rgba(255,255,255,0.05); white-space: nowrap; }
+.ini-tab th:first-child, .ini-tab td:first-child { text-align: left; padding-left: 0; }
+.ini-tab td.ini-m { color: #8494a9; }
+.ini-tab tr.ini-total td { font-weight: 700; }
+.ini-rot { font-size: 11.5px; color: #707f96; margin-bottom: 8px; }
+.ini-barras { display: flex; align-items: flex-end; gap: 3px; height: 64px; }
+.ini-b { flex: 1; min-width: 2px; background: rgba(148,163,184,0.35); border-radius: 1px; }
+.ini-b.ini-pico-b { background: #3a86ff; }
+.ini-eixo { display: flex; justify-content: space-between; font-size: 10.5px; color: #707f96; margin-top: 4px; }
+.ini-pico { font-size: 12px; color: #8494a9; margin-top: 8px; }
+.ini-pico b { color: #e2e8f0; font-weight: 600; }
+.ini-rod { font-size: 11px; color: #707f96; margin-top: 14px; text-align: right; }
+@media (max-width: 760px) {
+    .ini-corpo { grid-template-columns: 1fr; gap: 20px; }
+    .ini-tab th, .ini-tab td { padding-left: 8px; }
+}
 
 #home-nf-status { margin-top: 10px; max-width: 760px; width: 100%; margin-left: auto; margin-right: auto; }
 
-/* ── Admin Home Dashboard ── */
-#home-admin-dash, #home-videira-dash {
+/* ── Tela inicial do ADM Videira ── */
+#home-videira-dash {
     margin-top: 18px; width: 100%; max-width: 760px;
     margin-left: auto; margin-right: auto;
 }
@@ -2009,8 +2005,9 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 .home-nf-widget-icon.pendente { background: rgba(251,146,60,0.14); }
 
 @media (max-width: 680px) {
-    .home-greeting { font-size: 26px; }
+    .home-greeting { font-size: 24px; }
     .home-actions  { gap: 6px; }
+    .ini-atalho    { flex: 0 0 calc(50% - 3px); max-width: none; }
     /* Respiro no fim da rolagem: a barra do navegador do celular sobe e desce por
        cima dos ultimos pixels, e sem isso o ultimo cartao fica grudado nela. */
     .home-container { padding-bottom: 28px; }
