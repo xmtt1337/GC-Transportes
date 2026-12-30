@@ -16,6 +16,9 @@
 // Observações: entrada e saída têm listas separadas (a antiga, sem tipo, é de entrada); cada aba
 // mostra a sua e lembra a sua marcada; Nova observação grava na lista da aba; Dar entrada da
 // conferência usa a lista de entrada.
+// Polo: cada polo tem a sua custódia; quem não tem polo (o servidor responde sem_polo, ou
+// precisa_polo nas regras) ganha a escolha do polo das telas da Shopee, e escolhido a tela abre
+// de novo. Resposta de erro sem sem_polo não abre a escolha.
 //
 // Dados de TESTE, inventados.
 
@@ -38,7 +41,7 @@ const ponte = `
     colfPeriodoLimites, colfPeriodoTexto,
     _cusAbrirRegra, _cusRegraAdicionar, _cusRegraTirar, _cusSalvarRegra, regraEdit: () => _cusRegraEdit,
     _cucTrocarTipo, _cupPareceCodigo, _cupDetectar, _cupCarregarAbas, _cupTrocarColuna, _cupTrocarLista,
-    _cupLinhasRelatorio, _cupBaixar,
+    _cupLinhasRelatorio, _cupBaixar, _cusCarregar, _cucCarregar, _cucComecar,
     estado: () => _cucEstado,
     setObs: (o) => { _cusObs = o; },
 };`;
@@ -62,7 +65,7 @@ function elementoFalso(id) {
 }
 
 // `respostas`: lista de { status, corpo } que o fetch devolve, na ordem.
-function carregar(respostas = [], { role = "user" } = {}) {
+function carregar(respostas = [], { role = "user", extra = {} } = {}) {
     const elementos = {};
     const pegar = id => (elementos[id] ||= elementoFalso(id));
     const modos = ["entrada", "saida", "estoque", "conferencia"].map(t => Object.assign(elementoFalso(), { dataset: { tipo: t } }));
@@ -103,6 +106,7 @@ function carregar(respostas = [], { role = "user" } = {}) {
             const status = r.status || 200;
             return Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(r.corpo) });
         },
+        ...extra,
     });
     contexto.globalThis = contexto;
     vm.runInContext(fonte + ponte, contexto, { filename: "custodia.js" });
@@ -791,4 +795,77 @@ test("coluna escolhida na lista confere de novo; sem coluna de código, avisa", 
     s.api._cupCarregarAbas([{ nome: "A", linhas: [["Nome"], ["Pessoa Teste"]] }], "outra.xlsx");
     assert.match(s.el("cup-area").innerHTML, /Não achei a coluna dos códigos com &quot;TX&quot; no começo ou no fim nesta planilha/);
     assert.strictEqual(s.chamadas.fetch.filter(c => c.url.endsWith("/custodia/planilha")).length, 2);
+});
+
+// ── Polo ──
+
+// A escolha do polo de mentira (a de verdade é js/shopee-polo.js): guarda o pedido.
+function comEscolhaDePolo() {
+    const polo = { perguntas: [], invalidou: 0 };
+    polo.extra = {
+        gcPoloPerguntar: (onEscolhido) => polo.perguntas.push(onEscolhido),
+        gcPoloInvalidar: () => { polo.invalidou++; },
+    };
+    return polo;
+}
+const SEM_POLO = { status: 409, corpo: { error: "Escolha o seu polo antes de usar a custódia.", sem_polo: true } };
+
+test("polo: bipe recusado por falta de polo abre a escolha; escolhido, a tela abre de novo", async () => {
+    const polo = comEscolhaDePolo();
+    const s = carregar([{ corpo: [{ id: 1, texto: "Devolução", tipo: "entrada" }] }, SEM_POLO], { extra: polo.extra });
+    s.api.abrirCustodia(null, "saida");
+    await espera(); await espera();
+    s.api._cusTrocarTipo("entrada");
+    s.api._cusEscolherObs(0);
+    s.api._cusRegistrar("TESTE0001");
+    await espera(); await espera();
+    assert.deepStrictEqual(s.chamadas.beeps, ["erro"]);
+    assert.match(s.el("cus-msg").innerHTML, /Escolha o seu polo antes de usar a custódia/);
+    assert.strictEqual(polo.perguntas.length, 1);
+    assert.strictEqual(polo.invalidou, 1, "o polo guardado na memória já não vale");
+
+    const antes = s.chamadas.fetch.length;
+    polo.perguntas[0]({ polo: "videira" });
+    await espera();
+    assert.ok(s.chamadas.fetch.slice(antes).some(c => c.url.endsWith("/custodia/observacoes")), "a tela abre de novo");
+    assert.strictEqual(s.modos[0].classList.contains("ativa"), true, "na mesma aba");
+});
+
+test("polo: lista, conferência, começar e planilha sem polo também abrem a escolha", async () => {
+    for (const [nome, rodar] of [
+        ["lista", (s) => s.api._cusCarregar()],
+        ["conferência", (s) => s.api._cucCarregar()],
+        ["começar", (s) => s.api._cucComecar()],
+    ]) {
+        const polo = comEscolhaDePolo();
+        const s = carregar([SEM_POLO], { extra: polo.extra });
+        rodar(s);
+        await espera(); await espera();
+        assert.strictEqual(polo.perguntas.length, 1, nome);
+        assert.deepStrictEqual(s.chamadas.alertas, [], `${nome}: a escolha no lugar do alerta`);
+    }
+});
+
+test("polo: o diretor sem polo é perguntado ao entrar (precisa_polo nas regras); erro comum não pergunta", async () => {
+    const polo = comEscolhaDePolo();
+    const d = carregar([{ corpo: [] }, { corpo: { entrada_contem: ["TX"], precisa_polo: true } }], { role: "diretor", extra: polo.extra });
+    d.api.abrirCustodia(null);
+    await espera(); await espera();
+    assert.strictEqual(polo.perguntas.length, 1);
+
+    const outro = comEscolhaDePolo();
+    const s = carregar([{ corpo: [{ id: 1, texto: "Devolução", tipo: "entrada" }] }, { status: 409, corpo: { error: "TESTE0001 já está em custódia." } }], { extra: outro.extra });
+    s.api.abrirCustodia(null);
+    await espera(); await espera();
+    s.api._cusEscolherObs(0);
+    s.api._cusRegistrar("TESTE0001");
+    await espera(); await espera();
+    assert.strictEqual(outro.perguntas.length, 0);
+});
+
+test("polo: sem a escolha carregada (outra tela), só mostra o erro", async () => {
+    const s = carregar([SEM_POLO]);
+    s.api._cusCarregar();
+    await espera(); await espera();
+    assert.deepStrictEqual(s.chamadas.alertas, []);
 });

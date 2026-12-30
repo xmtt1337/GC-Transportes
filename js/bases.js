@@ -209,13 +209,41 @@ function _xmBaseTecla(ev) {
     if (ev.key === "Escape") xmBaseFechar();
 }
 
+function _xmBaseToken() {
+    const como = typeof gcTokenComo === "function" ? gcTokenComo() : null;
+    return como || localStorage.getItem("token");
+}
+
 function _xmBaseListar(termo) {
     const itens = document.getElementById("xm-base-itens");
     if (itens && _xmBases) itens.innerHTML = xmBaseItensHtml(_xmBases, termo);
 }
 
-// Troca de base: mesma empresa grava a cidade e recarrega; outra empresa devolve um token
-// novo, que fica no lugar do de agora antes de recarregar.
+// Troca de cidade na mesma empresa: o polo fica no cadastro e vale na hora pra conta inteira, mas
+// as OUTRAS abas abertas seguiriam mostrando o polo antigo e gravando no novo (a Custódia, a
+// Shopee). O aviso no localStorage faz cada uma recarregar. Na conta de outra pessoa (entrar
+// como, js/entrar-como.js) não avisa nem escuta: o polo daquela aba é o da pessoa, não o do dev.
+const XM_BASE_AVISO = "xm_base_trocada";
+const _xmBaseNaContaDeOutro = () => typeof gcEstaComo === "function" && gcEstaComo();
+
+function xmBaseAvisarTroca() {
+    if (_xmBaseNaContaDeOutro()) return;
+    try { localStorage.setItem(XM_BASE_AVISO, String(Date.now())); } catch {}
+}
+
+function _xmBaseOutraAbaTrocou(e) {
+    if (!e || e.key !== XM_BASE_AVISO || !e.newValue || _xmBaseNaContaDeOutro()) return;
+    location.reload();
+}
+
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("storage", _xmBaseOutraAbaTrocou);
+}
+
+// Troca de base: mesma empresa grava a cidade, avisa as outras abas e recarrega; outra empresa
+// devolve um token novo, que fica no lugar do de agora antes de recarregar (as outras abas
+// percebem o token novo sozinhas, js/core.js). Na conta de outra pessoa o pedido vai com o token
+// dela: quem troca de cidade é ela.
 function xmBaseEscolher(indice) {
     const b = _xmBases && _xmBases.bases[indice];
     if (!b) return;
@@ -224,13 +252,17 @@ function xmBaseEscolher(indice) {
     if (itens) itens.innerHTML = `<div class="xm-base-msg">Abrindo ${_xmBaseEsc(xmBaseRotulo(b))}…</div>`;
     fetch(API + "/bases/entrar", {
         method: "POST",
-        headers: { "Authorization": "Bearer " + localStorage.getItem("token"), "Content-Type": "application/json" },
+        headers: { "Authorization": "Bearer " + _xmBaseToken(), "Content-Type": "application/json" },
         body: JSON.stringify({ empresa: b.empresa, cidade: b.cidade }),
     })
     .then(r => r.json().then(d => ({ ok: r.ok, d })))
     .then(({ ok, d }) => {
         if (!ok || !d.success) throw new Error(d.error || "Não consegui trocar de base.");
-        if (d.token) localStorage.setItem("token", d.token);
+        if (d.token) {
+            if (!_xmBaseNaContaDeOutro()) localStorage.setItem("token", d.token);
+        } else {
+            xmBaseAvisarTroca();
+        }
         location.reload();
     })
     .catch(err => {

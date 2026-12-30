@@ -58,7 +58,7 @@ function _cucCarregar() {
     return fetch(`${API}/custodia/conferencia`, { headers: { "Authorization": "Bearer " + token } })
     .then(r => r.json())
     .then(d => {
-        if (d && d.error) { _cucErroGeral(d.error); return; }
+        if (d && d.error) { _cucErroGeral(d.error); _cusPedirPoloSe(d); return; }
         _cucEstado = d;
         _cucRender();
     })
@@ -298,7 +298,7 @@ function _cucComecar() {
         headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
     }).then(r => r.json().then(d => ({ ok: r.ok, d })))
     .then(({ ok, d }) => {
-        if (!ok) { gcAlert(d.error || "Não foi possível começar a conferência."); return; }
+        if (!ok) { if (!_cusPedirPoloSe(d)) gcAlert(d.error || "Não foi possível começar a conferência."); return; }
         _cucEstado = d;
         _cucAba = "faltando";
         _cucRender();
@@ -391,6 +391,7 @@ function _cucRegistrar(codigoLido) {
             responder(d.error || "Não foi possível registrar.", "erro");
             // Outra pessoa finalizou ou descartou no meio: a tela volta pro começo.
             if (d.sem_conferencia) _cucCarregar();
+            _cusPedirPoloSe(d);
             return;
         }
         _cucAplicarBipe(d);

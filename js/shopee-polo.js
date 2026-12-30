@@ -84,6 +84,8 @@ function gcPoloTrocar(chave, onErro) {
             }).then(r => r.json().then(d => ({ ok: r.ok, d })))
             .then(({ ok, d }) => {
                 if (!ok) { if (onErro) onErro(d.error || "Não foi possível trocar."); return; }
+                // As outras abas recarregam também (js/bases.js): seguiriam no polo antigo.
+                if (typeof xmBaseAvisarTroca === "function") xmBaseAvisarTroca();
                 window.location.reload();
             })
             .catch(() => { if (onErro) onErro("Erro de conexão. Tente de novo."); });
@@ -104,7 +106,7 @@ function gcPoloPerguntar(onEscolhido) {
     overlay.innerHTML = `
         <div style="${_gcCardStyle}">
             <div style="${_gcTitleStyle}">Qual é o seu polo?</div>
-            <div style="${_gcMsgStyle}">Escolha a base em que você trabalha. Ela fica salva no seu cadastro e passa a valer em tudo da Shopee — ${_gcPoloPodeTrocar() ? "dá pra trocar depois pelo seu perfil." : "se errar, só um administrador consegue trocar."}</div>
+            <div style="${_gcMsgStyle}">Escolha a base em que você trabalha. Ela fica salva no seu cadastro e decide o que você vê e onde fica o que você registra (Shopee, Custódia) — ${_gcPoloPodeTrocar() ? "dá pra trocar depois pelo seu perfil." : "se errar, só um administrador consegue trocar."}</div>
             <div class="shr-escolha-opcoes">
                 ${SHOPEE_POLOS.map(p => `
                     <button type="button" class="shr-escolha-btn" data-polo="${p.chave}">

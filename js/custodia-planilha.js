@@ -225,7 +225,7 @@ function _cupConferir() {
         body: JSON.stringify({ codigos })
     }).then(r => r.json().then(d => ({ ok: r.ok, d })))
     .then(({ ok, d }) => {
-        if (!ok) return _cupRenderInicio(d.error || "Não foi possível conferir.");
+        if (!ok) { _cusPedirPoloSe(d); return _cupRenderInicio(d.error || "Não foi possível conferir."); }
         _cupResultado = d;
         _cupRenderResultado();
     })

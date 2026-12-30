@@ -7,7 +7,9 @@
  * todo mundo (quem troca abre a lista pelo nome); quem não troca não ganha setinha nem lista;
  * a barra fechando fecha a lista; a busca ignora acento; o
  * clique acha a base certa mesmo com a lista filtrada; a troca guarda o token novo antes de
- * recarregar; e o seletor de cargo não oferece o que a pessoa não pode dar (dev só pro dev,
+ * recarregar; a troca de cidade avisa as outras abas (que recarregam: seguiriam no polo antigo),
+ * menos na conta de outra pessoa (entrar como), onde o pedido vai com o token dela; e o seletor
+ * de cargo não oferece o que a pessoa não pode dar (dev só pro dev,
  * diretor só pro topo). Ver todas as bases é do cargo dev: não há mais o que liberar.
  * Empresas e pessoas inventadas.
  */
@@ -277,4 +279,52 @@ test("Usuários: ao abrir os modais, os cargos que a pessoa não dá somem do se
     ctx._gcCargosNoSeletor("ngc-role");
     const escondidas = opcoes.filter(o => o.hidden && o.disabled).map(o => o.value);
     assert.deepStrictEqual(escondidas, ["dev"]);
+});
+
+test("trocar de cidade avisa as outras abas; a aba que recebe o aviso recarrega", async () => {
+    const ouvintes = {};
+    const { ctx } = carregar({
+        fetch: async () => ({ ok: true, json: async () => ({ success: true, recarregar: true }) }),
+        addEventListener: (ev, fn) => { ouvintes[ev] = fn; },
+        Date: { now: () => 1234 },
+    });
+    vm.runInContext(`_xmBases = ${JSON.stringify({ atual: ATUAL, bases: BASES })}`, ctx);
+    ctx.xmBaseEscolher(1);
+    await new Promise((r) => setImmediate(r));
+    assert.strictEqual(ctx.localStorage.dados.xm_base_trocada, "1234");
+    assert.strictEqual(ctx.location.recarregou, 1);
+
+    assert.strictEqual(typeof ouvintes.storage, "function", "escuta o aviso das outras abas");
+    ouvintes.storage({ key: "token", newValue: "x" });
+    ouvintes.storage({ key: "xm_base_trocada", newValue: null });
+    assert.strictEqual(ctx.location.recarregou, 1, "outra chave, ou aviso apagado, não recarrega");
+    ouvintes.storage({ key: "xm_base_trocada", newValue: "5678" });
+    assert.strictEqual(ctx.location.recarregou, 2);
+});
+
+test("trocar de empresa não usa o aviso: o token novo já avisa as outras abas", async () => {
+    const { ctx } = carregar({
+        fetch: async () => ({ ok: true, json: async () => ({ success: true, token: "token-novo" }) }),
+    });
+    vm.runInContext(`_xmBases = ${JSON.stringify({ atual: ATUAL, bases: BASES })}`, ctx);
+    ctx.xmBaseEscolher(2);
+    await new Promise((r) => setImmediate(r));
+    assert.strictEqual(ctx.localStorage.dados.xm_base_trocada, undefined);
+});
+
+test("na conta de outra pessoa: a troca vai com o token dela, sem aviso, e o aviso de fora não recarrega", async () => {
+    const pedidos = [];
+    const { ctx } = carregar({
+        fetch: async (url, op) => { pedidos.push(op); return { ok: true, json: async () => ({ success: true, recarregar: true }) }; },
+        gcEstaComo: () => true,
+        gcTokenComo: () => "token-da-pessoa",
+    });
+    vm.runInContext(`_xmBases = ${JSON.stringify({ atual: ATUAL, bases: BASES })}`, ctx);
+    ctx.xmBaseEscolher(1);
+    await new Promise((r) => setImmediate(r));
+    assert.strictEqual(pedidos[0].headers.Authorization, "Bearer token-da-pessoa");
+    assert.strictEqual(ctx.localStorage.dados.xm_base_trocada, undefined, "o polo do dev não mudou");
+    assert.strictEqual(ctx.location.recarregou, 1, "a própria aba recarrega");
+    ctx._xmBaseOutraAbaTrocou({ key: "xm_base_trocada", newValue: "1" });
+    assert.strictEqual(ctx.location.recarregou, 1, "o dev trocou de cidade na aba dele: esta segue na pessoa");
 });

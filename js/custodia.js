@@ -34,6 +34,18 @@ function _cusEhTopo() {
 }
 function _cusPodeCriarObs() { return _cusEhTopo(); }
 
+// Cada polo tem a sua custódia. Na empresa que divide por polo, quem não tem polo escolhe antes
+// de usar: o que ele bipasse ficaria num "sem polo" que nenhum colega vê. O servidor recusa com
+// sem_polo (e /custodia/regras avisa com precisa_polo); aqui abre a mesma escolha das telas da
+// Shopee (js/shopee-polo.js), que fica no cadastro. Escolhido, a tela abre de novo, já no polo.
+function _cusPedirPoloSe(d) {
+    if (!d || !(d.sem_polo || d.precisa_polo)) return false;
+    if (typeof gcPoloPerguntar !== "function") return false;
+    if (typeof gcPoloInvalidar === "function") gcPoloInvalidar();
+    gcPoloPerguntar(() => abrirCustodia(null, _cusTipo));
+    return true;
+}
+
 function abrirCustodia(event, modo) {
     if (event) event.preventDefault();
     _cusAba    = "estoque";
@@ -174,7 +186,7 @@ function _cusCarregarRegra() {
     if (!_cusEhTopo()) return;
     fetch(`${API}/custodia/regras`, { headers: { "Authorization": "Bearer " + token } })
     .then(r => r.json())
-    .then(d => { _cusRegra = Array.isArray(d && d.entrada_contem) ? d.entrada_contem : []; _cusPintarRegra(); })
+    .then(d => { _cusRegra = Array.isArray(d && d.entrada_contem) ? d.entrada_contem : []; _cusPintarRegra(); _cusPedirPoloSe(d); })
     .catch(() => {});
 }
 
@@ -285,7 +297,7 @@ function _cusRegistrar(codigoLido) {
         body: JSON.stringify({ codigo, tipo, observacao: obs })
     }).then(r => r.json().then(d => ({ ok: r.ok, d })))
     .then(({ ok, d }) => {
-        if (!ok) return _cusResposta(d.error || "Não foi possível registrar.", "erro", codigo);
+        if (!ok) { _cusPedirPoloSe(d); return _cusResposta(d.error || "Não foi possível registrar.", "erro", codigo); }
         const m = d.movimento || {};
         _cusResposta(`${codigo} ${m.tipo === "entrada" ? "entrou na" : "saiu da"} custódia${obs ? " · " + obs : ""}`, "ok", codigo);
         // A observação NÃO se limpa: quem está recebendo uma leva de devolução bipa vinte
@@ -340,7 +352,7 @@ function _cusCarregar(silencioso) {
     fetch(`${API}/custodia`, { headers: { "Authorization": "Bearer " + token } })
     .then(r => r.json())
     .then(d => {
-        if (d && d.error) { skFim(empty, d.error); return; }
+        if (d && d.error) { skFim(empty, d.error); _cusPedirPoloSe(d); return; }
         _cusDados = d;
         _cusCarregou = true;
         empty.style.display = "none";
@@ -596,7 +608,7 @@ function _cusConfirmarExcluir() {
         body: JSON.stringify({ codigo, motivo })
     }).then(r => r.json().then(d => ({ ok: r.ok, d })))
     .then(({ ok, d }) => {
-        if (!ok) { botao.disabled = false; erro.textContent = d.error || "Não foi possível excluir."; return; }
+        if (!ok) { botao.disabled = false; erro.textContent = d.error || "Não foi possível excluir."; _cusPedirPoloSe(d); return; }
         _fecharModal("modal-cus-excluir");
         _cusExcluindo = null;
         _cusCarregar(true);
