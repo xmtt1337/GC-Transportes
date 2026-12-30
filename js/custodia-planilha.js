@@ -5,8 +5,9 @@
 // A planilha é lida aqui no navegador. A coluna dos códigos é achada sozinha: é a que tem os
 // códigos com o texto da regra da empresa no começo ou no fim (custodia.entrada_contem; na GC,
 // "TX"). Se errar, a pessoa escolhe outra coluna na lista. Só os códigos vão pro servidor
-// (POST /custodia/planilha), que devolve o que está guardado e o que houve com os outros.
-// O relatório baixado leva as linhas da planilha como vieram, mais as colunas da custódia.
+// (POST /custodia/planilha), que devolve o que está guardado, o que já saiu (com o motivo da
+// saída) e o que houve com os outros. O relatório baixado leva as linhas da planilha como
+// vieram, mais as colunas da custódia, uma aba pra cada lista.
 
 let _cupAbas = [];          // [{ nome, linhas: [[célula, ...], ...] }] da planilha subida
 let _cupArquivoNome = "";
@@ -19,10 +20,42 @@ let _cupBusca = "";
 let _cupRegra = null;       // textos da regra da empresa (null = ainda não veio)
 let _cupRegraPedido = null; // a promessa do pedido da regra (um só por visita)
 
+// Uma lista pra cada situação, que somam a planilha inteira. "Fora" é o que nem está guardado
+// nem saiu: nunca deu entrada, ou foi excluído (com o motivo da exclusão).
 const _CUP_LISTAS = [
     { chave: "em_custodia", rotulo: "Em custódia" },
+    { chave: "saiu",        rotulo: "Já saíram" },
     { chave: "fora",        rotulo: "Fora da custódia" },
 ];
+
+// Cabeçalho e células de cada lista (a tela e o relatório usam as mesmas colunas).
+const _CUP_COLUNAS = {
+    em_custodia: [
+        { rotulo: "Observação",   valor: l => l.observacao },
+        { rotulo: "Guardado por", valor: l => l.guardado_por },
+        { rotulo: "Entrou em",    valor: l => l.entrou_em, classe: "cus-quando" },
+    ],
+    saiu: [
+        { rotulo: "Motivo da saída", valor: l => l.motivo },
+        { rotulo: "Saiu por",        valor: l => l.saiu_por },
+        { rotulo: "Saiu em",         valor: l => l.saiu_em, classe: "cus-quando" },
+    ],
+    fora: [
+        { rotulo: "Situação", valor: l => _cucSituacao(l) },
+        { rotulo: "Motivo",   valor: l => l.motivo },
+    ],
+};
+const _CUP_VAZIO = {
+    em_custodia: "Nenhum código da planilha está em custódia.",
+    saiu: "Nenhum código da planilha saiu da custódia.",
+    fora: "Todos os códigos da planilha estão ou já estiveram na custódia.",
+};
+// Nome da aba no relatório e o título das colunas da custódia lá dentro.
+const _CUP_RELATORIO = {
+    em_custodia: { aba: "Em custódia",      colunas: ["Observação da custódia", "Guardado por", "Entrou em"] },
+    saiu:        { aba: "Já saíram",        colunas: ["Motivo da saída", "Saiu por", "Saiu em"] },
+    fora:        { aba: "Fora da custódia", colunas: ["Situação na custódia", "Motivo"] },
+};
 
 function _cupArea() { return document.getElementById("cup-area"); }
 
@@ -226,6 +259,7 @@ function _cupRenderResultado() {
         <div class="pv-kpis cus-kpis">
             ${kpi("Na planilha", t.planilha || 0)}
             ${kpi("Em custódia", t.em_custodia || 0)}
+            ${kpi("Já saíram", t.saiu || 0)}
             ${kpi("Fora da custódia", t.fora || 0)}
         </div>
         <div class="cus-barra">
@@ -259,31 +293,23 @@ function _cupPintarLista() {
         `<button type="button" class="filtro-tab${_cupLista === a.chave ? " active" : ""}" onclick="_cupTrocarLista('${a.chave}')">${
             a.rotulo}<span class="cus-conta">${(r[a.chave] || []).length}</span></button>`).join("");
 
-    const dentro = _cupLista === "em_custodia";
-    document.getElementById("cup-thead").innerHTML = dentro
-        ? `<tr><th>Código</th><th>Observação</th><th>Guardado por</th><th>Entrou em</th></tr>`
-        : `<tr><th>Código</th><th>Situação</th></tr>`;
+    const cols = _CUP_COLUNAS[_cupLista];
+    document.getElementById("cup-thead").innerHTML =
+        `<tr><th>Código</th>${cols.map(c => `<th>${c.rotulo}</th>`).join("")}</tr>`;
 
     const bruto = r[_cupLista] || [];
     const lista = _cupBusca ? bruto.filter(l => String(l.codigo || "").includes(_cupBusca)) : bruto;
-    const colunas = dentro ? 4 : 2;
+    const colunas = cols.length + 1;
     if (!lista.length) {
         document.getElementById("cup-tbody").innerHTML = `<tr><td colspan="${colunas}" class="cus-vazio">${
-            _cupBusca ? "Nenhum código com essa busca."
-            : dentro ? "Nenhum código da planilha está em custódia." : "Todos os códigos da planilha estão em custódia."}</td></tr>`;
+            _cupBusca ? "Nenhum código com essa busca." : _CUP_VAZIO[_cupLista]}</td></tr>`;
         return;
     }
     const mostrar = lista.slice(0, 300);
-    document.getElementById("cup-tbody").innerHTML = mostrar.map(l => dentro ? `
+    document.getElementById("cup-tbody").innerHTML = mostrar.map(l => `
         <tr>
             ${_cusTdCodigo(l.codigo)}
-            ${_cusTdTexto("Observação", l.observacao)}
-            ${_cusTdTexto("Guardado por", l.guardado_por)}
-            ${_cusTdTexto("Entrou em", l.entrou_em, "cus-quando")}
-        </tr>` : `
-        <tr>
-            ${_cusTdCodigo(l.codigo)}
-            ${_cusTdTexto("Situação", _cucSituacao(l))}
+            ${cols.map(c => _cusTdTexto(c.rotulo, c.valor(l), c.classe)).join("")}
         </tr>`).join("") + (lista.length > mostrar.length
         ? `<tr><td colspan="${colunas}" class="cus-vazio">+ ${lista.length - mostrar.length} não mostrados — o relatório baixado tem todos</td></tr>`
         : "");
@@ -291,35 +317,38 @@ function _cupPintarLista() {
 
 // ── Relatório ──
 /**
- * As duas abas do relatório: as linhas da planilha como vieram (todas as colunas), mais as
- * colunas da custódia no fim. Linha repetida da planilha sai repetida.
- * @return {{emCustodia: Array[], fora: Array[]}} linhas prontas pra aoa_to_sheet, título primeiro
+ * As abas do relatório, uma por lista: as linhas da planilha como vieram (todas as colunas),
+ * mais as colunas da custódia no fim. Linha repetida da planilha sai repetida.
+ * @return {{em_custodia: Array[], saiu: Array[], fora: Array[]}} linhas pra aoa_to_sheet, título primeiro
  */
 function _cupLinhasRelatorio() {
     const r = _cupResultado || {};
     const aba = _cupAbas[_cupAba];
     const titulos = _cupTitulos(aba, _cupCabecalho);
     const largura = titulos.length;
-    const dentro = new Map((r.em_custodia || []).map(l => [l.codigo, l]));
-    const fora = new Map((r.fora || []).map(l => [l.codigo, l]));
-    const emCustodia = [[...titulos, "Observação da custódia", "Guardado por", "Entrou em"]];
-    const foraLinhas = [[...titulos, "Situação na custódia"]];
-    for (const { linha, codigo } of _cupLinhasComCodigo(aba.linhas, _cupColuna, _cupCabecalho, _cupRegra || [])) {
-        const base = Array.from({ length: largura }, (_, i) => linha[i] == null ? "" : linha[i]);
-        const g = dentro.get(codigo);
-        if (g) { emCustodia.push([...base, g.observacao || "", g.guardado_por || "", g.entrou_em || ""]); continue; }
-        const f = fora.get(codigo);
-        if (f) foraLinhas.push([...base, _cucSituacao(f)]);
+    const onde = new Map();   // código → [lista, linha do servidor]
+    const saida = {};
+    for (const { chave } of _CUP_LISTAS) {
+        (r[chave] || []).forEach(l => onde.set(l.codigo, [chave, l]));
+        saida[chave] = [[...titulos, ..._CUP_RELATORIO[chave].colunas]];
     }
-    return { emCustodia, fora: foraLinhas };
+    for (const { linha, codigo } of _cupLinhasComCodigo(aba.linhas, _cupColuna, _cupCabecalho, _cupRegra || [])) {
+        const achado = onde.get(codigo);
+        if (!achado) continue;
+        const [chave, l] = achado;
+        const base = Array.from({ length: largura }, (_, i) => linha[i] == null ? "" : linha[i]);
+        saida[chave].push([...base, ..._CUP_COLUNAS[chave].map(c => c.valor(l) || "")]);
+    }
+    return saida;
 }
 
 function _cupBaixar() {
     if (!_cupResultado) return;
-    const { emCustodia, fora } = _cupLinhasRelatorio();
+    const linhas = _cupLinhasRelatorio();
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(emCustodia), "Em custódia");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(fora), "Fora da custódia");
+    for (const { chave } of _CUP_LISTAS) {
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(linhas[chave]), _CUP_RELATORIO[chave].aba);
+    }
     const base = String(_cupArquivoNome || "planilha").replace(/\.[^.]+$/, "").replace(/[\\/:*?"<>|]/g, "");
     XLSX.writeFile(wb, `Custodia_${base}_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }

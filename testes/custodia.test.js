@@ -11,7 +11,8 @@
 // "Excluído" aparece em Movimentos com o motivo. Código fora da regra da empresa (a GC exige
 // "TX") é recusado pelo servidor com apito de erro; só o diretor vê e muda a regra.
 // Conferência por planilha: acha a coluna dos códigos pela regra (TX no começo ou no fim),
-// manda só os códigos, mostra em custódia e fora, e o relatório leva as linhas da planilha.
+// manda só os códigos, mostra em custódia, já saíram (com o motivo) e fora, e o relatório leva
+// as linhas da planilha.
 //
 // Dados de TESTE, inventados.
 
@@ -635,11 +636,9 @@ async function abrirPlanilha(extra = []) {
 
 const RESPOSTA_PLANILHA = {
     em_custodia: [{ codigo: "TX0001BR", observacao: "Devolução", guardado_por: "Pessoa A", entrou_em: "29/12/2026, 10:00:00" }],
-    fora: [
-        { codigo: "BR0002TX", situacao: "saiu", saiu_em: "28/12/2026, 17:00:00", saiu_por: "Pessoa B" },
-        { codigo: "TX0003BR", situacao: "nunca_entrou", saiu_em: null, saiu_por: null },
-    ],
-    totais: { planilha: 3, em_custodia: 1, fora: 2 },
+    saiu: [{ codigo: "BR0002TX", motivo: "Retirado pelo cliente", saiu_por: "Pessoa B", saiu_em: "28/12/2026, 17:00:00" }],
+    fora: [{ codigo: "TX0003BR", situacao: "nunca_entrou", saiu_em: null, saiu_por: null, motivo: null }],
+    totais: { planilha: 3, em_custodia: 1, saiu: 1, fora: 1 },
 };
 
 test("Por planilha: troca a área, manda só os códigos e mostra em custódia e fora", async () => {
@@ -659,11 +658,16 @@ test("Por planilha: troca a área, manda só os códigos e mostra em custódia e
     assert.match(html, /<option value="2" selected>Rastreio \(coluna C\)<\/option>/);
     assert.match(html, /Na planilha<\/span><span class="pv-kpi-val">3</);
     assert.match(s.el("cup-tbody").innerHTML, /TX0001BR[\s\S]*Devolução[\s\S]*Pessoa A/);
-    assert.match(s.el("cup-abas").innerHTML, /Fora da custódia<span class="cus-conta">2<\/span>/);
+    assert.match(s.el("cup-abas").innerHTML, /Já saíram<span class="cus-conta">1<\/span>/);
+    assert.match(s.el("cup-abas").innerHTML, /Fora da custódia<span class="cus-conta">1<\/span>/);
+    assert.match(html, /Já saíram<\/span><span class="pv-kpi-val">1</);
+
+    s.api._cupTrocarLista("saiu");
+    assert.match(s.el("cup-thead").innerHTML, /<th>Código<\/th><th>Motivo da saída<\/th><th>Saiu por<\/th><th>Saiu em<\/th>/);
+    assert.match(s.el("cup-tbody").innerHTML, /BR0002TX[\s\S]*Retirado pelo cliente[\s\S]*Pessoa B[\s\S]*28\/12\/2026, 17:00:00/);
 
     s.api._cupTrocarLista("fora");
-    assert.match(s.el("cup-tbody").innerHTML, /Saiu em 28\/12\/2026, 17:00:00 · Pessoa B/);
-    assert.match(s.el("cup-tbody").innerHTML, /Nunca deu entrada/);
+    assert.match(s.el("cup-tbody").innerHTML, /TX0003BR[\s\S]*Nunca deu entrada/);
 
     // Voltar pro Bipando não perde a planilha.
     s.api._cucTrocarTipo("bipe");
@@ -678,15 +682,20 @@ test("relatório: linhas da planilha como vieram, mais as colunas da custódia",
     assert.strictEqual(s.planilhas.length, 1);
     const { nome, abas } = s.planilhas[0];
     assert.match(nome, /^Custodia_pedidos_\d{4}-\d{2}-\d{2}\.xlsx$/);
-    assert.deepStrictEqual(abas.map(a => a.nome), ["Em custódia", "Fora da custódia"]);
+    assert.deepStrictEqual(abas.map(a => a.nome), ["Em custódia", "Já saíram", "Fora da custódia"]);
     const dentro = JSON.parse(JSON.stringify(abas[0].linhas));
     assert.deepStrictEqual(dentro[0], ["Pedido", "Cliente", "Rastreio", "Obs", "Observação da custódia", "Guardado por", "Entrou em"]);
     assert.deepStrictEqual(dentro.slice(1), [
         ["1001", "Loja Teste", "TX0001BR", "TEXTO", "Devolução", "Pessoa A", "29/12/2026, 10:00:00"],
         ["1001", "Loja Teste", "TX0001BR", "repetida", "Devolução", "Pessoa A", "29/12/2026, 10:00:00"],
     ]);
-    const fora = JSON.parse(JSON.stringify(abas[1].linhas));
-    assert.deepStrictEqual(fora.map(l => l[4]), ["Situação na custódia", "Saiu em 28/12/2026, 17:00:00 · Pessoa B", "Nunca deu entrada"]);
+    const saiu = JSON.parse(JSON.stringify(abas[1].linhas));
+    assert.deepStrictEqual(saiu, [
+        ["Pedido", "Cliente", "Rastreio", "Obs", "Motivo da saída", "Saiu por", "Saiu em"],
+        ["1002", "Loja Teste", "br0002tx", "", "Retirado pelo cliente", "Pessoa B", "28/12/2026, 17:00:00"],
+    ]);
+    const fora = JSON.parse(JSON.stringify(abas[2].linhas));
+    assert.deepStrictEqual(fora.map(l => l.slice(4)), [["Situação na custódia", "Motivo"], ["Nunca deu entrada", ""]]);
 });
 
 test("coluna escolhida na lista confere de novo; sem coluna de código, avisa", async () => {
