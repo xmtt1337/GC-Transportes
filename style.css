@@ -10,15 +10,19 @@
        principal; esta aqui reforca e acerta os controles nativos. */
     color-scheme: dark;
 
-    --bg:        #0b0f18;
-    --surface:   #0f1520;
-    --surface-2: #131b28;
-    --border:    rgba(255,255,255,0.06);
-    --border-blue: rgba(58,134,255,0.18);
-    --blue:      #3a86ff;
-    --text:      #e2e8f0;
-    --text-muted:#8494a9;
-    --text-dim:  #707f96;
+    /* Paleta Grafite (30/12/2026, "o azul deixa muito colorido, parecendo IA"): cinza
+       neutro no lugar do azul-marinho; o azul fica só em botão de texto, foco e na
+       barrinha da seleção. Os nomes antigos ficam (--border-blue virou o cinza de borda
+       no mouse) pra não mexer em quem usa. */
+    --bg:        #0d1117;
+    --surface:   #161b22;
+    --surface-2: #1c2128;
+    --border:    #21262d;
+    --border-blue: #484f58;
+    --blue:      #4493f8;
+    --text:      #e6edf3;
+    --text-muted:#8b949e;
+    --text-dim:  #7d8590;
     --radius:    14px;
     --radius-sm: 10px;
 }
@@ -27,25 +31,25 @@
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(58,134,255,0.18); border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(58,134,255,0.35); }
+::-webkit-scrollbar-thumb { background: #30363d; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #484f58; }
 
+/* Fundo liso (era um degradê azulado). */
 body {
     display: flex;
     height: 100vh;
     overflow: hidden;
-    background: radial-gradient(ellipse at 15% 10%, #0e1829 0%, #0b0f18 55%);
+    background: var(--bg);
     color: var(--text);
 }
 
 /* ===== SIDEBAR ===== */
 .sidebar {
     width: 58px; min-width: 58px;
-    background: #080c13;
+    background: #010409;
     color: #fff;
     display: flex; flex-direction: column;
     border-right: 1px solid var(--border);
-    box-shadow: 4px 0 24px rgba(0,0,0,0.4);
     overflow: hidden;
     transition: width 0.32s cubic-bezier(0.4,0,0.2,1), min-width 0.32s cubic-bezier(0.4,0,0.2,1);
     z-index: 10;
@@ -78,8 +82,8 @@ body {
 .menu { flex: 1; padding: 6px 0; list-style: none; overflow-y: auto; overflow-x: hidden; }
 .menu::-webkit-scrollbar { width: 3px; }
 .menu::-webkit-scrollbar-track { background: transparent; }
-.menu::-webkit-scrollbar-thumb { background: rgba(58,134,255,0.2); border-radius: 99px; }
-.menu::-webkit-scrollbar-thumb:hover { background: rgba(58,134,255,0.4); }
+.menu::-webkit-scrollbar-thumb { background: #30363d; border-radius: 99px; }
+.menu::-webkit-scrollbar-thumb:hover { background: #484f58; }
 
 .menu-icon {
     width: 24px; height: 24px; flex-shrink: 0;
@@ -88,20 +92,20 @@ body {
 }
 
 .menu-item {
-    padding: 13px 0; cursor: pointer; color: #7a8599;
+    padding: 13px 0; cursor: pointer; color: #c9d1d9;
     display: flex; align-items: center; justify-content: center; gap: 0;
     transition: background 0.2s, color 0.2s;
     margin: 3px 0;
     white-space: nowrap; position: relative;
 }
-/* Área aberta e tela atual: faixa azul de ponta a ponta, canto reto, com a barrinha à
-   esquerda (a mesma da barra recolhida). Sem cartão arredondado. */
+/* Área aberta e tela atual: faixa cinza de ponta a ponta, canto reto, com a barrinha azul à
+   esquerda (a mesma da barra recolhida). Sem cartão arredondado; o texto fica claro, não azul. */
 .sidebar.expanded .menu-item { padding: 11px 18px; justify-content: flex-start; gap: 13px; }
-.menu-item:hover  { background: rgba(58,134,255,0.08); color: #fff; }
-.menu-item.active { color: #fff; box-shadow: inset 3px 0 0 #3a86ff; }
-.sidebar.expanded .menu-item.active { color: #7cb4ff; background: rgba(58,134,255,0.12); }
+.menu-item:hover  { background: #161b22; color: #e6edf3; }
+.menu-item.active { color: #e6edf3; box-shadow: inset 2px 0 0 #4493f8; }
+.sidebar.expanded .menu-item.active { color: #e6edf3; background: #161b22; }
 /* Aberto só pra olhar: fica claro, sem a faixa (essa é do caminho da tela atual). */
-.sidebar.expanded .menu-item.open:not(.active) { color: #e2e8f0; }
+.sidebar.expanded .menu-item.open:not(.active) { color: #e6edf3; }
 .sidebar.expanded .menu-item.active .label { font-weight: 600; }
 
 .menu-item .label {
@@ -125,10 +129,10 @@ body {
 
 .menu-tooltip {
     position: absolute; left: calc(100% + 14px); top: 50%; transform: translateY(-50%);
-    background: #1b263b; color: #f1f5f9; padding: 6px 12px; border-radius: 8px;
+    background: #161b22; color: #e6edf3; padding: 6px 12px; border-radius: 2px;
     font-size: 13px; font-weight: 500; white-space: nowrap;
     pointer-events: none; opacity: 0; transition: opacity 0.15s ease;
-    border: 1px solid rgba(58,134,255,0.2); box-shadow: 0 4px 14px rgba(0,0,0,0.45); z-index: 200;
+    border: 1px solid #30363d; box-shadow: 0 4px 14px rgba(0,0,0,0.45); z-index: 200;
 }
 .menu-item:hover .menu-tooltip { opacity: 1; }
 .sidebar.expanded .menu-item .menu-tooltip { display: none; }
@@ -148,14 +152,14 @@ body {
 .submenu a {
     display: flex; align-items: center; gap: 10px;
     padding: 10px 14px 10px 55px; font-size: 13.5px; font-weight: 500;
-    color: #8b9ab0; text-decoration: none; margin: 1px 0; line-height: 1.3;
+    color: #8b949e; text-decoration: none; margin: 1px 0; line-height: 1.3;
     transition: background 0.18s, color 0.18s;
 }
-/* Passar o mouse é cinza; azul fica só pro caminho da tela atual. */
-.submenu a:hover  { background: rgba(255,255,255,0.04); color: #e2e8f0; }
+/* Passar o mouse é cinza; a barrinha azul fica só pro caminho da tela atual. */
+.submenu a:hover  { background: #161b22; color: #e6edf3; }
 .submenu a.active {
-    color: #7cb4ff; font-weight: 600;
-    background: rgba(58,134,255,0.12); box-shadow: inset 2px 0 0 #3a86ff;
+    color: #e6edf3; font-weight: 600;
+    background: #161b22; box-shadow: inset 2px 0 0 #4493f8;
 }
 
 /* ── Shopee ──
@@ -181,29 +185,30 @@ body {
     user-select: none; -webkit-tap-highlight-color: transparent;
     height: 32px; padding: 0 5px; border-radius: 8px;
     display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 3px;
-    transition: color 0.2s; color: #7a8599;
+    transition: color 0.2s; color: #8b949e;
 }
-.hamburger-btn:hover { color: #fff; }
+.hamburger-btn:hover { color: #e6edf3; }
 .hamburger-btn .chevron-icon { transition: transform 0.32s cubic-bezier(0.4,0,0.2,1); }
 /* No computador a seta mostra se está fixa (aberta só pelo mouse, segue apontando pra
    fora: o clique fixa). No celular, segue o abre/fecha. */
-body.sidebar-fixa .hamburger-btn { color: #7cb4ff; }
+body.sidebar-fixa .hamburger-btn { color: #4493f8; }
 body.sidebar-fixa .hamburger-btn .chevron-icon { transform: rotate(180deg); }
 
 /* ===== CONTENT ===== */
 .content { flex: 1; display: flex; flex-direction: column; padding: 20px; min-width: 0; overflow: hidden; }
 
+/* Barra de cima reta (Grafite, 30/12/2026): de ponta a ponta do conteúdo (a margem negativa
+   come o padding do .content), só com o fio embaixo. Era um cartão arredondado com sombra e
+   desfoque. Com a faixa do "Entrar na conta" em cima, ela não sobe por cima da faixa. */
 .topbar {
     height: 56px; display: flex; align-items: center; justify-content: space-between;
-    background: rgba(8,12,19,0.75);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border-radius: var(--radius); padding: 0 20px;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.35);
-    font-weight: 500; margin-bottom: 20px;
-    border: 1px solid var(--border); flex-shrink: 0;
+    margin: -20px -20px 16px; padding: 0 24px;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    font-weight: 500; flex-shrink: 0;
 }
+.gc-como-faixa + .topbar { margin-top: 0; }
 .topbar-left { display: flex; align-items: center; gap: 12px; }
-.topbar h1 { font-size: 16px; font-weight: 600; color: #e2e8f0; letter-spacing: -0.2px; }
+.topbar h1 { font-size: 16px; font-weight: 600; color: #e6edf3; letter-spacing: -0.2px; }
 .topbar h1:empty { display: none; }
 
 /* ── Seletor de base (empresa · cidade), no alto da barra lateral. js/bases.js ── */
@@ -213,15 +218,15 @@ body.sidebar-fixa .hamburger-btn .chevron-icon { transform: rotate(180deg); }
 .xm-base[hidden] { display: none; }
 .xm-base-logo, .xm-base-botao {
     display: flex; align-items: center; height: 48px; min-width: 0;
-    background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm);
-    color: #e2e8f0; font: inherit; text-align: left; cursor: pointer;
+    background: transparent; border: 1px solid transparent; border-radius: 2px;
+    color: #e6edf3; font: inherit; text-align: left; cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
 }
 .xm-base-logo { flex-shrink: 0; width: 48px; padding: 0; justify-content: center; }
 .xm-base-botao { flex: 1; gap: 10px; padding: 0 8px; }
 .xm-base-trocar { padding-left: 6px; }
 .xm-base-logo:hover, .xm-base-botao:hover, .xm-base.aberta .xm-base-trocar {
-    background: rgba(255,255,255,0.04); border-color: var(--border);
+    background: #161b22; border-color: #30363d;
 }
 .xm-base-texto { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.3; }
 .xm-base-nome, .xm-base-cidade { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -235,7 +240,7 @@ body.sidebar-fixa .hamburger-btn .chevron-icon { transform: rotate(180deg); }
 .sidebar:not(.expanded) .xm-base-botao,
 .sidebar:not(.expanded) .xm-base-logo { flex: 1; width: auto; justify-content: center; padding: 0; }
 .xm-base-selo {
-    width: 30px; height: 30px; border-radius: 4px; background: #1e293b; flex-shrink: 0; overflow: hidden;
+    width: 30px; height: 30px; border-radius: 2px; background: #21262d; flex-shrink: 0; overflow: hidden;
     display: inline-flex; align-items: center; justify-content: center;
     font-size: 11px; font-weight: 700; color: #fff; letter-spacing: 0.02em;
 }
@@ -246,27 +251,27 @@ body.sidebar-fixa .hamburger-btn .chevron-icon { transform: rotate(180deg); }
    fechar com ela aberta (mouse saiu, gaveta do celular fechou), ela some junto. */
 .xm-base-lista {
     position: absolute; top: calc(100% - 6px); left: 8px; right: 8px; z-index: 5;
-    background: #0d141f; border: 1px solid #243146; border-radius: 6px;
+    background: #161b22; border: 1px solid #30363d; border-radius: 2px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.55); padding: 6px;
 }
 .xm-base-lista[hidden],
 .sidebar:not(.expanded) .xm-base-lista { display: none; }
 .xm-base-busca {
     width: 100%; box-sizing: border-box; margin-bottom: 6px; padding: 7px 9px;
-    background: transparent; border: 1px solid #2a3850; border-radius: 4px;
-    color: #e2e8f0; font: inherit; font-size: 13px; outline: none;
+    background: #0d1117; border: 1px solid #30363d; border-radius: 2px;
+    color: #e6edf3; font: inherit; font-size: 13px; outline: none;
 }
-.xm-base-busca:focus { border-color: rgba(58,134,255,0.5); }
+.xm-base-busca:focus { border-color: #4493f8; }
 .xm-base-itens { max-height: min(360px, 60vh); overflow-y: auto; }
 .xm-base-item {
     display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px;
-    background: transparent; border: 0; border-radius: 4px; cursor: pointer;
-    color: #cbd5e1; font: inherit; font-size: 13px; text-align: left;
+    background: transparent; border: 0; border-radius: 2px; cursor: pointer;
+    color: #c9d1d9; font: inherit; font-size: 13px; text-align: left;
 }
-.xm-base-item:hover { background: rgba(255,255,255,0.05); }
-.xm-base-item.atual { background: rgba(58,134,255,0.14); color: #fff; }
+.xm-base-item:hover { background: #21262d; }
+.xm-base-item.atual { background: #21262d; color: #e6edf3; }
 .xm-base-item-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.xm-base-ok { margin-left: auto; flex-shrink: 0; color: #3a86ff; }
+.xm-base-ok { margin-left: auto; flex-shrink: 0; color: #4493f8; }
 .xm-base-msg { padding: 8px; color: var(--text-muted); font-size: 12.5px; }
 .xm-base-msg.erro { color: #f87171; }
 
@@ -289,20 +294,20 @@ body.sidebar-fixa .hamburger-btn .chevron-icon { transform: rotate(180deg); }
 .gc-como-voltar:hover { text-decoration: underline; }
 
 .user-area { display: flex; align-items: center; gap: 15px; position: relative; }
-.username { font-size: 14px; color: #aab4c8; font-weight: 500; }
+.username { font-size: 14px; color: #c9d1d9; font-weight: 500; }
 
 .logout-btn {
     position: relative; width: 36px; height: 36px;
-    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-    border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+    background: transparent; border: 1px solid #30363d;
+    border-radius: 2px; display: flex; align-items: center; justify-content: center;
     cursor: pointer; color: var(--text-muted); transition: 0.2s;
 }
-.logout-btn:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: #ef4444; }
+.logout-btn:hover { background: #161b22; border-color: #484f58; color: #e6edf3; }
 .tooltip {
-    position: absolute; bottom: -30px; background: #0f0f14; color: #fff;
-    padding: 5px 10px; font-size: 12px; border-radius: 6px;
+    position: absolute; bottom: -30px; background: #161b22; color: #e6edf3;
+    padding: 5px 10px; font-size: 12px; border-radius: 2px;
     opacity: 0; transform: translateY(-5px); transition: 0.2s ease;
-    pointer-events: none; border: 1px solid rgba(58,134,255,0.3); white-space: nowrap;
+    pointer-events: none; border: 1px solid #30363d; white-space: nowrap;
 }
 .logout-btn:hover .tooltip { opacity: 1; transform: translateY(0); }
 
@@ -1452,23 +1457,23 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 .sidebar-backdrop { display: none; }
 
 .topbar-mobile-menu {
-    display: none; background: none; border: none; color: #7a8599;
-    cursor: pointer; padding: 6px; border-radius: 8px;
+    display: none; background: none; border: none; color: #8b949e;
+    cursor: pointer; padding: 6px; border-radius: 2px;
     align-items: center; justify-content: center;
     -webkit-tap-highlight-color: transparent;
     margin-right: 6px;
 }
-.topbar-mobile-menu:active { color: #fff; }
+.topbar-mobile-menu:active { color: #e6edf3; }
 
 .sidebar-reload-btn {
-    display: none; background: none; border: none; color: #7a8599;
+    display: none; background: none; border: none; color: #8b949e;
     cursor: pointer; padding: 6px 8px; border-radius: 8px;
     align-items: center; justify-content: center; gap: 6px;
     -webkit-tap-highlight-color: transparent;
     transition: color 0.2s; margin-left: 4px;
     font-size: 13px; font-weight: 500;
 }
-.sidebar-reload-btn:hover, .sidebar-reload-btn:active { color: #fff; }
+.sidebar-reload-btn:hover, .sidebar-reload-btn:active { color: #e6edf3; }
 .sidebar.expanded .sidebar-reload-btn { display: flex; }
 
 /* ── VIDEIRA PAINEL ─────────────────────────────────────────────── */
@@ -1564,7 +1569,7 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
     .sidebar.expanded .menu-item { padding: 11px 18px; justify-content: flex-start; gap: 13px; }
     .sidebar.expanded .menu-item .label { opacity: 1; max-width: 160px; }
     .sidebar.expanded .menu-item .arrow { opacity: 0.7; }
-    .sidebar.expanded .submenu.open { max-height: 1400px; opacity: 1; margin-bottom: 6px; border-color: rgba(58,134,255,0.1); }
+    .sidebar.expanded .submenu.open { max-height: 1400px; opacity: 1; margin-bottom: 6px; border-color: #21262d; }
     .sidebar.expanded .sidebar-footer { justify-content: space-between; padding: 0 10px; }
     .sidebar.expanded .hamburger-btn .chevron-icon { transform: rotate(180deg); }
 
@@ -1585,12 +1590,8 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 
 
     .content { padding: 12px; }
-    /* Sem blur no celular: atras da topbar so tem o fundo liso, o efeito nao
-       aparece e so custa GPU. Fundo solido na mesma cor. */
-    .topbar {
-        height: 52px; padding: 0 12px; margin-bottom: 12px; border-radius: 12px;
-        backdrop-filter: none; -webkit-backdrop-filter: none; background: #0a0f18;
-    }
+    /* Barra de cima reta também aqui: a margem negativa acompanha o padding de 12px. */
+    .topbar { height: 52px; padding: 0 12px; margin: -12px -12px 12px; }
     .topbar h1 { font-size: 15px; }
     .topbar-left { min-width: 0; gap: 10px; }
     .topbar h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -1808,26 +1809,26 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 
 /* ── Username clicável ── */
 .perfil-trigger {
-    cursor: pointer; border-radius: 6px;
+    cursor: pointer; border-radius: 2px;
     padding: 4px 8px; margin: -4px -8px;
     transition: background 0.15s, color 0.15s;
 }
-.perfil-trigger:hover { background: rgba(58,134,255,0.08); color: #c8d8f0; }
-/* Chip do perfil no topo: avatar + nome + setinha. A setinha e a borda são o que diz
-   "isso abre alguma coisa" — o nome sozinho parecia só texto. */
+.perfil-trigger:hover { background: #161b22; color: #e6edf3; }
+/* Chip do perfil no topo: avatar + nome + setinha. A setinha é o que diz "isso abre alguma
+   coisa"; o contorno só aparece no mouse (Grafite: era uma pílula com contorno fixo). */
 .perfil-chip {
     display: flex; align-items: center; gap: 8px; margin: 0;
-    padding: 3px 9px 3px 3px; border-radius: 999px; font-family: inherit;
-    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-    color: #aab4c8; font-size: 14px; font-weight: 500; line-height: 1;
+    padding: 3px 8px 3px 3px; border-radius: 2px; font-family: inherit;
+    background: transparent; border: 1px solid transparent;
+    color: #c9d1d9; font-size: 14px; font-weight: 500; line-height: 1;
 }
-.perfil-chip:hover { border-color: rgba(58,134,255,0.45); }
+.perfil-chip:hover { background: #161b22; border-color: #30363d; }
 .perfil-chip-avatar {
     width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
-    background: linear-gradient(135deg, #1e3a5f, #0d2240);
-    border: 1px solid rgba(58,134,255,0.3);
+    background: #21262d;
+    border: 1px solid #30363d;
     display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700; color: #5d9aff;
+    font-size: 12px; font-weight: 700; color: #c9d1d9;
 }
 .perfil-chip-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .perfil-chip-nome { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2578,14 +2579,16 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 #tela-admin-pagamentos .adm-nf-table td { padding: 11px 12px; border-bottom: 1px solid #21262d; color: #c9d1d9; }
 #tela-admin-pagamentos .adm-nf-table tr:last-child td { border-bottom: 1px solid #21262d; }
 #tela-admin-pagamentos .adm-nf-table tbody tr:hover td { background: #161b22; }
-#tela-admin-pagamentos td.adm-nf-entregador { color: #e6edf3; font-weight: 500; }
+#tela-admin-pagamentos td.adm-nf-entregador { color: #e6edf3; font-weight: 500; min-width: 140px; } /* nome em até 2 linhas */
 #tela-admin-pagamentos td.pag-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #tela-admin-pagamentos td.pag-liq { color: #e6edf3; font-weight: 600; }
 #tela-admin-pagamentos td.pag-mudo, #tela-admin-pagamentos .pag-mudo { color: #8b949e; }
 #tela-admin-pagamentos .pag-erro { color: #f85149; }
 #tela-admin-pagamentos td .pag-acao { padding: 0; } /* "PDF" sem crescer a linha */
 #tela-admin-pagamentos td.pag-doc { font-family: inherit; font-size: 13px; font-variant-numeric: tabular-nums; }
-#tela-admin-pagamentos td.pag-pix { font-size: 13px; }
+/* Chave Pix: nada de quebrar no meio da palavra ("exempl o.com"); o JS marca onde pode
+   quebrar (antes do @ e do ponto), então um e-mail vira "anderson" / "@exemplo.com". */
+#tela-admin-pagamentos td.pag-pix { font-size: 13px; word-break: normal; }
 #tela-admin-pagamentos .pag-sem-cad { font-style: normal; font-size: 13px; color: #8b949e; }
 #tela-admin-pagamentos .fin-anexada { color: #c9d1d9; }
 #tela-admin-pagamentos .fin-anexada-hora { color: #8b949e; }
@@ -2601,19 +2604,19 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 .subgroup-header-2 {
     display: flex; align-items: center; gap: 10px;
     padding: 10px 14px 10px 55px; cursor: pointer; list-style: none;
-    color: #8b9ab0; font-size: 13.5px; font-weight: 500; margin: 1px 0;
+    color: #8b949e; font-size: 13.5px; font-weight: 500; margin: 1px 0;
     transition: background 0.18s, color 0.18s;
 }
 .subgroup-header:hover,
-.subgroup-header-2:hover  { background: rgba(255,255,255,0.04); color: #e2e8f0; }
+.subgroup-header-2:hover  { background: #161b22; color: #e6edf3; }
 .subgroup-header.open,
-.subgroup-header-2.open   { color: #e2e8f0; }
-/* Título no caminho da tela atual: azul, barrinha à esquerda como a da tela e da área,
-   e faixa mais leve que a da tela em si. Sem a barrinha o caminho parecia parar no meio. */
+.subgroup-header-2.open   { color: #e6edf3; }
+/* Título no caminho da tela atual: texto claro, barrinha azul à esquerda como a da tela e da
+   área, e faixa mais leve que a da tela em si. Sem a barrinha o caminho parecia parar no meio. */
 .subgroup-header.active,
 .subgroup-header-2.active {
-    color: #7cb4ff; font-weight: 600; background: rgba(58,134,255,0.07);
-    box-shadow: inset 2px 0 0 #3a86ff;
+    color: #e6edf3; font-weight: 600; background: rgba(22,27,34,0.6);
+    box-shadow: inset 2px 0 0 #4493f8;
 }
 
 .subgroup-arrow { opacity: 0.6; }
@@ -2628,7 +2631,7 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
     list-style: none;
     max-height: 0; overflow: hidden; opacity: 0;
     transition: max-height 0.35s ease, opacity 0.22s ease;
-    border-left: 1px solid rgba(148,163,184,0.16);
+    border-left: 1px solid #21262d;
 }
 .sub-submenu     { margin-left: 52px; padding-left: 6px; }
 .sub-sub-submenu { margin-left: 7px;  padding-left: 6px; }
@@ -6230,7 +6233,7 @@ label.check { display:flex; flex-direction:row; align-items:center; gap:8px;
     position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px;
     padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff;
     font-size: 11px; font-weight: 700; line-height: 20px; text-align: center;
-    border: 2px solid #0b0f18; box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    border: 2px solid var(--bg); box-shadow: 0 2px 6px rgba(0,0,0,0.4);
 }
 /* Mesmo contador, dentro do menu lateral (a conta do suporte nao tem balaozinho).
    Posicionado em cima do item, e nao no fluxo: com a barra recolhida o rotulo tem
@@ -6240,7 +6243,7 @@ label.check { display:flex; flex-direction:row; align-items:center; gap:8px;
     position: absolute; top: 7px; right: 9px;
     min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
     background: #ef4444; color: #fff; font-size: 10px; font-weight: 700;
-    line-height: 17px; text-align: center; border: 2px solid #080c13;
+    line-height: 17px; text-align: center; border: 2px solid #010409; /* cor do menu lateral */
     transition: right 0.32s ease, top 0.32s ease;
 }
 .sidebar.expanded .atd-badge-menu { top: 50%; right: 38px; margin-top: -8.5px; }

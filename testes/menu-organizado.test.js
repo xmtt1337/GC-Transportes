@@ -206,7 +206,8 @@ test("todo nível no caminho da tela atual tem a barrinha azul", () => {
     // o caminho parece parar no meio.
     const css = ler("style.css");
     const regra = sel => css.match(new RegExp(sel.replace(/\./g, "\.") + "[^{]*\{([^}]*)\}"))[1];
-    assert.match(regra(".menu-item.active"), /inset \dpx 0 0 #3a86ff/);
-    assert.match(regra(".subgroup-header-2.active"), /inset 2px 0 0 #3a86ff/);
-    assert.match(regra(".submenu a.active"), /inset 2px 0 0 #3a86ff/);
+    // Azul da paleta Grafite (30/12/2026); a barrinha continua em todo nível.
+    assert.match(regra(".menu-item.active"), /inset \dpx 0 0 #4493f8/);
+    assert.match(regra(".subgroup-header-2.active"), /inset 2px 0 0 #4493f8/);
+    assert.match(regra(".submenu a.active"), /inset 2px 0 0 #4493f8/);
 });

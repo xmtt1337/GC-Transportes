@@ -175,10 +175,11 @@ test("rota aberta por endereço acha o link e abre o caminho", () => {
     assert.ok(m.naRua.classes.has("active") && aberto(m.grupoLoggi) && aberto(m.subTorre));
 });
 
-test("área aberta e tela atual em faixa azul de canto reto, sem bolinhas nem caixa cinza", () => {
+test("área aberta e tela atual em faixa de canto reto com a barrinha azul, sem bolinhas nem caixa cinza", () => {
+    // Paleta Grafite (30/12/2026): a faixa ficou cinza (#161b22) e a barrinha, azul #4493f8.
     const css = ler("style.css");
-    assert.match(css, /\.sidebar\.expanded \.menu-item\.active \{[^}]*rgba\(58,134,255/);
-    assert.match(css, /\.submenu a\.active \{[^}]*inset 2px 0 0 #3a86ff/);
+    assert.match(css, /\.sidebar\.expanded \.menu-item\.active \{[^}]*background: #161b22/);
+    assert.match(css, /\.submenu a\.active \{[^}]*inset 2px 0 0 #4493f8/);
     const regra = sel => css.slice(css.indexOf(sel), css.indexOf("}", css.indexOf(sel)));
     ["\n.submenu a {", ".sidebar.expanded .menu-item {", "\n.subgroup-header-2 {"].forEach(s =>
         assert.doesNotMatch(regra(s), /border-radius/, s));

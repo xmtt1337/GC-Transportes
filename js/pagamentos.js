@@ -41,6 +41,11 @@ function _pagEsc(t) {
     return String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+/** Chave Pix em texto, podendo quebrar só antes do @ e do ponto (e-mail não parte no meio). */
+function _pagChavePix(chave) {
+    return _pagEsc(chave).replace(/([@.])/g, "<wbr>$1");
+}
+
 // Tipo da chave Pix como vem de dados_entregadores (cpf, cnpj, email, telefone, aleatorio),
 // escrito por extenso e sem pílula colorida.
 const _PAG_TIPO_PIX = { cpf: "CPF", cnpj: "CNPJ", email: "E-mail", telefone: "Telefone", aleatorio: "Aleatória" };
@@ -117,7 +122,7 @@ function _pagRenderTabela() {
             <td class="pag-num${temAnt ? "" : " pag-mudo"}">${temAnt ? _pagEsc(d.antecipado) : "—"}</td>
             <td class="pag-num pag-liq">${_pagEsc(d.liquido || d.total)}</td>
             <td class="pag-doc">${d.documento ? _pagEsc(d.documento) : sem}</td>
-            <td class="pag-pix">${d.chave_pix ? _pagEsc(d.chave_pix) : sem}</td>
+            <td class="pag-pix">${d.chave_pix ? _pagChavePix(d.chave_pix) : sem}</td>
             <td class="pag-mudo">${_pagTipoPix(d.tipo_pix) || "—"}</td>
             <td>${_pagConferencia(d)}</td>
             <td>${finAnexadaEmHtml(d.anexada_em)}</td>

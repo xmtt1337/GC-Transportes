@@ -103,6 +103,13 @@ test("valores alinhados por classe; antecipado e líquido do entregador", () => 
     assert.match(html, /<td class="pag-num pag-liq">R\$ 100,00<\/td>/, "sem líquido, repete o bruto");
 });
 
+test("chave Pix em e-mail só quebra antes do @ e do ponto", () => {
+    const { html } = renderizar();
+    assert.match(html, /<td class="pag-pix">bruno<wbr>@exemplo<wbr>\.com<\/td>/);
+    const t = montar();
+    assert.strictEqual(t.rodar(`_pagChavePix("<b>x</b>")`), "&lt;b&gt;x&lt;/b&gt;", "chave vira texto");
+});
+
 test("nome do entregador vira texto, nunca HTML", () => {
     const { html } = renderizar();
     assert.ok(!/<img/.test(html));
