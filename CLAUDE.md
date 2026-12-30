@@ -48,5 +48,22 @@ Antes de implementar uma tela, rota, regra ou rotina nova, confira os pontos aba
      filtram com `contaVisivelPara`.
 5. **Cara pública = XMTT Systems**, nunca GC. Isso vale para login, páginas públicas e
    textos para fora.
+6. **Cada polo vê o seu.** Dentro da empresa, cada polo (cidade) trabalha como se fosse
+   outra empresa: o admin de Videira não vê o que Caçador registrou.
+   - Tabela operacional nova (pacote bipado, conferência, anotação, devolução...) grava o
+     `polo` de quem registrou. No servidor ele vem de `poloDoUsuario(req.user.id)`
+     (`users.polo`), nunca do corpo do pedido.
+   - Toda leitura filtra pelo polo de quem pede: `polo IS NOT DISTINCT FROM ${polo}`.
+     Admin e cargos abaixo veem só o próprio polo. Dev e diretor veem o polo que escolheram
+     no seletor da barra lateral.
+   - Na empresa que divide por polo (hoje só a principal: `_naPrincipal` no server.js),
+     conta sem polo recebe 409 `sem_polo` e a tela abre a escolha do polo
+     (`gcPoloPerguntar`, em `meusite/js/shopee-polo.js`). Na empresa que não divide, tudo
+     fica sem polo.
+   - Registro antigo herda o polo de quem registrou.
+   - Modelo pronto: `sistema-backend/modules/custodia` (`rotas.js`, `migrations.js`).
+   - Ainda falta passar as outras áreas: devoluções, pacotes faltantes, viagens e
+     transferências, anotações, Jadlog, etiquetas e cargas, Histórico de pedidos e listas
+     de pessoas.
 
 Se a coisa nova não se encaixar em nenhum desses pontos, pergunte antes de chumbar.
