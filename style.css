@@ -1654,7 +1654,7 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 }
 .home-container {
     text-align: center; max-width: min(820px, 96vw); width: 100%;
-    padding: 16px 20px 20px; position: relative; z-index: 1;
+    padding: 12px 20px 12px; position: relative; z-index: 1;
     margin: 0 auto;
 }
 .home-greeting {
@@ -1662,7 +1662,7 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
     letter-spacing: -0.6px; margin-bottom: 4px; line-height: 1.15;
 }
 /* O cargo embaixo do "Olá": texto simples (core.js). */
-.home-role-badge { font-size: 12px; color: #707f96; margin-bottom: 22px; }
+.home-role-badge { font-size: 12px; color: #707f96; margin-bottom: 16px; }
 
 /* ── Tela inicial: atalhos do cargo (admin.js) ── */
 .home-actions {
@@ -1671,8 +1671,8 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 }
 .ini-atalho {
     flex: 1 1 140px; max-width: 160px; box-sizing: border-box;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
-    padding: 14px 14px 12px; text-align: left; text-decoration: none;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+    padding: 12px 14px 10px; text-align: left; text-decoration: none;
     background: rgba(14,22,40,0.85); border: 1px solid rgba(255,255,255,0.07);
     border-radius: 12px; color: #e2e8f0; font-size: 13px; font-weight: 600; line-height: 1.3;
     transition: border-color 0.15s ease;
@@ -1687,35 +1687,48 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 /* Tamanho fixo, seja qual for o zoom do navegador: o zoom da caixa vem do inicio.js. */
 .home-container.ini-escala { max-width: 820px; }
 #home-painel { width: 100%; text-align: left; }
-.ini-painel { margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+.ini-painel { margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
 .ini-cab {
     display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
-    font-size: 12px; color: #8494a9; margin-bottom: 10px;
+    font-size: 12px; color: #8494a9; margin-bottom: 6px;
 }
-.ini-cab b { color: #e2e8f0; font-weight: 600; font-size: 13px; }
-.ini-corpo { display: grid; grid-template-columns: 1fr 280px; gap: 32px; align-items: start; }
+.ini-cab b { color: #e2e8f0; font-weight: 600; font-size: 13px; margin-right: 8px; }
+.ini-quando { font-size: 11px; color: #707f96; }
+.ini-corpo { display: grid; grid-template-columns: 1fr 180px; gap: 28px; align-items: center; }
 .ini-corpo.ini-so-tabela { grid-template-columns: 1fr; }
 .ini-tab { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-.ini-tab th { text-align: right; font-weight: 500; color: #707f96; font-size: 11.5px; padding: 0 0 8px 12px; white-space: nowrap; }
-.ini-tab td { text-align: right; padding: 7px 0 7px 12px; color: #e2e8f0; border-top: 1px solid rgba(255,255,255,0.05); white-space: nowrap; }
+.ini-tab th { text-align: right; font-weight: 500; color: #707f96; font-size: 11.5px; padding: 0 0 5px 12px; white-space: nowrap; }
+.ini-tab td { text-align: right; padding: 4px 0 4px 12px; color: #e2e8f0; border-top: 1px solid rgba(255,255,255,0.05); white-space: nowrap; }
 .ini-tab th:first-child, .ini-tab td:first-child { text-align: left; padding-left: 0; }
 .ini-tab td.ini-m { color: #8494a9; }
 .ini-tab tr.ini-total td { font-weight: 700; }
-/* Pizza: a parte de cada transportadora no mês. */
-.ini-pizza-bloco { display: flex; align-items: center; gap: 16px; padding-top: 22px; }
-.ini-pizza { width: 96px; height: 96px; border-radius: 50%; flex-shrink: 0; }
-.ini-legenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12px; min-width: 0; flex: 1; }
-.ini-legenda li { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 8px; color: #8494a9; }
-.ini-legenda i { width: 8px; height: 8px; border-radius: 2px; }
-.ini-legenda span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ini-legenda b { color: #e2e8f0; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Rosca: a parte de cada transportadora no mês. O mouse numa fatia (js/inicio.js, iniPizzaFoco)
+   a tira pra fora, apaga as outras e mostra o cartão logo acima (sem cobrir a tabela). Só o
+   colorido sai do lugar; a área do mouse fica parada, por baixo. */
+.ini-pizza-bloco { display: flex; justify-content: flex-end; }
+.ini-pizza-caixa { position: relative; width: 88px; height: 88px; flex-shrink: 0; }
+.ini-rosca { display: block; width: 100%; height: 100%; overflow: visible; }
+.ini-fatia-cor { pointer-events: none; transition: transform 0.15s ease, opacity 0.15s ease; }
+.ini-rosca.ini-com-foco .ini-fatia-cor { opacity: 0.35; }
+.ini-rosca .ini-fatia.ini-foco .ini-fatia-cor { opacity: 1; transform: translate(var(--dx), var(--dy)); }
+.ini-pizza-dica {
+    position: absolute; right: 0; bottom: calc(100% - 2px);
+    background: #0f1520; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
+    padding: 7px 10px; white-space: nowrap; text-align: left; pointer-events: none; z-index: 3;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+}
+.ini-pizza-dica[hidden] { display: none; }
+.ini-pd-nome { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: #e2e8f0; }
+.ini-pd-nome i { width: 8px; height: 8px; border-radius: 2px; }
+.ini-pd-num { font-size: 11.5px; color: #8494a9; margin-top: 3px; padding-left: 15px; font-variant-numeric: tabular-nums; }
+.ini-pd-num b { color: #e2e8f0; font-weight: 600; }
 /* Baixas por dia: o mês inteiro; a quantidade aparece ao passar o mouse, sem esperar. */
-.ini-dias { margin-top: 22px; }
-.ini-dias-cab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.ini-dias { margin-top: 14px; }
+.ini-dias-cab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
 .ini-rot { font-size: 11.5px; color: #707f96; }
 .ini-pico { font-size: 12px; color: #8494a9; }
 .ini-pico b { color: #e2e8f0; font-weight: 600; }
-.ini-barras { display: flex; align-items: stretch; gap: 3px; height: 64px; }
+.ini-barras { display: flex; align-items: stretch; gap: 3px; height: 48px; }
 .ini-col { flex: 1; min-width: 2px; position: relative; display: flex; align-items: flex-end; }
 .ini-col i { display: block; width: 100%; background: rgba(148,163,184,0.35); border-radius: 1px; }
 .ini-col.ini-pico-b i { background: #3a86ff; }
@@ -1729,9 +1742,9 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 }
 .ini-col:hover::after { display: block; }
 .ini-eixo { display: flex; justify-content: space-between; font-size: 10.5px; color: #707f96; margin-top: 4px; }
-.ini-rod { font-size: 11px; color: #707f96; margin-top: 14px; text-align: right; }
 @media (max-width: 760px) {
-    .ini-corpo { grid-template-columns: 1fr; gap: 4px; }
+    .ini-corpo { grid-template-columns: 1fr; gap: 12px; }
+    .ini-pizza-bloco { justify-content: center; }
     .ini-tab th, .ini-tab td { padding-left: 8px; }
 }
 

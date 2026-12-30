@@ -1,8 +1,9 @@
 // ───── TELA INICIAL: RESUMO DO MÊS ─────
 // Topo (dev e diretor), Fechamento e Finance veem, abaixo dos atalhos, o último mês fechado do
 // Criar Fechamento (as duas quinzenas lá; mês só com a Q1 não aparece): entregues por
-// transportadora contra o mês anterior, a parte de cada uma numa pizza e as baixas por dia do
-// mês inteiro, com a quantidade ao passar o mouse. Os outros cargos ficam só com os atalhos.
+// transportadora contra o mês anterior, a parte de cada uma numa rosca (o mouse tira a fatia
+// pra fora e mostra o cartão) e as baixas por dia do mês inteiro, com a quantidade ao passar o
+// mouse. Os outros cargos ficam só com os atalhos.
 //
 // Nada é calculado na abertura: o servidor gera o resumo às 23:59 (modules/inicio) e aqui só
 // se lê. O último resumo fica guardado no navegador, por empresa, e aparece na hora; a leitura
@@ -58,32 +59,81 @@ function _iniAtualizado(iso) {
     return `${p.day}/${p.month} às ${p.hour}:${p.minute}`;
 }
 
-/** A pizza (conic-gradient) e a legenda com a parte de cada transportadora no mês. */
+// A rosca: raio de fora, do furo e quanto a fatia sai pra fora no mouse (viewBox de 100).
+const _INI_RAIO = 42;
+const _INI_FURO = 27;
+const _INI_SAI = 4;
+
+const _iniPonto = (a, raio) => `${(raio * Math.sin(a)).toFixed(2)} ${(-raio * Math.cos(a)).toFixed(2)}`;
+
+/** O desenho de um pedaço da rosca, de a0 a a1 (radianos; 0 = em cima, sentido horário). */
+function _iniFatiaD(a0, a1) {
+    const R = _INI_RAIO, r = _INI_FURO;
+    if (a1 - a0 >= 2 * Math.PI - 1e-9) { // uma transportadora só: o anel inteiro
+        return `M0 ${-R}A${R} ${R} 0 1 1 0 ${R}A${R} ${R} 0 1 1 0 ${-R}Z`
+            + `M0 ${-r}A${r} ${r} 0 1 0 0 ${r}A${r} ${r} 0 1 0 0 ${-r}Z`;
+    }
+    const grande = a1 - a0 > Math.PI ? 1 : 0;
+    return `M${_iniPonto(a0, R)}A${R} ${R} 0 ${grande} 1 ${_iniPonto(a1, R)}`
+        + `L${_iniPonto(a1, r)}A${r} ${r} 0 ${grande} 0 ${_iniPonto(a0, r)}Z`;
+}
+
+/**
+ * A rosca com a parte de cada transportadora no mês, sem legenda: o mouse numa fatia a tira pra
+ * fora e mostra o cartão dela (iniPizzaFoco). A área do mouse é um desenho parado, por baixo; só
+ * o colorido sai do lugar (senão a fatia foge do mouse e fica tremendo).
+ */
 function _iniPizzaHtml(transportadoras, total) {
     const com = transportadoras.filter(t => t.entregues > 0);
     if (!com.length || !total) return "";
+    const soma = com.reduce((s, t) => s + t.entregues, 0);
+    const volta = 2 * Math.PI;
     let acumulado = 0;
     const fatias = com.map(t => {
-        const de = (acumulado * 100) / total;
+        const a0 = (acumulado / soma) * volta;
         acumulado += t.entregues;
-        const ate = (acumulado * 100) / total;
-        return `${iniCorDa(t.nome)} ${de.toFixed(3)}% ${ate.toFixed(3)}%`;
+        const a1 = (acumulado / soma) * volta;
+        const meio = (a0 + a1) / 2;
+        const varias = com.length > 1;
+        const folga = varias ? Math.min(0.035, (a1 - a0) * 0.4) / 2 : 0; // o vão entre as fatias
+        const sai = varias ? _INI_SAI : 0;
+        const cor = iniCorDa(t.nome);
+        const dx = (sai * Math.sin(meio)).toFixed(2), dy = (-sai * Math.cos(meio)).toFixed(2);
+        return `<g class="ini-fatia" style="--dx:${dx}px;--dy:${dy}px" data-nome="${_iniEsc(t.nome)}" data-pct="${_iniPct(t.entregues, total)}" data-qtd="${_iniNum(t.entregues)}" data-cor="${cor}" onmouseenter="iniPizzaFoco(this, true)" onmouseleave="iniPizzaFoco(this, false)">`
+            + `<path class="ini-fatia-cor" d="${_iniFatiaD(a0 + folga, a1 - folga)}" fill="${cor}"></path>`
+            + `<path class="ini-fatia-area" d="${_iniFatiaD(a0, a1)}" fill="transparent"></path></g>`;
     });
-    const legenda = com.map(t => `<li><i style="background:${iniCorDa(t.nome)}"></i><span>${_iniEsc(t.nome)}</span><b>${_iniPct(t.entregues, total)}</b></li>`).join("");
     const rotulo = com.map(t => `${t.nome} ${_iniPct(t.entregues, total)}`).join(", ");
-    return `<div class="ini-pizza-bloco">
-            <div class="ini-pizza" style="background:conic-gradient(${fatias.join(", ")})" role="img" aria-label="${_iniEsc(rotulo)}"></div>
-            <ul class="ini-legenda">${legenda}</ul>
-        </div>`;
+    return `<div class="ini-pizza-bloco"><div class="ini-pizza-caixa">
+            <svg class="ini-rosca" viewBox="-50 -50 100 100" role="img" aria-label="${_iniEsc(rotulo)}">${fatias.join("")}</svg>
+            <div class="ini-pizza-dica" hidden></div>
+        </div></div>`;
+}
+
+/** Mouse numa fatia: ela sai um pouco pra fora, as outras apagam e o cartão mostra a transportadora. */
+function iniPizzaFoco(fatia, ligar) {
+    const caixa = fatia && fatia.closest ? fatia.closest(".ini-pizza-caixa") : null;
+    if (!caixa) return;
+    caixa.querySelectorAll(".ini-fatia").forEach(f => f.classList.toggle("ini-foco", !!ligar && f === fatia));
+    const rosca = caixa.querySelector(".ini-rosca");
+    if (rosca) rosca.classList.toggle("ini-com-foco", !!ligar);
+    const dica = caixa.querySelector(".ini-pizza-dica");
+    if (!dica) return;
+    if (!ligar) { dica.hidden = true; return; }
+    const d = fatia.dataset || {};
+    dica.innerHTML = `<div class="ini-pd-nome"><i style="background:${_iniEsc(d.cor)}"></i>${_iniEsc(d.nome)}</div>`
+        + `<div class="ini-pd-num"><b>${_iniEsc(d.pct)}</b> · ${_iniEsc(d.qtd)} entregues</div>`;
+    dica.hidden = false;
 }
 
 /** As baixas de cada dia do mês; a quantidade aparece ao passar o mouse (CSS, sem esperar). */
+const _INI_ALT_BARRA = 48;
 function _iniDiasHtml(dias, pico) {
     if (!dias.length) return "";
     const max = Math.max(1, ...dias.map(d => d.baixas || 0));
     const picoDia = pico ? pico.dia : null;
     const colunas = dias.map(d => {
-        const alt = d.baixas ? Math.max(2, Math.round((d.baixas * 64) / max)) : 0;
+        const alt = d.baixas ? Math.max(2, Math.round((d.baixas * _INI_ALT_BARRA) / max)) : 0;
         return `<div class="ini-col${d.dia === picoDia ? " ini-pico-b" : ""}" data-dica="${_iniDiaMes(d.dia)}: ${_iniNum(d.baixas)}"><i style="height:${alt}px"></i></div>`;
     }).join("");
     return `<div class="ini-dias">
@@ -111,11 +161,11 @@ function iniPainelHtml(r) {
     const pizza = _iniPizzaHtml(r.transportadoras, total);
     const quando = _iniAtualizado(r.gerado_em);
 
+    // O "Atualizado em" fica na linha do mês: uma linha a menos (a tela inteira cabe em 150%).
     return `<div class="ini-painel">
-        <div class="ini-cab"><b>${_iniEsc(_iniMes(r.mes))}</b>${comAnt ? `<span>comparado com ${_iniEsc(_iniMes(r.anterior))}</span>` : ""}</div>
+        <div class="ini-cab"><div><b>${_iniEsc(_iniMes(r.mes))}</b>${comAnt ? `<span>comparado com ${_iniEsc(_iniMes(r.anterior))}</span>` : ""}</div>${quando ? `<span class="ini-quando">Atualizado em ${quando}</span>` : ""}</div>
         <div class="ini-corpo${pizza ? "" : " ini-so-tabela"}">${tabela}${pizza}</div>
         ${_iniDiasHtml(Array.isArray(r.dias) ? r.dias : [], r.pico)}
-        ${quando ? `<div class="ini-rod">Atualizado em ${quando}</div>` : ""}
     </div>`;
 }
 
@@ -132,7 +182,9 @@ function _iniChave() {
 
 function _iniMostrar(r) {
     const el = document.getElementById("home-painel");
-    if (el) el.innerHTML = iniPainelHtml(r);
+    if (!el) return;
+    el.innerHTML = iniPainelHtml(r);
+    iniAjustarTamanho(); // o painel muda a altura da tela
 }
 
 /** Chamado pela tela inicial (admin.js) depois de montar os atalhos do cargo. */
@@ -158,8 +210,9 @@ function iniCarregar(role) {
 // O zoom do navegador não muda o tamanho da tela inicial: ela fica sempre como ficaria com o
 // navegador em 150% (pedido do usuário, 30/12/2026). A página não fica sabendo do zoom; a
 // medida é a largura da janela (que não muda com o zoom) dividida pela da página (que muda),
-// arredondada pro nível de zoom do navegador mais perto. Se não couber, amplia menos.
-// No celular (toque) não mexe.
+// arredondada pro nível de zoom do navegador mais perto. Se não couber, amplia menos: na
+// largura, nunca fica menor que o normal; com o resumo do mês, também cabe na altura, sem
+// ficar menor que em 100%. No celular (toque) não mexe.
 const _INI_TAMANHO = 1.5;
 const _INI_NIVEIS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
 const _INI_LARGURA = 860; // a home-container (820) mais um respiro
@@ -173,12 +226,17 @@ function iniZoomDoNavegador(janela, pagina) {
 
 /**
  * Quanto ampliar a tela inicial: 150% ÷ zoom de agora. Sem espaço pra tanto, amplia só o que
- * cabe; janela estreita nunca deixa a tela menor que o normal (aí ela se ajeita sozinha).
+ * cabe. Na largura, nunca deixa a tela menor que o normal (estreita, ela se ajeita sozinha). Na
+ * altura (altura = espaço, natural = a tela sem ampliar), cabe inteira, mas não fica menor que
+ * ficaria com o navegador em 100%; menos que isso, rola.
  */
-function iniEscala({ janela, pagina, disponivel }) {
-    const alvo = _INI_TAMANHO / iniZoomDoNavegador(janela, pagina);
-    const cabe = disponivel > 0 ? disponivel / _INI_LARGURA : alvo;
-    return Math.round(Math.min(alvo, Math.max(cabe, 1)) * 1000) / 1000;
+function iniEscala({ janela, pagina, disponivel, altura, natural }) {
+    const zoom = iniZoomDoNavegador(janela, pagina);
+    const alvo = _INI_TAMANHO / zoom;
+    const cabeLargura = disponivel > 0 ? disponivel / _INI_LARGURA : alvo;
+    const cabeAltura = altura > 0 && natural > 0 ? altura / natural : alvo;
+    const escala = Math.min(alvo, Math.max(cabeLargura, 1), Math.max(cabeAltura, 1 / zoom));
+    return Math.round(escala * 1000) / 1000;
 }
 
 function iniAjustarTamanho() {
@@ -187,18 +245,38 @@ function iniAjustarTamanho() {
     if (!caixa) return;
     const toque = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
     if (toque) { caixa.style.zoom = ""; caixa.classList.remove("ini-escala"); return; }
-    // A home pode estar escondida (outra tela aberta): a largura vem da área principal.
-    const area = home.parentElement;
-    const escala = iniEscala({ janela: window.outerWidth, pagina: window.innerWidth, disponivel: area ? area.clientWidth : 0 });
     caixa.classList.add("ini-escala");
-    caixa.style.zoom = String(escala);
+    // A home pode estar escondida (outra tela aberta): a largura vem da área principal, e a
+    // altura fica pra quando ela aparecer (iniLigarTamanho observa).
+    const area = home.parentElement;
+    let altura = 0, natural = 0;
+    if (home.clientHeight > 0 && caixa.querySelector(".ini-painel")) {
+        const antes = caixa.style.zoom;
+        caixa.style.zoom = "1";
+        natural = caixa.getBoundingClientRect().height;
+        caixa.style.zoom = antes;
+        altura = home.clientHeight - 2;
+    }
+    const escala = String(iniEscala({ janela: window.outerWidth, pagina: window.innerWidth, disponivel: area ? area.clientWidth : 0, altura, natural }));
+    if (caixa.style.zoom !== escala) caixa.style.zoom = escala;
 }
 
 let _iniTamanhoLigado = false;
-/** Chamado pela tela inicial (admin.js): ajusta agora e a cada zoom (o zoom dispara resize). */
+/**
+ * Chamado pela tela inicial (admin.js): ajusta agora, a cada zoom (o zoom dispara resize) e
+ * quando a tela inicial muda de tamanho ou volta a aparecer.
+ */
 function iniLigarTamanho() {
     iniAjustarTamanho();
     if (_iniTamanhoLigado || typeof window === "undefined" || typeof window.addEventListener !== "function") return;
     _iniTamanhoLigado = true;
     window.addEventListener("resize", iniAjustarTamanho);
+    const home = document.getElementById("tela-home");
+    if (home && typeof ResizeObserver === "function") {
+        let pedido = 0;
+        new ResizeObserver(() => {
+            if (pedido) return;
+            pedido = requestAnimationFrame(() => { pedido = 0; iniAjustarTamanho(); });
+        }).observe(home);
+    }
 }

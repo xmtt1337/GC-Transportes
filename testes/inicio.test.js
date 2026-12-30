@@ -6,11 +6,12 @@
 //   - o resumo é só do topo, do Fechamento e do Finance; os outros cargos nem pedem;
 //   - nada fica "carregando": o último resumo guardado (por empresa) aparece na hora, e o do
 //     servidor só troca a tela se for mais novo; sem resumo, não aparece nada;
-//   - o mês: título, comparação com o mês anterior (some sem ele), sem coluna de prazo; a pizza
-//     com a parte de cada transportadora na cor dela; as baixas de cada dia aparecem ao passar o
+//   - o mês: título, comparação com o mês anterior (some sem ele) e a hora na mesma linha, sem
+//     coluna de prazo; a rosca com a parte de cada transportadora na cor dela, sem legenda: o
+//     mouse tira a fatia pra fora e mostra o cartão; as baixas de cada dia aparecem ao passar o
 //     mouse (data-dica, sem o title que demora);
-//   - tamanho fixo de 150%: o zoom do navegador é compensado, falta de espaço amplia menos mas
-//     nunca deixa menor que o normal;
+//   - tamanho fixo de 150%: o zoom do navegador é compensado; falta de largura amplia menos mas
+//     nunca deixa menor que o normal; com o resumo, a tela cabe na altura (até o tamanho de 100%);
 //   - nome que veio do banco não vira HTML; cor só a de cada transportadora.
 //
 // Dados de TESTE, inventados.
@@ -63,7 +64,7 @@ function carregar({ comAdmin = false, guardado = {}, resposta = RESUMO, bloqueia
     });
     ctx.globalThis = ctx;
     if (bloqueia) ctx.xmModuloBloqueia = bloqueia;
-    vm.runInContext(ler("js", "inicio.js") + "\n;globalThis.__ini = { iniPainelHtml, iniCarregar, iniCorDa, iniZoomDoNavegador, iniEscala };", ctx, { filename: "inicio.js" });
+    vm.runInContext(ler("js", "inicio.js") + "\n;globalThis.__ini = { iniPainelHtml, iniCarregar, iniCorDa, iniZoomDoNavegador, iniEscala, iniPizzaFoco, iniAjustarTamanho };", ctx, { filename: "inicio.js" });
     if (comAdmin) {
         // Só o que a tela inicial usa; o resto do admin.js fica de fora.
         ctx.carregarHomeNFStatus = () => {};
@@ -89,29 +90,74 @@ test("painel: mês, comparação com o mês anterior, linhas, total e hora de Br
     assert.match(h, /<td>Anjun<\/td>\s*<td>500<\/td>\s*<td class="ini-m">0<\/td><td class="ini-m">—<\/td>/, "sem anterior: traço");
     assert.match(h, /<tr class="ini-total">\s*<td>Total<\/td>\s*<td>10\.000<\/td>/);
     assert.ok(!/prazo/i.test(h), "a coluna de prazo saiu");
-    assert.match(h, /Atualizado em 29\/12 às 23:59/);
+    assert.match(h, /<span class="ini-quando">Atualizado em 29\/12 às 23:59<\/span><\/div>/, "a hora na linha do mês");
+    assert.ok(!/ini-rod/.test(h), "sem rodapé: uma linha a menos");
 });
 
-test("pizza: a parte de cada transportadora, na cor dela, sem quem não entregou", () => {
+test("rosca: a parte de cada transportadora, na cor dela, sem quem não entregou e sem legenda", () => {
     const { ini } = carregar();
     const h = ini.iniPainelHtml(RESUMO);
-    assert.match(h, /class="ini-pizza" style="background:conic-gradient\(#F97316 0\.000% 75\.000%, #12A5E8 75\.000% 95\.000%, #22C55E 95\.000% 100\.000%\)"/);
-    assert.match(h, /<li><i style="background:#F97316"><\/i><span>Shopee<\/span><b>75,00%<\/b><\/li>/);
-    assert.match(h, /<span>Anjun<\/span><b>5,00%<\/b>/);
-    assert.ok(!/<span>Imile<\/span>/.test(h), "quem não entregou no mês não entra na pizza");
-    assert.match(h, /role="img" aria-label="Shopee 75,00%, Loggi 20,00%, Anjun 5,00%"/);
+    assert.strictEqual((h.match(/<g class="ini-fatia"/g) || []).length, 3);
+    const cores = [...h.matchAll(/class="ini-fatia-cor" d="[^"]+" fill="(#[0-9A-F]{6})"/g)].map(m => m[1]);
+    assert.deepStrictEqual(cores, ["#F97316", "#12A5E8", "#22C55E"]);
+    // Shopee: 75% a partir de cima (com o vão), arco grande; sai pra fora no meio dela (135°).
+    assert.match(h, /<g class="ini-fatia" style="--dx:2\.83px;--dy:2\.83px" data-nome="Shopee" data-pct="75,00%" data-qtd="7\.500" data-cor="#F97316" onmouseenter="iniPizzaFoco\(this, true\)" onmouseleave="iniPizzaFoco\(this, false\)">/);
+    assert.match(h, /class="ini-fatia-cor" d="M0\.73 -41\.99A42 42 0 1 1 /);
+    assert.match(h, /data-nome="Anjun" data-pct="5,00%" data-qtd="500"/);
+    assert.match(h, /class="ini-fatia-area" d="[^"]+" fill="transparent"/, "a área do mouse fica parada");
+    assert.ok(!/data-nome="Imile"/.test(h), "quem não entregou no mês não entra na rosca");
+    assert.match(h, /<svg class="ini-rosca" viewBox="-50 -50 100 100" role="img" aria-label="Shopee 75,00%, Loggi 20,00%, Anjun 5,00%">/);
+    assert.match(h, /<div class="ini-pizza-dica" hidden><\/div>/);
+    assert.ok(!/<li>|ini-legenda|conic-gradient|<title>/.test(h), "sem legenda nem dica do navegador");
     assert.strictEqual(ini.iniCorDa("Total Express"), "#EAB308");
     assert.strictEqual(ini.iniCorDa("iMile"), "#9333EA");
     assert.strictEqual(ini.iniCorDa("J&T"), "#EF4444");
     assert.strictEqual(ini.iniCorDa("Transportadora Nova"), "#64748B");
 });
 
+test("rosca com uma transportadora só: o anel inteiro, sem sair do lugar", () => {
+    const { ini } = carregar();
+    const h = ini.iniPainelHtml({ ...RESUMO, transportadoras: [{ nome: "Loggi", entregues: 300, anterior: 0 }], total: { entregues: 300, anterior: 0 } });
+    assert.match(h, /style="--dx:0\.00px;--dy:0\.00px" data-nome="Loggi" data-pct="100,00%"/);
+    assert.match(h, /class="ini-fatia-cor" d="M0 -42A42 42 0 1 1 0 42A42 42 0 1 1 0 -42ZM0 -27A27 27 0 1 0 0 27A27 27 0 1 0 0 -27Z"/);
+});
+
+test("mouse na fatia: ela sai, as outras apagam e o cartão mostra a transportadora; ao sair, volta", () => {
+    const { ini } = carregar();
+    const classes = () => { const c = new Set(); return { c, toggle: (n, on) => (on ? c.add(n) : c.delete(n)) }; };
+    const rosca = { classList: classes() };
+    const dica = { hidden: true, innerHTML: "", style: {} };
+    const caixa = {
+        querySelectorAll: () => fatias,
+        querySelector: (s) => (s === ".ini-rosca" ? rosca : s === ".ini-pizza-dica" ? dica : null),
+    };
+    const fatia = (dataset) => ({ classList: classes(), dataset, closest: (s) => (s === ".ini-pizza-caixa" ? caixa : null) });
+    const fatias = [
+        fatia({ nome: "Shopee", pct: "75,00%", qtd: "7.500", cor: "#F97316" }),
+        fatia({ nome: "<b>Nova</b>", pct: "25,00%", qtd: "2.500", cor: "#64748B" }),
+    ];
+    ini.iniPizzaFoco(fatias[1], true);
+    assert.ok(fatias[1].classList.c.has("ini-foco") && !fatias[0].classList.c.has("ini-foco"));
+    assert.ok(rosca.classList.c.has("ini-com-foco"));
+    assert.strictEqual(dica.hidden, false);
+    assert.match(dica.innerHTML, /<i style="background:#64748B"><\/i>&lt;b&gt;Nova&lt;\/b&gt;<\/div>/, "nome escapado");
+    assert.match(dica.innerHTML, /<b>25,00%<\/b> · 2\.500 entregues/);
+    ini.iniPizzaFoco(fatias[1], false);
+    assert.ok(!fatias[1].classList.c.has("ini-foco") && !rosca.classList.c.has("ini-com-foco"));
+    assert.strictEqual(dica.hidden, true);
+    ini.iniPizzaFoco(null, true); // sem fatia: nada quebra
+    const css = ler("style.css");
+    assert.match(css, /\.ini-fatia-cor \{ pointer-events: none;/, "só a área parada pega o mouse");
+    assert.match(css, /\.ini-fatia\.ini-foco \.ini-fatia-cor \{[^}]*transform: translate\(var\(--dx\), var\(--dy\)\)/);
+    assert.match(css, /\.ini-pizza-dica\[hidden\] \{ display: none; \}/);
+});
+
 test("baixas por dia: a quantidade de cada dia ao passar o mouse, o pico e os dias vazios", () => {
     const { ini } = carregar();
     const h = ini.iniPainelHtml(RESUMO);
     assert.match(h, /<div class="ini-col" data-dica="01\/11: 0"><i style="height:0px"><\/i><\/div>/);
-    assert.match(h, /<div class="ini-col" data-dica="02\/11: 812"><i style="height:42px"><\/i><\/div>/);
-    assert.match(h, /<div class="ini-col ini-pico-b" data-dica="03\/11: 1\.240"><i style="height:64px"><\/i><\/div>/);
+    assert.match(h, /<div class="ini-col" data-dica="02\/11: 812"><i style="height:31px"><\/i><\/div>/);
+    assert.match(h, /<div class="ini-col ini-pico-b" data-dica="03\/11: 1\.240"><i style="height:48px"><\/i><\/div>/);
     assert.ok(!/title=/.test(h), "sem title: a dica do navegador demora");
     assert.match(h, /Pico em 03\/11: <b>1\.240<\/b>/);
     const css = ler("style.css");
@@ -150,6 +196,37 @@ test("tamanho fixo: compensa o zoom do navegador; sem espaço amplia menos, nunc
     // Sem espaço: amplia só o que cabe; nunca menor que o normal.
     assert.strictEqual(ini.iniEscala({ janela: 1366, pagina: 1366, disponivel: 1118 }), 1.3);
     assert.strictEqual(ini.iniEscala({ janela: 520, pagina: 520, disponivel: 520 }), 1);
+});
+
+test("tamanho fixo na altura: com o resumo, a tela inteira cabe, até o tamanho de 100%", () => {
+    const { ini } = carregar();
+    // Navegador em 100%, tela de 1080: cabe em 150%; tela mais alta que o espaço: amplia menos.
+    assert.strictEqual(ini.iniEscala({ janela: 1936, pagina: 1920, disponivel: 1700, altura: 790, natural: 480 }), 1.5);
+    assert.strictEqual(ini.iniEscala({ janela: 1936, pagina: 1920, disponivel: 1700, altura: 790, natural: 600 }), 1.317);
+    // Navegador em 150% (o caso da reclamação): encolhe um pouco pra caber.
+    assert.strictEqual(ini.iniEscala({ janela: 1936, pagina: 1291, disponivel: 1100, altura: 490, natural: 520 }), 0.942);
+    // Não fica menor que em 100%: daí pra baixo, rola.
+    assert.strictEqual(ini.iniEscala({ janela: 1936, pagina: 1920, disponivel: 1700, altura: 300, natural: 600 }), 1);
+    assert.strictEqual(ini.iniEscala({ janela: 1936, pagina: 1291, disponivel: 1100, altura: 200, natural: 600 }), 0.667);
+});
+
+test("iniAjustarTamanho: mede a tela sem ampliar e só olha a altura com o resumo na tela", () => {
+    const { ctx, ini } = carregar();
+    const montar = (comPainel, alturaHome) => {
+        const caixa = {
+            style: { zoom: "1.5" }, classList: { add() {}, remove() {} },
+            querySelector: (s) => (s === ".ini-painel" && comPainel ? {} : null),
+            getBoundingClientRect: () => ({ height: caixa.style.zoom === "1" ? 520 : 780 }),
+        };
+        const home = { clientHeight: alturaHome, parentElement: { clientWidth: 1100 }, querySelector: () => caixa };
+        ctx.document = { getElementById: (id) => (id === "tela-home" ? home : null) };
+        ctx.window = { outerWidth: 1936, innerWidth: 1291, matchMedia: () => ({ matches: false }) };
+        ini.iniAjustarTamanho();
+        return caixa.style.zoom;
+    };
+    assert.strictEqual(montar(true, 492), "0.942", "navegador em 150%: cabe na altura");
+    assert.strictEqual(montar(false, 492), "1", "sem o resumo (outros cargos), a altura não conta");
+    assert.strictEqual(montar(true, 0), "1", "home escondida: a altura fica pra quando aparecer");
 });
 
 test("nome do banco não vira HTML", () => {
