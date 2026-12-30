@@ -7640,3 +7640,13 @@ button.pe-ex-op:hover { background: rgba(255,255,255,0.05); }
 .cen-dia-tag.ok, .cen-dia-tag.andamento { background: none; border: 0; padding: 0; }
 .adm-nf-badge { font-size: 13px; font-weight: 500; }
 .admin-badge.admin, .admin-badge.entregador { background: none; padding: 0; color: #8b949e; }
+/* Celular (pedido de 30/12: "para celular ficou um pouco pequeno"): mês, ano e quinzena com
+   44px de altura, do tamanho do dedo. A quinzena ocupa o resto da linha; se não couber ao lado
+   do ano, desce pra uma linha só dela, de ponta a ponta. Vale também pra Pagamentos. */
+@media (max-width: 680px) {
+    .fech-select, #tela-admin-pagamentos .fech-select { height: 44px; font-size: 16px; padding: 0 32px 0 12px; }
+    .quinzena-toggle, .pag-quinzenas { flex: 1 1 240px; min-width: 0; }
+    .quinzena-btn, .pag-qz { flex: 1 1 0; height: 44px; font-size: 15px; padding: 0 10px; }
+    #tela-admin-pagamentos .adm-search-input-area.fin-busca { height: 44px; width: 100%; }
+    #tela-admin-pagamentos .adm-search-input-area input { font-size: 16px; }
+}

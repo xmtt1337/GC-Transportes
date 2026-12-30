@@ -137,3 +137,13 @@ test("tabela padrão no desenho de Pagamentos e pílula de situação virando te
     assert.match(vazio, /background:\s*none/);
     assert.match(vazio, /border:\s*0/);
 });
+
+test("no celular: mês, ano e quinzena com 44px e a quinzena ocupando o resto da linha", () => {
+    // a última regra de celular do arquivo é a que vale (vem depois das antigas de 40px)
+    const limpo = semComentario(css);
+    const ini = limpo.lastIndexOf("@media (max-width: 680px)");
+    const bloco = limpo.slice(ini, limpo.indexOf("\n}", ini));
+    assert.match(bloco, /\.fech-select, #tela-admin-pagamentos \.fech-select \{[^}]*height:\s*44px;[^}]*font-size:\s*16px/);
+    assert.match(bloco, /\.quinzena-toggle, \.pag-quinzenas \{[^}]*flex:\s*1 1 240px/);
+    assert.match(bloco, /\.quinzena-btn, \.pag-qz \{[^}]*flex:\s*1 1 0;[^}]*height:\s*44px;[^}]*font-size:\s*15px/);
+});
