@@ -83,7 +83,7 @@ function _cenCarregarDias() {
         const hoje = d.hoje;
         res.innerHTML = dias.map(x => {
             const pct = x.pacotes ? (x.conferidos / x.pacotes) * 100 : 0;
-            const cor = x.pacotes && x.conferidos >= x.pacotes ? "#22c55e" : x.conferidos ? "#eab308" : "#8494a9";
+            const cor = x.pacotes && x.conferidos >= x.pacotes ? "#22c55e" : x.conferidos ? "#eab308" : "#8b949e";
             // "pacotes" vem null quando a AT daquele dia já foi substituída e a conferência
             // nunca foi encerrada — não dá pra reconstituir, então mostra "—" em vez de 0,
             // que pareceria uma rota vazia.
@@ -195,15 +195,15 @@ function _cenBuscaCartao(r) {
 
     const linha = (rotulo, valor) => `
         <div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:12.5px">
-            <span style="color:#8494a9">${rotulo}</span>
-            <span style="color:#e2e8f0;text-align:right">${_cenEsc(valor || "—")}</span>
+            <span style="color:#8b949e">${rotulo}</span>
+            <span style="color:#e6edf3;text-align:right">${_cenEsc(valor || "—")}</span>
         </div>`;
 
     return `
-    <div style="border:1px solid ${info.cor}44;border-left:3px solid ${info.cor};border-radius:0 12px 12px 0;padding:14px;margin-bottom:10px;background:${info.cor}0d">
-        <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#e2e8f0;margin-bottom:3px">${_cenEsc(r.codigo)}</div>
+    <div style="border:1px solid ${info.cor}44;border-left:3px solid ${info.cor};border-radius:0 2px 2px 0;padding:14px;margin-bottom:10px;background:${info.cor}0d">
+        <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#e6edf3;margin-bottom:3px">${_cenEsc(r.codigo)}</div>
         <div style="font-weight:700;color:${info.cor};font-size:13.5px;margin-bottom:2px">${info.titulo}</div>
-        <div style="font-size:12px;color:#8494a9;margin-bottom:10px">${_cenEsc(info.obs)}</div>
+        <div style="font-size:12px;color:#8b949e;margin-bottom:10px">${_cenEsc(info.obs)}</div>
         ${linha("Dia da rota", br(r.dia))}
         ${linha("Cluster", r.cluster)}
         ${linha("Atribuído em", r.atribuido_em)}
@@ -256,8 +256,8 @@ function _cenCarregarClusters() {
             const semTotal = c.total === null || c.total === undefined;
             const pct = !semTotal && c.total ? (c.conferidos / c.total) * 100 : 0;
             const falta = semTotal ? 0 : Math.max(0, c.total - c.conferidos);
-            const cor = semTotal ? "#8494a9"
-                      : falta === 0 && c.total ? "#22c55e" : c.conferidos ? "#eab308" : "#8494a9";
+            const cor = semTotal ? "#8b949e"
+                      : falta === 0 && c.total ? "#22c55e" : c.conferidos ? "#eab308" : "#8b949e";
             const numero = semTotal
                 ? `${c.conferidos} conferido${c.conferidos !== 1 ? "s" : ""}`
                 : `${c.conferidos} / ${c.total}`;
@@ -374,8 +374,8 @@ function _cenPintarRota(rota, qtdClusters) {
     const feitos = rota.conferidos || 0;
     const falta  = semTotal ? 0 : Math.max(0, total - feitos);
     const pct    = !semTotal && total ? (feitos / total) * 100 : 0;
-    const cor    = semTotal ? "#8494a9"
-                 : falta === 0 && total ? "#22c55e" : feitos ? "#eab308" : "#8494a9";
+    const cor    = semTotal ? "#8b949e"
+                 : falta === 0 && total ? "#22c55e" : feitos ? "#eab308" : "#8b949e";
 
     document.getElementById("cen-rota-pct").innerText = semTotal ? "—" : _cenPctTexto(pct);
     document.getElementById("cen-rota-pct").style.color = cor;
@@ -611,7 +611,7 @@ function _cenMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; return; }
     const cor = tipo === "ok" ? "#22c55e" : tipo === "aviso" ? "#eab308" : "#ef4444";
     el.style.display = "";
-    el.innerHTML = `<div style="background:${cor}1a;border:1px solid ${cor}55;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;color:${cor}">${_cenEsc(msg)}</div>`;
+    el.innerHTML = `<div style="background:${cor}1a;border:1px solid ${cor}55;border-radius:2px;padding:10px 14px;font-size:13px;font-weight:600;color:${cor}">${_cenEsc(msg)}</div>`;
     clearTimeout(_cenMsgTimer);
     _cenMsgTimer = setTimeout(() => { el.style.display = "none"; }, 4000);
 }
@@ -632,11 +632,11 @@ function _cenRenderizar() {
 
     document.getElementById("cen-resumo").innerHTML = `
         <div class="paj-card"><div class="paj-label">Conferem</div><div class="paj-value" style="color:#22c55e">${ok}</div></div>
-        <div class="paj-card"><div class="paj-label">Faltam</div><div class="paj-value" style="color:${faltam ? "#eab308" : "#8494a9"}">${faltam}</div></div>
-        <div class="paj-card"><div class="paj-label">A mais</div><div class="paj-value" style="color:${aMais ? "#ef4444" : "#8494a9"}">${aMais}</div></div>`;
+        <div class="paj-card"><div class="paj-label">Faltam</div><div class="paj-value" style="color:${faltam ? "#eab308" : "#8b949e"}">${faltam}</div></div>
+        <div class="paj-card"><div class="paj-label">A mais</div><div class="paj-value" style="color:${aMais ? "#ef4444" : "#8b949e"}">${aMais}</div></div>`;
 
     const pct = _cenTotalGrupo ? (ok / _cenTotalGrupo) * 100 : 0;
-    const cor = !_cenTotalGrupo ? "#8494a9" : faltam === 0 ? "#22c55e" : "#eab308";
+    const cor = !_cenTotalGrupo ? "#8b949e" : faltam === 0 ? "#22c55e" : "#eab308";
     document.getElementById("cen-prog-pct").innerText = _cenPctTexto(pct);
     document.getElementById("cen-prog-pct").style.color = cor;
     // Sem nenhum pacote no grupo não dá pra dizer "tudo conferido": é a mesma tela de quem
@@ -674,7 +674,7 @@ function _cenRenderizar() {
     if (_cenFiltro === "faltam") {
         linhas = _cenFaltantes.map((f, i) => `
             <tr>
-                <td data-label="Código" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#e2e8f0">${_cenEsc(f.codigo)}</td>
+                <td data-label="Código" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#e6edf3">${_cenEsc(f.codigo)}</td>
                 <td data-label="Situação"><span style="color:#eab308;font-weight:700;font-size:12.5px">Não bipado</span></td>
                 <td data-label="Cidade">${_cenEsc(f.cidade || f.bairro || "—")}</td>
                 <td data-label=""><button type="button" class="cen-at-btn" onclick="_cenCopiarFaltante(this,${i})">Copiar</button></td>
@@ -691,20 +691,20 @@ function _cenRenderizar() {
         // cluster, e é esse número que ele precisa ler pra saber o que fazer com o pacote.
         document.getElementById("cen-thead").innerHTML = `<tr><th>Código</th><th>Resultado</th><th>Cluster do pacote</th><th>Hora</th></tr>`;
         linhas = filtradas.map(b => {
-            const r = CEN_RESULTADOS[b.resultado] || { rotulo: b.resultado, cor: "#8494a9" };
+            const r = CEN_RESULTADOS[b.resultado] || { rotulo: b.resultado, cor: "#8b949e" };
             return `
             <tr>
-                <td data-label="Código" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#e2e8f0">${_cenEsc(b.codigo)}</td>
+                <td data-label="Código" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#e6edf3">${_cenEsc(b.codigo)}</td>
                 <td data-label="Resultado"><span style="color:${r.cor};font-weight:700;font-size:12.5px">${r.rotulo}</span>${b.colega
-                    ? `<div style="font-size:11px;color:#8494a9">por ${_cenEsc(b.bipado_por || "colega")}</div>` : ""}</td>
+                    ? `<div style="font-size:11px;color:#8b949e">por ${_cenEsc(b.bipado_por || "colega")}</div>` : ""}</td>
                 <td data-label="Cluster do pacote">${_cenEsc(b.encontrado || "—")}</td>
-                <td data-label="Hora" style="font-size:12px;color:#8494a9">${_cenEsc((b.data_hora_brasilia || "").split(" ")[1] || "")}</td>
+                <td data-label="Hora" style="font-size:12px;color:#8b949e">${_cenEsc((b.data_hora_brasilia || "").split(" ")[1] || "")}</td>
             </tr>`;
         });
     }
     document.getElementById("cen-tbody-bip").innerHTML = linhas.length
         ? linhas.join("")
-        : `<tr><td colspan="4" style="text-align:center;color:#8494a9;padding:20px">Nada aqui.</td></tr>`;
+        : `<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:20px">Nada aqui.</td></tr>`;
 }
 
 function _cenVoltar() {

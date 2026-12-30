@@ -4,7 +4,7 @@ let _pedPagina = 1;
 let _pedPorPagina = 25;
 
 const _PED_TRANSP_NOMES = { loggi:'Loggi', anjun:'Anjun', jt:'J&T Express', imile:'Imile', shopee:'Shopee', cep:'CEP' };
-const _PED_TRANSP_CORES = { loggi:'#12A5E8', anjun:'#22C55E', imile:'#9333EA', jt:'#EF4444', shopee:'#F97316', cep:'#94a3b8' };
+const _PED_TRANSP_CORES = { loggi:'#12A5E8', anjun:'#22C55E', imile:'#9333EA', jt:'#EF4444', shopee:'#F97316', cep:'#8b949e' };
 
 function abrirPesquisarPedidos(event) {
     if (event) event.preventDefault();
@@ -24,10 +24,10 @@ function _pedLimparFiltro() {
 // conferência, devolução e custódia, e é a etapa que diz o que aconteceu.
 const _PED_ETAPA_CORES = {
     recebimento:            '#12A5E8',
-    conferencia_operacao:   '#3a86ff',
+    conferencia_operacao:   '#4493f8',
     conferencia_entregador: '#22c55e',
     retido:                 '#ef4444',
-    bipagem:                '#8494a9',
+    bipagem:                '#8b949e',
     devolucao:              '#f59e0b',
     faltante:               '#ef4444',
     custodia:               '#9333EA',
@@ -163,11 +163,11 @@ function _pedRenderizar(rows, filtrando) {
         listaEl.style.display = '';
         document.getElementById('ped-counter').innerText = 'Nenhum registro com esse filtro';
         document.getElementById('ped-tbody').innerHTML =
-            `<tr><td colspan="5" style="text-align:center;padding:26px;color:#8494a9">
+            `<tr><td colspan="5" style="text-align:center;padding:26px;color:#8b949e">
                 Nenhum registro com esse filtro nos carregados.
                 Digite o código inteiro para procurar no sistema todo.
                 <button type="button" onclick="_pedLimparBusca()"
-                        style="margin-left:10px;background:rgba(58,134,255,0.1);border:1px solid rgba(58,134,255,0.35);color:#5d9aff;border-radius:8px;padding:5px 12px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer">Limpar busca</button>
+                        style="margin-left:10px;background:rgba(139,148,158,0.1);border:1px solid rgba(68,147,248,0.35);color:#4493f8;border-radius:2px;padding:5px 12px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer">Limpar busca</button>
             </td></tr>`;
         document.getElementById('ped-pagina-info').innerText = '';
         return;
@@ -203,11 +203,11 @@ function _pedRenderizarPagina() {
     tbody.innerHTML = pagina.map(r => {
         const errado = r.alerta === 'lugar_errado';
         return `<tr>
-            <td style="font-size:12px;color:#94a3b8;font-family:monospace">${_pedEsc(r.codigo) || '—'}</td>
-            <td><span style="font-weight:600;color:${_PED_ETAPA_CORES[r.etapa] || '#8494a9'}">${_pedEsc(r.etapa_rotulo)}</span></td>
+            <td style="font-size:12px;color:#8b949e;font-family:monospace">${_pedEsc(r.codigo) || '—'}</td>
+            <td><span style="font-weight:600;color:${_PED_ETAPA_CORES[r.etapa] || '#8b949e'}">${_pedEsc(r.etapa_rotulo)}</span></td>
             <td${errado ? ' style="color:#ef4444;font-weight:600"' : ''}>${_pedEsc(r.detalhe) || '—'}</td>
             <td style="font-size:12px;white-space:nowrap">${_pedEsc(_pedQuando(r))}</td>
-            <td style="font-size:12px;color:#8494a9">${_pedEsc(r.usuario) || '—'}</td>
+            <td style="font-size:12px;color:#8b949e">${_pedEsc(r.usuario) || '—'}</td>
         </tr>`;
     }).join('');
 
@@ -292,7 +292,7 @@ function _pedRenderizarBuscando(termo) {
     document.getElementById('ped-lista').style.display = '';
     document.getElementById('ped-counter').innerText = 'Procurando no sistema inteiro...';
     document.getElementById('ped-tbody').innerHTML =
-        `<tr><td colspan="5" style="text-align:center;padding:26px;color:#8494a9">Procurando ${_pedEsc(termo)} fora do período carregado...</td></tr>`;
+        `<tr><td colspan="5" style="text-align:center;padding:26px;color:#8b949e">Procurando ${_pedEsc(termo)} fora do período carregado...</td></tr>`;
     document.getElementById('ped-pagina-info').innerText = '';
 }
 
@@ -319,18 +319,18 @@ function _pedBuscarNoServidor(termo, meu, locais) {
     .catch(() => {
         if (meu !== _pedBuscaAtual || temLocal) return;
         document.getElementById('ped-tbody').innerHTML =
-            `<tr><td colspan="5" style="text-align:center;padding:26px;color:#8494a9">Erro ao conectar com o servidor.</td></tr>`;
+            `<tr><td colspan="5" style="text-align:center;padding:26px;color:#8b949e">Erro ao conectar com o servidor.</td></tr>`;
     });
 }
 
 function _pedRenderizarNadaNoSistema(termo) {
     document.getElementById('ped-counter').innerText = 'Nada encontrado';
     document.getElementById('ped-tbody').innerHTML =
-        `<tr><td colspan="5" style="text-align:center;padding:26px;color:#8494a9">
-            <strong style="color:#cbd5e1">${_pedEsc(termo)}</strong> nunca foi bipado no sistema —
+        `<tr><td colspan="5" style="text-align:center;padding:26px;color:#8b949e">
+            <strong style="color:#c9d1d9">${_pedEsc(termo)}</strong> nunca foi bipado no sistema —
             nem no recebimento, nem em conferência nenhuma — e não é AT pedida por entregador.
             <button type="button" onclick="_pedLimparBusca()"
-                    style="margin-left:10px;background:rgba(58,134,255,0.1);border:1px solid rgba(58,134,255,0.35);color:#5d9aff;border-radius:8px;padding:5px 12px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer">Limpar busca</button>
+                    style="margin-left:10px;background:rgba(139,148,158,0.1);border:1px solid rgba(68,147,248,0.35);color:#4493f8;border-radius:2px;padding:5px 12px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer">Limpar busca</button>
         </td></tr>`;
     document.getElementById('ped-pagina-info').innerText = '';
 }

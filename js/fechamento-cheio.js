@@ -98,7 +98,7 @@ function _chHtmlTopo(dados, blocos, codigo) {
             ? ` · terceirizada sobre <b>${t.pacotes_terceirizada.toLocaleString("pt-BR")}</b> deles` : ""}</div></div>
         ${ts.length ? `<div class="cft-secao">Por transportadora</div><div class="rq-transp">${ts.map(x => {
             const pct = t.bruto ? x.valor / t.bruto * 100 : 0;
-            return `<div class="rq-transp-linha" style="--rq-cor:${cores.get(x.nome) || "#64748b"}">
+            return `<div class="rq-transp-linha" style="--rq-cor:${cores.get(x.nome) || "#6e7681"}">
                 <span class="rq-transp-nome">${_rqEsc(x.nome)}</span>
                 <span class="rq-transp-pac">${x.pacotes.toLocaleString("pt-BR")} pacotes</span>
                 <span class="rq-transp-barra"><em><i style="width:${pct.toFixed(1)}%"></i></em></span>

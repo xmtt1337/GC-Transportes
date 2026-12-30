@@ -114,7 +114,7 @@ test("rosca: a parte de cada transportadora, na cor dela, sem quem não entregou
     assert.strictEqual(ini.iniCorDa("Total Express"), "#EAB308");
     assert.strictEqual(ini.iniCorDa("iMile"), "#9333EA");
     assert.strictEqual(ini.iniCorDa("J&T"), "#EF4444");
-    assert.strictEqual(ini.iniCorDa("Transportadora Nova"), "#64748B");
+    assert.strictEqual(ini.iniCorDa("Transportadora Nova"), "#6E7681");
 });
 
 test("rosca com uma transportadora só: o anel inteiro, sem sair do lugar", () => {

@@ -63,7 +63,7 @@ function _enrPct(p) {
 // Mesmas faixas de Torre de Controle > Na Rua (_snrCorPerformance): 90 pra cima
 // verde, 75 pra cima amarelo, abaixo vermelho.
 function _enrCorPerformance(p) {
-    if (p === null || p === undefined || !isFinite(p)) return "#8494a9";
+    if (p === null || p === undefined || !isFinite(p)) return "#8b949e";
     if (p >= 90) return "#22c55e";
     if (p >= 75) return "#eab308";
     return "#ef4444";
@@ -117,7 +117,7 @@ function _enrEntregadorHtml(e) {
 
 function _enrTranspHtml(t) {
     const aberta = t.chave === _enrTransp;
-    const cor = ENR_CORES[t.chave] || "#94a3b8";
+    const cor = ENR_CORES[t.chave] || "#8b949e";
     const pendentes = t.pendentes ? _enrPlural(t.pendentes, "pendente", "pendentes") : "Tudo entregue";
     // Com rota, o número grande é a performance; sem rota não há o que medir.
     const numero = t.total

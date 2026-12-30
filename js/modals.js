@@ -1,11 +1,11 @@
 // ───── CUSTOM MODALS ─────
-const _gcOverlayStyle = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(7,9,14,0.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
-const _gcCardStyle    = "background:#111827;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:26px 28px 22px;max-width:420px;width:100%;box-shadow:0 24px 48px rgba(0,0,0,0.7);font-family:Inter,system-ui,sans-serif";
-const _gcTitleStyle   = "font-size:15px;font-weight:700;color:#f1f5f9;margin-bottom:8px";
-const _gcMsgStyle     = "font-size:14px;color:#94a3b8;line-height:1.6;margin-bottom:22px;white-space:pre-line";
+const _gcOverlayStyle = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(1,4,9,0.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
+const _gcCardStyle    = "background:#161b22;border:1px solid rgba(255,255,255,0.1);border-radius:2px;padding:26px 28px 22px;max-width:420px;width:100%;box-shadow:0 24px 48px rgba(0,0,0,0.7);font-family:Inter,system-ui,sans-serif";
+const _gcTitleStyle   = "font-size:15px;font-weight:700;color:#e6edf3;margin-bottom:8px";
+const _gcMsgStyle     = "font-size:14px;color:#8b949e;line-height:1.6;margin-bottom:22px;white-space:pre-line";
 const _gcBtnsStyle    = "display:flex;gap:10px;justify-content:flex-end";
-const _gcBtnOkStyle   = "background:#3a86ff;color:#fff;border:none;border-radius:9px;padding:9px 22px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit";
-const _gcBtnCxStyle   = "background:rgba(255,255,255,0.05);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:9px 20px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit";
+const _gcBtnOkStyle   = "background:#4493f8;color:#fff;border:none;border-radius:2px;padding:9px 22px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit";
+const _gcBtnCxStyle   = "background:rgba(255,255,255,0.05);color:#8b949e;border:1px solid rgba(255,255,255,0.1);border-radius:2px;padding:9px 20px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit";
 
 // Senha temporária aparece uma vez só — não fica guardada em lugar de onde dê pra consultar
 // depois, de propósito. Por isso este modal existe separado do gcAlert: ele obriga a olhar,
@@ -21,24 +21,24 @@ function gcSenhaGerada(lista, titulo, textoCopiar) {
         overlay.setAttribute("style", _gcOverlayStyle);
         const corpo = umSo
             ? `<div style="text-align:center;margin:18px 0 20px">
-                   <div style="font-size:12px;color:#8494a9;margin-bottom:4px">${_gcEsc(linhas[0].name || "")}</div>
-                   <div style="font-size:13px;color:#cbd5e1;margin-bottom:12px">Usuário <strong style="color:#e2e8f0">${_gcEsc(linhas[0].username)}</strong></div>
-                   <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;font-weight:700;letter-spacing:.06em;color:#3a86ff;background:rgba(58,134,255,0.1);border:1px solid rgba(58,134,255,0.3);border-radius:10px;padding:14px 10px">${_gcEsc(linhas[0].senha_temporaria)}</div>
+                   <div style="font-size:12px;color:#8b949e;margin-bottom:4px">${_gcEsc(linhas[0].name || "")}</div>
+                   <div style="font-size:13px;color:#c9d1d9;margin-bottom:12px">Usuário <strong style="color:#e6edf3">${_gcEsc(linhas[0].username)}</strong></div>
+                   <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;font-weight:700;letter-spacing:.06em;color:#4493f8;background:rgba(139,148,158,0.1);border:1px solid rgba(68,147,248,0.3);border-radius:2px;padding:14px 10px">${_gcEsc(linhas[0].senha_temporaria)}</div>
                </div>`
-            : `<div style="max-height:260px;overflow-y:auto;margin:16px 0 18px;border:1px solid rgba(255,255,255,0.1);border-radius:10px">
+            : `<div style="max-height:260px;overflow-y:auto;margin:16px 0 18px;border:1px solid rgba(255,255,255,0.1);border-radius:2px">
                    ${linhas.map(l => `
                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.06)">
                        <div style="min-width:0">
-                           <div style="font-size:12.5px;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_gcEsc(l.name || l.username)}</div>
-                           <div style="font-size:11px;color:#8494a9">${_gcEsc(l.username)}</div>
+                           <div style="font-size:12.5px;color:#e6edf3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_gcEsc(l.name || l.username)}</div>
+                           <div style="font-size:11px;color:#8b949e">${_gcEsc(l.username)}</div>
                        </div>
-                       <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700;color:#3a86ff;flex-shrink:0">${_gcEsc(l.senha_temporaria)}</div>
+                       <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700;color:#4493f8;flex-shrink:0">${_gcEsc(l.senha_temporaria)}</div>
                    </div>`).join("")}
                </div>`;
 
         overlay.innerHTML = `<div style="${_gcCardStyle};max-width:${umSo ? 420 : 520}px">
             <div style="${_gcTitleStyle}">${_gcEsc(titulo || (umSo ? "Senha temporária gerada" : `${linhas.length} senhas geradas`))}</div>
-            <div style="font-size:13px;color:#94a3b8;line-height:1.6">Anote agora e entregue ${umSo ? "à pessoa" : "a cada pessoa"}. Depois de fechar, esta senha não aparece mais — só resetando de novo.</div>
+            <div style="font-size:13px;color:#8b949e;line-height:1.6">Anote agora e entregue ${umSo ? "à pessoa" : "a cada pessoa"}. Depois de fechar, esta senha não aparece mais — só resetando de novo.</div>
             ${corpo}
             <div style="${_gcBtnsStyle}">
                 <button data-copiar style="${_gcBtnCxStyle}">Copiar</button>
@@ -264,8 +264,8 @@ function _baixarPainelAdminPDF() {
     const multasVazio = !multasRows.length;
 
     const pCard = (label, val, neg) =>
-        `<div style="flex:1;min-width:120px;background:#1b263b;border:1px solid rgba(58,134,255,0.13);border-radius:8px;padding:10px 12px">
-            <div style="font-size:10px;color:#7a8599;margin-bottom:5px">${label}</div>
+        `<div style="flex:1;min-width:120px;background:#161b22;border:1px solid rgba(139,148,158,0.13);border-radius:2px;padding:10px 12px">
+            <div style="font-size:10px;color:#7d8590;margin-bottom:5px">${label}</div>
             <div style="font-size:14px;font-weight:700;color:${neg?"#f87171":"#4ade80"}">${val}</div>
         </div>`;
 
@@ -279,25 +279,25 @@ function _baixarPainelAdminPDF() {
     ];
 
     const htmlStr = `
-    <div style="background:#0f0f14;color:#f1f5f9;font-family:Arial,Helvetica,sans-serif;padding:22px;width:760px;box-sizing:border-box">
+    <div style="background:#0f0f14;color:#e6edf3;font-family:Arial,Helvetica,sans-serif;padding:22px;width:760px;box-sizing:border-box">
 
-        <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid rgba(58,134,255,0.25)">
-            <div style="font-size:9px;font-weight:700;color:#3a86ff;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">GC TRANSPORTES · FECHAMENTO</div>
-            <div style="font-size:18px;font-weight:700;color:#f1f5f9;margin-bottom:3px">${nome}</div>
-            <div style="font-size:12px;color:#7a8599">${quinzena}ª Quinzena &nbsp;·&nbsp; ${mes} / ${ano}</div>
+        <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid rgba(139,148,158,0.25)">
+            <div style="font-size:9px;font-weight:700;color:#4493f8;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">GC TRANSPORTES · FECHAMENTO</div>
+            <div style="font-size:18px;font-weight:700;color:#e6edf3;margin-bottom:3px">${nome}</div>
+            <div style="font-size:12px;color:#7d8590">${quinzena}ª Quinzena &nbsp;·&nbsp; ${mes} / ${ano}</div>
         </div>
 
-        <div style="background:${bannerNeg?"rgba(239,68,68,0.09)":"rgba(34,197,94,0.09)"};border:1px solid ${mainColor};border-radius:10px;padding:14px 18px;margin-bottom:14px;display:flex;gap:20px;align-items:center">
+        <div style="background:${bannerNeg?"rgba(239,68,68,0.09)":"rgba(34,197,94,0.09)"};border:1px solid ${mainColor};border-radius:2px;padding:14px 18px;margin-bottom:14px;display:flex;gap:20px;align-items:center">
             <div>
                 <div style="font-size:9px;font-weight:700;color:${mainColor};text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Valor líquido a receber</div>
                 <div style="font-size:26px;font-weight:700;color:${mainColor}">${g("adm-pb-total-receber")}</div>
-                <div style="font-size:10px;color:#7a8599;margin-top:3px">Resultado final após todos os descontos e acréscimos</div>
+                <div style="font-size:10px;color:#7d8590;margin-top:3px">Resultado final após todos os descontos e acréscimos</div>
             </div>
-            <div style="width:1px;background:rgba(58,134,255,0.2);height:48px"></div>
+            <div style="width:1px;background:rgba(139,148,158,0.2);height:48px"></div>
             <div>
-                <div style="font-size:10px;color:#7a8599;margin-bottom:2px">Total entregues</div>
-                <div style="font-size:22px;font-weight:700;color:#f1f5f9">${g("adm-pb-total-entregues")}</div>
-                <div style="font-size:9px;color:#7a8599;margin-top:2px">pacotes finalizados</div>
+                <div style="font-size:10px;color:#7d8590;margin-bottom:2px">Total entregues</div>
+                <div style="font-size:22px;font-weight:700;color:#e6edf3">${g("adm-pb-total-entregues")}</div>
+                <div style="font-size:9px;color:#7d8590;margin-top:2px">pacotes finalizados</div>
             </div>
         </div>
 
@@ -309,23 +309,23 @@ function _baixarPainelAdminPDF() {
             ${pCard("Ticket Log", g("adm-paj-ticket"), true)}
         </div>
 
-        <div style="font-size:10px;font-weight:700;color:#aab4c8;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Transportadoras</div>
+        <div style="font-size:10px;font-weight:700;color:#b1bac4;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Transportadoras</div>
         <div style="display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap">
             ${transpDefs.map(([label,vId,qId]) =>
-                `<div style="flex:1;min-width:110px;background:#1b263b;border:1px solid rgba(58,134,255,0.13);border-radius:8px;padding:10px 12px">
-                    <div style="font-size:11px;font-weight:700;color:#f1f5f9;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(58,134,255,0.1)">${label}</div>
-                    <div style="font-size:9px;color:#7a8599;margin-bottom:2px">Valor</div>
+                `<div style="flex:1;min-width:110px;background:#161b22;border:1px solid rgba(139,148,158,0.13);border-radius:2px;padding:10px 12px">
+                    <div style="font-size:11px;font-weight:700;color:#e6edf3;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(139,148,158,0.1)">${label}</div>
+                    <div style="font-size:9px;color:#7d8590;margin-bottom:2px">Valor</div>
                     <div style="font-size:13px;font-weight:700;color:#4ade80;margin-bottom:5px">${g(vId)}</div>
-                    <div style="font-size:9px;color:#7a8599">${g(qId)}</div>
+                    <div style="font-size:9px;color:#7d8590">${g(qId)}</div>
                 </div>`).join("")}
         </div>
 
-        <div style="font-size:10px;font-weight:700;color:#aab4c8;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Ocorrências</div>
+        <div style="font-size:10px;font-weight:700;color:#b1bac4;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Ocorrências</div>
         <div style="display:flex;gap:10px">
-            <div style="flex:1;background:#1b263b;border:1px solid rgba(58,134,255,0.13);border-radius:8px;padding:12px">
-                <div style="font-size:11px;font-weight:700;color:#f1f5f9;margin-bottom:8px">Extravios</div>
+            <div style="flex:1;background:#161b22;border:1px solid rgba(139,148,158,0.13);border-radius:2px;padding:12px">
+                <div style="font-size:11px;font-weight:700;color:#e6edf3;margin-bottom:8px">Extravios</div>
                 ${extVazio
-                    ? `<div style="font-size:11px;color:#7b98b5;padding:6px 0">Nenhum extravio no período</div>`
+                    ? `<div style="font-size:11px;color:#8b949e;padding:6px 0">Nenhum extravio no período</div>`
                     : extEls.map(el => {
                         const tr   = el.querySelector(".extr-transp")?.innerText || "—";
                         const cod  = el.querySelector(".extr-codigo")?.innerText || "—";
@@ -333,32 +333,32 @@ function _baixarPainelAdminPDF() {
                         const vEl  = el.querySelector(".extr-valor");
                         const val  = vEl?.innerText || "—";
                         const neg  = vEl?.className?.includes("val-neg");
-                        return `<div style="background:rgba(15,15,20,0.55);border-radius:6px;padding:7px 9px;margin-bottom:5px">
+                        return `<div style="background:rgba(15,15,20,0.55);border-radius:2px;padding:7px 9px;margin-bottom:5px">
                             <div style="display:flex;justify-content:space-between;margin-bottom:2px">
-                                <span style="font-size:10px;font-weight:700;color:#94a3b8">${tr}</span>
-                                <span style="font-size:9px;font-family:monospace;color:#8494a9">${cod}</span>
+                                <span style="font-size:10px;font-weight:700;color:#8b949e">${tr}</span>
+                                <span style="font-size:9px;font-family:monospace;color:#8b949e">${cod}</span>
                             </div>
-                            <div style="font-size:10px;color:#7a8599;margin-bottom:2px">${end}</div>
-                            <div style="font-size:11px;font-weight:700;color:${neg?"#f87171":"#94a3b8"}">${val}</div>
+                            <div style="font-size:10px;color:#7d8590;margin-bottom:2px">${end}</div>
+                            <div style="font-size:11px;font-weight:700;color:${neg?"#f87171":"#8b949e"}">${val}</div>
                         </div>`;
                     }).join("")}
             </div>
-            <div style="flex:1;background:#1b263b;border:1px solid rgba(58,134,255,0.13);border-radius:8px;padding:12px">
-                <div style="font-size:11px;font-weight:700;color:#f1f5f9;margin-bottom:8px">Multas</div>
+            <div style="flex:1;background:#161b22;border:1px solid rgba(139,148,158,0.13);border-radius:2px;padding:12px">
+                <div style="font-size:11px;font-weight:700;color:#e6edf3;margin-bottom:8px">Multas</div>
                 <table style="width:100%;border-collapse:collapse">
-                    <thead><tr style="border-bottom:1px solid rgba(58,134,255,0.15)">
-                        <th style="text-align:left;font-size:9px;color:#7b98b5;padding:3px 5px;font-weight:600">Transportadora</th>
-                        <th style="text-align:left;font-size:9px;color:#7b98b5;padding:3px 5px;font-weight:600">Código</th>
-                        <th style="text-align:right;font-size:9px;color:#7b98b5;padding:3px 5px;font-weight:600">Valor</th>
+                    <thead><tr style="border-bottom:1px solid rgba(139,148,158,0.15)">
+                        <th style="text-align:left;font-size:9px;color:#8b949e;padding:3px 5px;font-weight:600">Transportadora</th>
+                        <th style="text-align:left;font-size:9px;color:#8b949e;padding:3px 5px;font-weight:600">Código</th>
+                        <th style="text-align:right;font-size:9px;color:#8b949e;padding:3px 5px;font-weight:600">Valor</th>
                     </tr></thead>
                     <tbody>
                         ${multasVazio
-                            ? `<tr><td colspan="3" style="font-size:10px;color:#7b98b5;padding:6px 5px">Nenhuma multa no período</td></tr>`
+                            ? `<tr><td colspan="3" style="font-size:10px;color:#8b949e;padding:6px 5px">Nenhuma multa no período</td></tr>`
                             : multasRows.map(m =>
-                                `<tr style="border-bottom:1px solid rgba(58,134,255,0.08)">
-                                    <td style="font-size:10px;font-family:monospace;color:#94a3b8;padding:4px 5px">${m.transp}</td>
-                                    <td style="font-size:10px;font-family:monospace;color:#94a3b8;padding:4px 5px">${m.codigo}</td>
-                                    <td style="font-size:10px;text-align:right;font-weight:700;color:${m.isNeg?"#f87171":"#94a3b8"};padding:4px 5px">${m.valor}</td>
+                                `<tr style="border-bottom:1px solid rgba(139,148,158,0.08)">
+                                    <td style="font-size:10px;font-family:monospace;color:#8b949e;padding:4px 5px">${m.transp}</td>
+                                    <td style="font-size:10px;font-family:monospace;color:#8b949e;padding:4px 5px">${m.codigo}</td>
+                                    <td style="font-size:10px;text-align:right;font-weight:700;color:${m.isNeg?"#f87171":"#8b949e"};padding:4px 5px">${m.valor}</td>
                                 </tr>`).join("")}
                     </tbody>
                 </table>
@@ -368,7 +368,7 @@ function _baixarPainelAdminPDF() {
 
     // Overlay de loading
     const overlay = document.createElement("div");
-    overlay.style.cssText = "position:fixed;inset:0;background:rgba(7,9,14,0.88);display:flex;align-items:center;justify-content:center;z-index:9998;font-family:Inter,sans-serif";
+    overlay.style.cssText = "position:fixed;inset:0;background:rgba(1,4,9,0.88);display:flex;align-items:center;justify-content:center;z-index:9998;font-family:Inter,sans-serif";
     overlay.innerHTML = `<div style="width:min(420px,90vw)">${skLogo(false, "Gerando PDF")}</div>`;
     document.body.appendChild(overlay);
 

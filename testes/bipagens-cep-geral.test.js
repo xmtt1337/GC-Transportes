@@ -32,7 +32,7 @@ test("CEP do planejamento geral vira um cartão 'Geral'", () => {
   }]);
   assert.match(html, />Geral</);
   assert.match(html, /Ana Teste da Silva - Videira/);
-  assert.match(html, /#3a86ff/);
+  assert.match(html, /#4493f8/);
   assert.strictEqual((html.match(/bip-result-card/g) || []).length, 1);
 });
 

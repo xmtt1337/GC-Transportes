@@ -31,10 +31,10 @@ const _CD_POLOS = { cacador: "Caçador", videira: "Videira", joacaba: "Joaçaba"
 const _CD_ATUALIZAR_MS = 60000;
 // As cores da tela padrão no tema do sistema (escuro).
 const _CD_TEMA = {
-    "--xcp-texto": "#e2e8f0", "--xcp-sub": "#8494a9", "--xcp-borda": "rgba(255,255,255,0.08)", "--xcp-cartao": "transparent",
-    "--xcp-janela": "#121a26", "--xcp-cabecalho": "#141b26", "--xcp-linha": "rgba(255,255,255,0.04)", "--xcp-hover": "rgba(255,255,255,0.03)",
-    "--xcp-destaque": "#3a86ff", "--xcp-ok": "#22c55e", "--xcp-base": "#f59e0b", "--xcp-erro": "#ef4444", "--xcp-trilho": "rgba(255,255,255,0.08)",
-    "--xcp-campo": "rgba(255,255,255,0.04)", "--xcp-veu": "rgba(2,6,14,0.7)", "--xcp-raio": "12px", "--xcp-sombra": "none",
+    "--xcp-texto": "#e6edf3", "--xcp-sub": "#8b949e", "--xcp-borda": "rgba(255,255,255,0.08)", "--xcp-cartao": "transparent",
+    "--xcp-janela": "#161b22", "--xcp-cabecalho": "#161b22", "--xcp-linha": "rgba(255,255,255,0.04)", "--xcp-hover": "rgba(255,255,255,0.03)",
+    "--xcp-destaque": "#4493f8", "--xcp-ok": "#22c55e", "--xcp-base": "#f59e0b", "--xcp-erro": "#ef4444", "--xcp-trilho": "rgba(255,255,255,0.08)",
+    "--xcp-campo": "rgba(255,255,255,0.04)", "--xcp-veu": "rgba(1,4,9,0.7)", "--xcp-raio": "12px", "--xcp-sombra": "none",
 };
 
 const _cdEstado = {};   // por transportadora: { dados, dia, polo, timer, vista }
@@ -198,14 +198,14 @@ async function _cdAbrirLogin(usuario) {
     }
     const conhecidas = [...new Set(_cdLista.map(l => l.cidade))].sort((a, b) => a.localeCompare(b, "pt-BR"));
     _cdModal(`
-        <div class="cft-modal-titulo">Cidades de <span style="color:#e2e8f0">${_cdEsc(usuario)}</span> na ${_cdEsc(cfg.nome)}</div>
+        <div class="cft-modal-titulo">Cidades de <span style="color:#e6edf3">${_cdEsc(usuario)}</span> na ${_cdEsc(cfg.nome)}</div>
         <div class="cft-ajuda">Cadastradas (a conferência só dá "certo" nestas):</div>
         ${dele.length ? `<div class="cft-pend-tags" style="margin:6px 0 12px">${dele.map(l => `<span class="cft-tag">${_cdEsc(l.cidade)}
             <a href="#" class="lag-acao" title="Tirar esta cidade" data-u="${_cdEsc(usuario)}" onclick="event.preventDefault();_cdTirarCidade(${Number(l.id)}, this.dataset.u)">×</a></span>`).join("")}</div>`
             : `<div class="cft-ajuda" style="font-style:italic;margin:6px 0 12px">Nenhuma: os pedidos dele aparecem como "Entregador sem cidade cadastrada".</div>`}
         ${hoje.size ? `<div class="cft-ajuda">Cidades dele hoje que não estão na lista. Marque as que ele faz:</div>
             <div style="display:flex;flex-direction:column;gap:4px;margin:6px 0 12px;max-height:200px;overflow:auto">
-            ${[...hoje].map(([c, n]) => `<label class="cft-ajuda" style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#cbd5e1">
+            ${[...hoje].map(([c, n]) => `<label class="cft-ajuda" style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#c9d1d9">
                 <input type="checkbox" class="cd-marca" value="${_cdEsc(c)}"> ${_cdEsc(c)} <span class="cft-ajuda">${_cdNum(n)} pedido(s)</span></label>`).join("")}
             </div>` : ""}
         <label class="cft-rotulo" for="cd-outra">Outra cidade</label>

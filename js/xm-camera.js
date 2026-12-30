@@ -30,17 +30,17 @@ function xmCameraFoto(inputReservaId, titulo) {
     overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:#000;display:flex;flex-direction:column");
     // object-fit:contain — o que aparece na tela é exatamente o que vai na foto.
     overlay.innerHTML = `
-        <div style="padding:14px 16px;color:#f1f5f9;font-size:15px;font-weight:700">${titulo || "Tirar foto"}</div>
+        <div style="padding:14px 16px;color:#e6edf3;font-size:15px;font-weight:700">${titulo || "Tirar foto"}</div>
         <div style="flex:1;position:relative;min-height:0">
             <video id="xm-cam-video" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;background:#000" muted playsinline autoplay></video>
             <img id="xm-cam-preview" alt="" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;display:none">
             <div id="xm-cam-erro" style="display:none;position:absolute;left:16px;right:16px;top:40%;color:#f87171;font-size:14px;text-align:center"></div>
         </div>
         <div style="padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px">
-            <button id="xm-cam-cancelar" style="flex:1;padding:12px;border:none;background:none;color:#94a3b8;font-size:15px;font-family:inherit;text-align:left;cursor:pointer">Cancelar</button>
+            <button id="xm-cam-cancelar" style="flex:1;padding:12px;border:none;background:none;color:#8b949e;font-size:15px;font-family:inherit;text-align:left;cursor:pointer">Cancelar</button>
             <button id="xm-cam-disparar" aria-label="Tirar foto" disabled style="width:68px;height:68px;border-radius:50%;border:4px solid rgba(255,255,255,0.35);background:#fff;background-clip:padding-box;cursor:pointer;flex:none;opacity:0.4"></button>
-            <button id="xm-cam-usar" style="display:none;flex:none;padding:12px 18px;border-radius:10px;border:none;background:#3a86ff;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer">Usar foto</button>
-            <button id="xm-cam-reserva" style="display:none;flex:none;padding:12px 18px;border-radius:10px;border:none;background:#3a86ff;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer">Abrir câmera do celular</button>
+            <button id="xm-cam-usar" style="display:none;flex:none;padding:12px 18px;border-radius:2px;border:none;background:#4493f8;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer">Usar foto</button>
+            <button id="xm-cam-reserva" style="display:none;flex:none;padding:12px 18px;border-radius:2px;border:none;background:#4493f8;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer">Abrir câmera do celular</button>
             <div style="flex:1"></div>
         </div>`;
     document.body.appendChild(overlay);

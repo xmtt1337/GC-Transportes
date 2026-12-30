@@ -102,9 +102,9 @@ function _carregarPainel() {
                         <div style="width:48px;height:48px;border-radius:50%;background:rgba(239,68,68,0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
                             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                         </div>
-                        <div style="font-size:15px;font-weight:700;color:#f1f5f9;margin-bottom:8px">Regularize a nota fiscal pendente</div>
-                        <div style="font-size:13.5px;color:#94a3b8;line-height:1.6;margin-bottom:20px">${body.error}</div>
-                        <button onclick="abrirMinhasNFs()" style="padding:11px 22px;border-radius:10px;border:none;background:#3a86ff;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Ir para Notas Fiscais</button>
+                        <div style="font-size:15px;font-weight:700;color:#e6edf3;margin-bottom:8px">Regularize a nota fiscal pendente</div>
+                        <div style="font-size:13.5px;color:#8b949e;line-height:1.6;margin-bottom:20px">${body.error}</div>
+                        <button onclick="abrirMinhasNFs()" style="padding:11px 22px;border-radius:2px;border:none;background:#4493f8;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Ir para Notas Fiscais</button>
                     </div>`;
             } else {
                 empty.innerText = body.error || "Nenhum fechamento encontrado para este período.";
@@ -132,20 +132,20 @@ function _carregarPainel() {
             antRow.style.display = "";
             if (temAnt) {
                 antRow.innerHTML = `
-                <div style="border:1px solid rgba(58,134,255,0.25);background:rgba(58,134,255,0.07);border-radius:14px;padding:12px 16px;display:flex;align-items:flex-start;gap:10px;margin-bottom:12px">
-                    <div style="color:#3a86ff;flex-shrink:0;margin-top:1px">
+                <div style="border:1px solid rgba(139,148,158,0.25);background:rgba(139,148,158,0.07);border-radius:2px;padding:12px 16px;display:flex;align-items:flex-start;gap:10px;margin-bottom:12px">
+                    <div style="color:#4493f8;flex-shrink:0;margin-top:1px">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                     </div>
                     <div>
-                        <div style="font-size:13px;font-weight:700;color:#3a86ff;margin-bottom:5px">Saldo disponível na Trampay</div>
-                        <div style="font-size:12px;color:#94a3b8">
-                            Antecipado: <strong style="color:#e2e8f0">${d.antecipado}</strong>
+                        <div style="font-size:13px;font-weight:700;color:#4493f8;margin-bottom:5px">Saldo disponível na Trampay</div>
+                        <div style="font-size:12px;color:#8b949e">
+                            Antecipado: <strong style="color:#e6edf3">${d.antecipado}</strong>
                         </div>
                         ${(() => {
                             const liquidoNum = (d.total_receber_num || 0) - (d.antecipado_num || 0);
                             if (liquidoNum > 0.01) {
                                 const dataPrev = _calcularDataPagamento(_fMes, _fAno, _fQuinzena);
-                                return `<div style="font-size:12px;color:#94a3b8;margin-top:3px">Saldo a receber em ${dataPrev}: <strong style="color:#e2e8f0">${d.liquido}</strong></div>`;
+                                return `<div style="font-size:12px;color:#8b949e;margin-top:3px">Saldo a receber em ${dataPrev}: <strong style="color:#e6edf3">${d.liquido}</strong></div>`;
                             }
                             return "";
                         })()}
@@ -154,7 +154,7 @@ function _carregarPainel() {
                 </div>`;
             } else if (antInfo && (antInfo.status === "pendente" || antInfo.status === "aprovada")) {
                 antRow.innerHTML = `
-                <div style="border:1px solid rgba(234,179,8,0.2);background:rgba(234,179,8,0.06);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:12px;color:#eab308;margin-bottom:12px">
+                <div style="border:1px solid rgba(234,179,8,0.2);background:rgba(234,179,8,0.06);border-radius:2px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:12px;color:#eab308;margin-bottom:12px">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                     Solicitação enviada — aguardando liberação do saldo na Trampay
                 </div>`;
@@ -163,8 +163,8 @@ function _carregarPainel() {
             } else {
                 const dataPrev = _calcularDataPagamento(_fMes, _fAno, _fQuinzena);
                 antRow.innerHTML = `
-                <div style="font-size:12px;color:#8494a9;padding:4px 2px">
-                    Previsão de recebimento: <strong style="color:#94a3b8">${dataPrev}</strong>
+                <div style="font-size:12px;color:#8b949e;padding:4px 2px">
+                    Previsão de recebimento: <strong style="color:#8b949e">${dataPrev}</strong>
                 </div>`;
             }
         } else {
@@ -269,7 +269,7 @@ let _relDriverArquivo = "Relatorio.xlsx";
 let _relDriverChart   = null;
 
 const _REL_DRIVER_LABELS = { "JET": "J&T", "Imile": "iMile" };
-const _REL_DRIVER_CORES  = { "Loggi": "#12A5E8", "Anjun": "#22C55E", "Imile": "#9333EA", "JET": "#EF4444", "Total Express": "#3a86ff", "Shopee": "#F97316" };
+const _REL_DRIVER_CORES  = { "Loggi": "#12A5E8", "Anjun": "#22C55E", "Imile": "#9333EA", "JET": "#EF4444", "Total Express": "#4493f8", "Shopee": "#F97316" };
 
 // Nome do arquivo baixado, bem descritivo:
 // "Relatorio Fechamento - <Entregador> - <Transportadora|Todas> - 2ª Quinzena Junho 2026.xlsx"
@@ -331,7 +331,7 @@ function _abrirRelatorioDriverCom(url, subtitulo, nomeArquivo, filtroTransp) {
         if (filtroTransp) lista = lista.filter(t => t.transportadora === filtroTransp);
         if (!lista.length) {
             const onde = filtroTransp ? `na ${_REL_DRIVER_LABELS[filtroTransp] || filtroTransp}` : "nos relatórios";
-            body.innerHTML = `<div style="color:#8494a9;font-size:13px;padding:24px 0;text-align:center">Nenhuma entrega encontrada ${onde} nesse período.</div>`;
+            body.innerHTML = `<div style="color:#8b949e;font-size:13px;padding:24px 0;text-align:center">Nenhuma entrega encontrada ${onde} nesse período.</div>`;
             return;
         }
         _relDriverDados = { transportadoras: lista };
@@ -397,7 +397,7 @@ function _abrirRelatorioDriverCom(url, subtitulo, nomeArquivo, filtroTransp) {
 
         body.innerHTML = chartHtml + cidadesHtml + lista.map(t => {
             const label = _REL_DRIVER_LABELS[t.transportadora] || t.transportadora;
-            const cor   = _REL_DRIVER_CORES[t.transportadora] || "#3a86ff";
+            const cor   = _REL_DRIVER_CORES[t.transportadora] || "#4493f8";
             const temPrazo = ((t.dentro_prazo || 0) + (t.fora_prazo || 0)) > 0;
             return `
             <div class="rd-transp-card">
@@ -408,7 +408,7 @@ function _abrirRelatorioDriverCom(url, subtitulo, nomeArquivo, filtroTransp) {
                 ${temPrazo ? `
                 <div class="rd-prazo-row">
                     <span style="color:#22c55e">✓ ${t.dentro_prazo} no prazo</span>
-                    <span style="color:${t.fora_prazo ? "#ef4444" : "#8494a9"}">✗ ${t.fora_prazo} fora do prazo</span>
+                    <span style="color:${t.fora_prazo ? "#ef4444" : "#8b949e"}">✗ ${t.fora_prazo} fora do prazo</span>
                 </div>` : ""}
                 ${t.usuarios.map(u => `
                     <div class="rd-usr-row">
@@ -429,7 +429,7 @@ function _abrirRelatorioDriverCom(url, subtitulo, nomeArquivo, filtroTransp) {
                 type: "doughnut",
                 data: {
                     labels: nomes,
-                    datasets: [{ data: dados, backgroundColor: cores, borderColor: "#0b0f18", borderWidth: 2 }]
+                    datasets: [{ data: dados, backgroundColor: cores, borderColor: "#0d1117", borderWidth: 2 }]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false, cutout: "70%",

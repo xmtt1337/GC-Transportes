@@ -60,7 +60,7 @@ function _cnpCarregar() {
             document.getElementById("cnp-tbody").innerHTML = d.linhas.map(l => `
                 <tr>
                     <td data-label="Como a transportadora escreve">${_cnpEsc(l.nome_origem)}</td>
-                    <td style="color:#4a5568">→</td>
+                    <td style="color:#484f58">→</td>
                     <td data-label="Nome no sistema">${_cnpEsc(l.nome_sistema)}${_cnpHtmlHistorico(l)}</td>
                     <td data-label="Ações">
                         <div style="display:flex;gap:6px">
@@ -79,9 +79,9 @@ function _cnpDia(d) { return String(d || "").split("-").reverse().join("/"); }
 function _cnpHtmlHistorico(l) {
     const h = l.historico || [];
     if (!h.length) return "";
-    return h.map((x, i) => `<div style="font-size:12px;color:#64748b;margin-top:3px">${i ? `de ${_cnpDia(_cnpDiaSeguinte(h[i - 1].ate))} ` : ""}até ${_cnpDia(x.ate)}: ${_cnpEsc(x.nome_sistema)}
+    return h.map((x, i) => `<div style="font-size:12px;color:#6e7681;margin-top:3px">${i ? `de ${_cnpDia(_cnpDiaSeguinte(h[i - 1].ate))} ` : ""}até ${_cnpDia(x.ate)}: ${_cnpEsc(x.nome_sistema)}
         <button class="cft-link" style="font-size:12px;margin-left:6px" onclick="_cnpDesfazerTroca(${x.id},'${_cnpJs(x.nome_sistema)}','${_cnpJs(_cnpDia(x.ate))}')">desfazer</button></div>`).join("")
-        + `<div style="font-size:12px;color:#64748b;margin-top:3px">de ${_cnpDia(_cnpDiaSeguinte(h[h.length - 1].ate))} em diante: ${_cnpEsc(l.nome_sistema)}</div>`;
+        + `<div style="font-size:12px;color:#6e7681;margin-top:3px">de ${_cnpDia(_cnpDiaSeguinte(h[h.length - 1].ate))} em diante: ${_cnpEsc(l.nome_sistema)}</div>`;
 }
 function _cnpDiaSeguinte(d) {
     const t = new Date(d + "T00:00:00Z");
@@ -133,10 +133,10 @@ function _cnpAbrirAmbiguos(event) {
         .then(d => {
             if (!d.linhas || !d.linhas.length) { lista.innerHTML = `<div class="fechamento-empty">Nenhum ambíguo — já está tudo certo.</div>`; return; }
             lista.innerHTML = d.linhas.map(l => `
-                <div style="background:rgba(234,179,8,0.06);border:1px solid rgba(234,179,8,0.2);border-radius:12px;padding:12px 16px;margin-bottom:8px">
-                    <div style="font-weight:600;color:#e2e8f0;margin-bottom:6px">${_cnpEsc(l.nome_origem)}</div>
+                <div style="background:rgba(234,179,8,0.06);border:1px solid rgba(234,179,8,0.2);border-radius:2px;padding:12px 16px;margin-bottom:8px">
+                    <div style="font-weight:600;color:#e6edf3;margin-bottom:6px">${_cnpEsc(l.nome_origem)}</div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
-                        ${l.destinos.map(dest => `<span style="background:rgba(255,255,255,0.06);border-radius:20px;padding:3px 11px;font-size:12.5px;color:#94a3b8">${_cnpEsc(dest)}</span>`).join("")}
+                        ${l.destinos.map(dest => `<span style="background:rgba(255,255,255,0.06);border-radius:2px;padding:3px 11px;font-size:12.5px;color:#8b949e">${_cnpEsc(dest)}</span>`).join("")}
                     </div>
                 </div>`).join("");
         })
@@ -186,8 +186,8 @@ function _cnpMostrarData() {
     // Sempre visível ao editar (escondido ficava parecendo que não existia); só vale se trocar o entregador.
     wrap.style.display = ed && ed.nome_sistema ? "" : "none";
     if (ed && ed.nome_sistema) document.getElementById("cnp-editar-data-ajuda").innerHTML = trocou
-        ? `Antes desse dia continua de <b style="color:#e2e8f0">${_cnpEsc(ed.nome_sistema)}</b> — inclusive se recalcular quinzena antiga. Apague a data pra trocar em todos os dias.`
-        : `Só vale se você trocar o nome no sistema acima: antes desse dia continua de <b style="color:#e2e8f0">${_cnpEsc(ed.nome_sistema)}</b>.`;
+        ? `Antes desse dia continua de <b style="color:#e6edf3">${_cnpEsc(ed.nome_sistema)}</b> — inclusive se recalcular quinzena antiga. Apague a data pra trocar em todos os dias.`
+        : `Só vale se você trocar o nome no sistema acima: antes desse dia continua de <b style="color:#e6edf3">${_cnpEsc(ed.nome_sistema)}</b>.`;
 }
 
 /** O que vai no PUT/POST: a data só quando trocou o entregador de um par existente. */
@@ -275,7 +275,7 @@ function _cnpMsgImportar(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.erro;
-    el.style.cssText = `display:block;margin:12px 0;padding:11px 15px;border-radius:10px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;margin:12px 0;padding:11px 15px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -353,14 +353,14 @@ function _cnpPintarPreviaImportar(validos) {
     const btn = document.getElementById("cnp-import-btn");
     const amostra = validos.slice(0, 8);
     el.innerHTML = `
-        <div style="font-size:13px;color:#94a3b8;margin:10px 0">
+        <div style="font-size:13px;color:#8b949e;margin:10px 0">
             ${validos.length.toLocaleString("pt-BR")} par${validos.length !== 1 ? "es" : ""} em <strong>${_cnpEsc(_cnpImportArquivo.nome)}</strong>
         </div>
         <table class="ant-hist-table">
             <thead><tr><th>Como a transportadora escreve</th><th>Nome no sistema</th></tr></thead>
             <tbody>
                 ${amostra.map(p => `<tr><td data-label="Origem">${_cnpEsc(p.de)}</td><td data-label="Sistema">${_cnpEsc(p.para)}</td></tr>`).join("")}
-                ${validos.length > amostra.length ? `<tr><td colspan="2" style="text-align:center;color:#8494a9;padding:12px">+ ${(validos.length - amostra.length).toLocaleString("pt-BR")} linhas que não cabem na prévia</td></tr>` : ""}
+                ${validos.length > amostra.length ? `<tr><td colspan="2" style="text-align:center;color:#8b949e;padding:12px">+ ${(validos.length - amostra.length).toLocaleString("pt-BR")} linhas que não cabem na prévia</td></tr>` : ""}
             </tbody>
         </table>`;
     btn.style.display = "";

@@ -88,7 +88,7 @@ function abrirPacotesDesconsiderados(event) {
     const el = document.getElementById("pdg-conteudo");
     el.innerHTML = `
         <div class="cft-regras">
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Pacotes desconsiderados</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">Pacotes desconsiderados</div>
             <div class="cft-ajuda" style="margin-bottom:10px">Tudo o que não conta na performance, de todas as quinzenas.
                 O que foi colado à mão sai com <b>Tirar</b>. O que o sistema desconsiderou sozinho (pacote faltante, devolução fora de rota,
                 Item avariado, Office closed no fim de semana, entregue no mesmo dia do onhold) pode <b>Contar mesmo assim</b>.

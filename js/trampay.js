@@ -59,7 +59,7 @@ function _lerCsvTrampay(input) {
                 <td class="t-doc">${r.id_externo || "—"}</td>
                 <td class="t-pix">${r.chave_pix || "—"}</td>
                 <td>${r.chave_pix_tipo ? `<span class="pag-pix-badge">${r.chave_pix_tipo}</span>` : "—"}</td>
-                <td style="font-size:12px;color:#8494a9">${r.data_criacao || "—"}</td>
+                <td style="font-size:12px;color:#8b949e">${r.data_criacao || "—"}</td>
             </tr>
         `).join("");
 

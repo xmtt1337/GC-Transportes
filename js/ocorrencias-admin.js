@@ -85,10 +85,10 @@ function _pfaRenderizarPagina() {
     document.getElementById("pfa-tbody").innerHTML = pagina.map(r => `
         <tr>
             <td style="font-family:monospace;font-size:12px">${r.codigo || "—"}</td>
-            <td>${_PFA_ORIGENS[r.origem] || "—"}${r.cluster ? `<div style="font-size:11.5px;color:#7b98b5">${r.cluster}</div>` : ""}</td>
+            <td>${_PFA_ORIGENS[r.origem] || "—"}${r.cluster ? `<div style="font-size:11.5px;color:#8b949e">${r.cluster}</div>` : ""}</td>
             <td>${r.transportadora || "—"}</td>
             <td>${r.usuario_nome || "—"}</td>
-            <td style="font-size:12px;white-space:nowrap;color:#94a3b8">${r.data_hora_brasilia || "—"}</td>
+            <td style="font-size:12px;white-space:nowrap;color:#8b949e">${r.data_hora_brasilia || "—"}</td>
         </tr>`).join("");
 
     document.getElementById("pfa-pagina-info").innerText = `Página ${_pfaPagina} de ${totalPaginas}`;

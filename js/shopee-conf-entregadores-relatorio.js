@@ -83,9 +83,9 @@ function _sceRelRender() {
     document.getElementById("sce-rel-resumo").innerHTML = `
         <div class="paj-card"><div class="paj-label">Deveria bipar</div><div class="paj-value">${total}</div></div>
         <div class="paj-card"><div class="paj-label">Bipou da rota</div><div class="paj-value" style="color:#22c55e">${bip}</div></div>
-        <div class="paj-card"><div class="paj-label">Não bipou</div><div class="paj-value" style="color:${total - bip ? "#eab308" : "#8494a9"}">${total - bip}</div></div>
-        <div class="paj-card"><div class="paj-label">Outra rota</div><div class="paj-value" style="color:${fora ? "#ef4444" : "#8494a9"}">${fora}</div></div>
-        <div class="paj-card"><div class="paj-label">A mais</div><div class="paj-value" style="color:${amais ? "#ef4444" : "#8494a9"}">${amais}</div></div>`;
+        <div class="paj-card"><div class="paj-label">Não bipou</div><div class="paj-value" style="color:${total - bip ? "#eab308" : "#8b949e"}">${total - bip}</div></div>
+        <div class="paj-card"><div class="paj-label">Outra rota</div><div class="paj-value" style="color:${fora ? "#ef4444" : "#8b949e"}">${fora}</div></div>
+        <div class="paj-card"><div class="paj-label">A mais</div><div class="paj-value" style="color:${amais ? "#ef4444" : "#8b949e"}">${amais}</div></div>`;
 
     const semAt = rotas.filter(r => r.sem_at).length;
     const semRet = rotas.filter(r => r.sem_retrato).length;
@@ -105,18 +105,18 @@ function _sceRelRender() {
         const semConf = rs.filter(r => r.situacao === "nao_comecou").length;
         const pct = t ? Math.floor(b * 10000 / t) / 100 : null;
         return `<tr>
-            <td data-label="Entregador" style="color:#e2e8f0;font-weight:600">${_sceEsc(nome)}</td>
-            <td data-label="Dias">${rs.length}${semConf ? ` <span style="color:#8494a9;font-size:11.5px">(${semConf} sem abrir)</span>` : ""}</td>
+            <td data-label="Entregador" style="color:#e6edf3;font-weight:600">${_sceEsc(nome)}</td>
+            <td data-label="Dias">${rs.length}${semConf ? ` <span style="color:#8b949e;font-size:11.5px">(${semConf} sem abrir)</span>` : ""}</td>
             <td data-label="Deveria bipar">${t}</td>
             <td data-label="Bipou da rota" style="color:#22c55e">${b}</td>
-            <td data-label="Não bipou" style="color:${t - b ? "#eab308" : "#8494a9"}">${t - b}</td>
-            <td data-label="Outra rota" style="color:${f ? "#ef4444" : "#8494a9"}">${f}</td>
-            <td data-label="A mais" style="color:${m ? "#ef4444" : "#8494a9"}">${m}</td>
+            <td data-label="Não bipou" style="color:${t - b ? "#eab308" : "#8b949e"}">${t - b}</td>
+            <td data-label="Outra rota" style="color:${f ? "#ef4444" : "#8b949e"}">${f}</td>
+            <td data-label="A mais" style="color:${m ? "#ef4444" : "#8b949e"}">${m}</td>
             <td data-label="Conclusão">${pct === null ? "—" : pct.toFixed(2).replace(".", ",") + "%"}</td>
         </tr>`;
     });
     document.getElementById("sce-rel-tbody").innerHTML = linhas.join("") ||
-        `<tr><td colspan="8" style="text-align:center;color:#8494a9;padding:20px">Nada aqui.</td></tr>`;
+        `<tr><td colspan="8" style="text-align:center;color:#8b949e;padding:20px">Nada aqui.</td></tr>`;
 }
 
 function _sceRelNomeArquivo(ext) {
@@ -206,27 +206,27 @@ function _sceRelImprimir() {
 <style>
   @page { size: A4; margin: 12mm; }
   * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111827; background: #fff; margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #161b22; background: #fff; margin: 0; }
   .pag { page-break-after: always; padding: 4px 0; }
   .pag:last-child { page-break-after: auto; }
-  header { border-bottom: 2px solid #111827; padding-bottom: 8px; margin-bottom: 10px; }
-  .t1 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #6b7280; }
+  header { border-bottom: 2px solid #161b22; padding-bottom: 8px; margin-bottom: 10px; }
+  .t1 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #6e7681; }
   .nome { font-size: 20px; font-weight: 700; margin: 2px 0; }
-  .sub { font-size: 12.5px; color: #374151; }
+  .sub { font-size: 12.5px; color: #30363d; }
   .sit-nao_comecou { color: #b91c1c; } .sit-andamento { color: #b45309; } .sit-encerrada { color: #15803d; }
   .aviso { font-size: 12px; color: #b45309; border-left: 3px solid #b45309; padding: 4px 8px; margin-bottom: 8px; }
   .cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
-  .cards div { border: 1px solid #d1d5db; border-radius: 6px; padding: 6px 8px; }
-  .cards span { display: block; font-size: 10.5px; color: #6b7280; }
+  .cards div { border: 1px solid #c9d1d9; border-radius: 2px; padding: 6px 8px; }
+  .cards span { display: block; font-size: 10.5px; color: #6e7681; }
   .cards b { font-size: 18px; font-variant-numeric: tabular-nums; }
   .v { color: #15803d; } .a { color: #b45309; } .r { color: #b91c1c; }
   h3 { font-size: 12.5px; margin: 10px 0 4px; border-bottom: 1px solid #e5e7eb; padding-bottom: 2px; }
   .grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px 10px; }
   .grade.g3 { grid-template-columns: repeat(3, 1fr); }
   .c { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .c i { font-style: normal; color: #6b7280; margin-left: 5px; font-family: system-ui, sans-serif; font-size: 9.5px; }
-  .vazio { font-size: 11px; color: #9ca3af; }
-  footer { margin-top: 12px; font-size: 10px; color: #9ca3af; }
+  .c i { font-style: normal; color: #6e7681; margin-left: 5px; font-family: system-ui, sans-serif; font-size: 9.5px; }
+  .vazio { font-size: 11px; color: #9198a1; }
+  footer { margin-top: 12px; font-size: 10px; color: #9198a1; }
 </style></head><body>${paginas}
 <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script></body></html>`);
     w.document.close();

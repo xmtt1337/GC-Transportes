@@ -32,7 +32,7 @@ function abrirDeslocamentos(event) {
     const h = { mes: d.getMonth() + 1, ano: d.getFullYear(), quinzena: d.getDate() <= 15 ? 1 : 2 };
     document.getElementById("ds-conteudo").innerHTML = `
         <div class="cft-regras">
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Valor por km</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">Valor por km</div>
             <div class="cft-ajuda" style="margin-bottom:8px">Deslocamento da quinzena = dias em que o entregador entregou (baixou pacote, em qualquer transportadora)
                 × (km de asfalto × R$/km asfalto + km de chão × R$/km chão).</div>
             <div class="cft-barra" style="margin:0;flex-wrap:wrap">
@@ -45,7 +45,7 @@ function abrirDeslocamentos(event) {
             </div>
         </div>
         <div class="cft-regras">
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Entregadores com deslocamento</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">Entregadores com deslocamento</div>
             <datalist id="ds-entregadores"></datalist>
             <div class="cft-barra" style="margin:0 0 10px;flex-wrap:wrap">
                 <input class="cft-input" id="ds-driver" list="ds-entregadores" placeholder="Entregador..." style="width:300px;flex:0 0 auto;margin:0" onfocus="_dsGarantirEntregadores()">

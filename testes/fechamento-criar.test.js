@@ -152,7 +152,7 @@ test("busca do entregador: usuário principal aparece com o entregador fosco e e
     t.ctx._cfBuscarEntregador("fula");
     const h = t.el("cf-conv-sugestoes").innerHTML;
     assert.doesNotMatch(h, /<b>Apelido/);
-    assert.ok(h.includes('>Fulaninho &lt;b&gt;Apelido&lt;/b&gt; <span style="color:#64748b">→ Fulano de Teste - Vila Teste</span>'), h);
+    assert.ok(h.includes('>Fulaninho &lt;b&gt;Apelido&lt;/b&gt; <span style="color:#6e7681">→ Fulano de Teste - Vila Teste</span>'), h);
     assert.match(h, /data-nome="Fulano de Teste - Vila Teste"[^>]*>Fulaninho/);
     assert.strictEqual(t.el("cf-conv-total").innerText, "1 de 2 entregadores", "principal não conta como entregador");
 });

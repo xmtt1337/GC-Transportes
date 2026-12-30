@@ -260,12 +260,12 @@ function _slhRenderizar() {
         const pagina = _slhPaginar(rows, 4);
         tbody.innerHTML = pagina.length ? pagina.map(r => `
             <tr>
-                <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e2e8f0">${_slhEsc(r.codigo)}</td>
+                <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e6edf3">${_slhEsc(r.codigo)}</td>
                 <td data-label="XPT"><span class="shr-xpt-tag">${_slhEsc(r.xpt) || "—"}</span></td>
                 <td data-label="Bipado por">${_slhEsc(r.usuario_nome) || "—"}</td>
-                <td data-label="Quando" style="color:#8494a9">${_slhEsc(r.data_hora_brasilia) || "—"}</td>
+                <td data-label="Quando" style="color:#8b949e">${_slhEsc(r.data_hora_brasilia) || "—"}</td>
             </tr>`).join("")
-            : `<tr><td colspan="4" style="text-align:center;color:#8494a9;padding:26px 10px">Nenhum bipado fora do romaneio.</td></tr>`;
+            : `<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:26px 10px">Nenhum bipado fora do romaneio.</td></tr>`;
         return;
     }
 
@@ -278,13 +278,13 @@ function _slhRenderizar() {
             const toEsc = _slhEsc(r.numero_to).replace(/'/g, "\\'");
             return `
             <tr class="slh-linha" onclick="_slhAbrirTo('${toEsc}')" title="Ver os códigos desta TO">
-                <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e2e8f0">${_slhEsc(r.codigo)}</td>
-                <td data-label="TO" style="font-family:monospace;color:#8494a9">${_slhEsc(r.numero_to)}</td>
-                <td data-label="Rota" style="color:#8494a9">${_slhEsc(r.rota_lh) || "—"}</td>
-                <td data-label="Destino" style="color:#8494a9">${_slhEsc(r.destino) || "—"}</td>
+                <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e6edf3">${_slhEsc(r.codigo)}</td>
+                <td data-label="TO" style="font-family:monospace;color:#8b949e">${_slhEsc(r.numero_to)}</td>
+                <td data-label="Rota" style="color:#8b949e">${_slhEsc(r.rota_lh) || "—"}</td>
+                <td data-label="Destino" style="color:#8b949e">${_slhEsc(r.destino) || "—"}</td>
             </tr>`;
         }).join("")
-            : `<tr><td colspan="4" style="text-align:center;color:#8494a9;padding:26px 10px">Tudo do romaneio foi bipado.</td></tr>`;
+            : `<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:26px 10px">Tudo do romaneio foi bipado.</td></tr>`;
         return;
     }
 
@@ -307,8 +307,8 @@ function _slhRenderizar() {
         return `
         <tr class="slh-linha" onclick="_slhAbrirTo('${toEsc}')" title="Ver os códigos desta TO">
             <td data-label="TO">
-                <div style="font-family:monospace;font-weight:700;color:#e2e8f0">${_slhEsc(t.numero_to)}</div>
-                ${t.rota_lh ? `<div style="font-size:11px;color:#8494a9">${_slhEsc(t.rota_lh)}</div>` : ""}
+                <div style="font-family:monospace;font-weight:700;color:#e6edf3">${_slhEsc(t.numero_to)}</div>
+                ${t.rota_lh ? `<div style="font-size:11px;color:#8b949e">${_slhEsc(t.rota_lh)}</div>` : ""}
             </td>
             <td data-label="% Recebido" style="min-width:140px">
                 <div class="slh-pct" style="color:${cor}">${_slhPctTexto(pct)}</div>
@@ -316,11 +316,11 @@ function _slhRenderizar() {
             </td>
             <td data-label="Total na LH" style="font-variant-numeric:tabular-nums">${t.total}</td>
             <td data-label="Recebidos" style="font-variant-numeric:tabular-nums;color:#22c55e">${t.recebidos}</td>
-            <td data-label="Faltam" style="font-variant-numeric:tabular-nums;color:${falta ? "#ef4444" : "#8494a9"};font-weight:${falta ? 700 : 400}">${falta}</td>
-            <td data-label="Destino" style="color:#8494a9">${_slhEsc(t.destino) || "—"}</td>
+            <td data-label="Faltam" style="font-variant-numeric:tabular-nums;color:${falta ? "#ef4444" : "#8b949e"};font-weight:${falta ? 700 : 400}">${falta}</td>
+            <td data-label="Destino" style="color:#8b949e">${_slhEsc(t.destino) || "—"}</td>
         </tr>`;
     }).join("")
-        : `<tr><td colspan="6" style="text-align:center;color:#8494a9;padding:26px 10px">Nenhuma TO nesse filtro.</td></tr>`;
+        : `<tr><td colspan="6" style="text-align:center;color:#8b949e;padding:26px 10px">Nenhuma TO nesse filtro.</td></tr>`;
 }
 
 // Paginação compartilhada pelas duas listas da tela.
@@ -399,7 +399,7 @@ function _slhRenderTo() {
 
     const el = document.getElementById("slh-to-lista");
     if (!lista.length) {
-        el.innerHTML = `<div style="color:#8494a9;font-size:13px;padding:14px 0">${
+        el.innerHTML = `<div style="color:#8b949e;font-size:13px;padding:14px 0">${
             _slhToFiltroAtual === "faltam" ? "Nenhum pendente — a TO está completa." : "Nada aqui."}</div>`;
         return;
     }

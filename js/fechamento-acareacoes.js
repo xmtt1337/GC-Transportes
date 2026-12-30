@@ -48,7 +48,7 @@ function abrirAcareacoes(event) {
     const h = { mes: d.getMonth() + 1, ano: d.getFullYear(), quinzena: d.getDate() <= 15 ? 1 : 2 };
     document.getElementById("ac-conteudo").innerHTML = `
         <div class="cft-regras">
-            <div class="cft-pend-titulo" style="color:#e2e8f0">PNR abertas (acareações)</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">PNR abertas (acareações)</div>
             <div class="cft-ajuda" style="margin-bottom:10px">Relatórios aceitos — Shopee: Driver, Created Time, SPXTN · Imile: Associated Waybill,
                 The Responsible Person, Create Time · Anjun: Número do Waybill, Entregador, tempo de registro (só "Fake delivery" em Tipo de Reclamação)
                 · Loggi: Pacote, Entregador, Aberto em. Mesmo código repetido conta uma vez.</div>
@@ -90,7 +90,7 @@ function _acRender(msg) {
     document.getElementById("ac-lista").innerHTML = `
         ${msg ? `<div class="cft-ajuda" style="margin:0 0 10px">${msg}</div>` : ""}
         <div class="cft-regras">
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Relatórios da quinzena</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">Relatórios da quinzena</div>
             <div class="cft-ajuda" style="margin-bottom:8px">Anexe o relatório de cada transportadora — a que ainda não tem fica marcada como "falta".
                 Se a transportadora não teve PNR, anexe o relatório mesmo assim (vazio ou sem nada na quinzena), pra ficar registrado.</div>
             <div class="cft-tabela-wrap"><table class="cft-tabela">
@@ -151,12 +151,12 @@ function _acRegrasResumoHtml(d) {
     const r = d.regra_fixo || { fator: 0.01, desconto_pct: 40 };
     const limite = d.limite ?? 2;
     return `<div class="cft-regras">
-        <div class="cft-pend-titulo" style="color:#e2e8f0">Regras que valem hoje</div>
+        <div class="cft-pend-titulo" style="color:#e6edf3">Regras que valem hoje</div>
         <div class="cft-ajuda"><b>Sem valor fixo:</b> uma pessoa (usuário principal, somando os logins dela de todas as transportadoras) com mais de <b>${limite}</b> PNR no mesmo dia →
             as entregas de todos os logins dela naquele dia na tarifa mínima (a menor faixa da Precificação › Shopee); as outras pessoas do entregador seguem normais.
             <b>Com valor fixo:</b> somando os usuários, mais PNR que as baixas do dia × <b>${_acPct(r.fator)}</b> (1.000 baixas × ${_acPct(r.fator)} = mais de ${_acPct(1000 * r.fator)}) → fixo com <b>${_acPct(r.desconto_pct)}% a menos</b>.
             A PNR conta no dia anterior ao da abertura (criada dia 21 → dia 20). Só nos polos da performance. Pra mudar ou criar exceção pra um entregador:
-            <a href="#" style="color:#60a5fa" onclick="event.preventDefault();abrirRegrasFechamento()">Regras e configurações</a>.</div>
+            <a href="#" style="color:#4493f8" onclick="event.preventDefault();abrirRegrasFechamento()">Regras e configurações</a>.</div>
     </div>`;
 }
 
@@ -210,7 +210,7 @@ function _acRenderTabela() {
             ${(x.usuarios || []).map(u => `<div class="cft-ajuda" style="margin-bottom:2px">${u.passou ? `<span class="cft-neg">${_acEsc(u.usuario)}</span>` : _acEsc(u.usuario)}
                 (${_acEsc(u.transportadora)}): <b>${u.pnr} PNR</b> — ${u.passou ? "passou do limite: as entregas dessa pessoa no dia vão pra tarifa mínima" : "não passou: entregas dessa pessoa no valor normal"}</div>`).join("")}
             ${x.tarifa_minima && !x.fixo && !x.pacotes_minima ? `<div class="cft-aviso" style="margin-bottom:4px">Nenhuma entrega dessa pessoa no dia — as entregas pagas do dia são de outro login (abaixo).
-                Se o login for da mesma pessoa, vincule em <a href="#" style="color:#60a5fa" onclick="event.preventDefault();abrirConversoes(null, 'principal')">Conversões › Usuário → Usuário principal</a>.</div>` : ""}
+                Se o login for da mesma pessoa, vincule em <a href="#" style="color:#4493f8" onclick="event.preventDefault();abrirConversoes(null, 'principal')">Conversões › Usuário → Usuário principal</a>.</div>` : ""}
             ${(x.entregas_usuarios || []).length ? `<div class="cft-ajuda" style="margin:4px 0 2px">Entregas pagas no dia: ${x.entregas_usuarios.map(e =>
                 `${_acEsc(e.transportadora)} · ${_acEsc(e.usuario || "(sem usuário)")}: <b>${e.entregas}</b>`).join(" &nbsp;|&nbsp; ")}</div>` : ""}
             ${(x.usuarios || []).length ? `<div style="height:6px"></div>` : ""}

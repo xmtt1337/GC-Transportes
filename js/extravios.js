@@ -117,7 +117,7 @@ function _extrvBuscarCodigo() {
 
     const statusColors = {
         "resolvido": "#22c55e",
-        "para desconto": "#fb923c", "contestado": "#3a86ff",
+        "para desconto": "#fb923c", "contestado": "#4493f8",
         "em analise": "#fbbf24", "lost": "#ef4444",
         "dmaged": "#a78bfa", "damaged": "#a78bfa",
     };
@@ -126,7 +126,7 @@ function _extrvBuscarCodigo() {
         for (const [key, c] of Object.entries(statusColors)) {
             if (k.includes(key)) return c;
         }
-        return "#8494a9";
+        return "#8b949e";
     }
     function bcField(lbl, val) {
         if (!val || !(val+"").trim()) return "";
@@ -137,7 +137,7 @@ function _extrvBuscarCodigo() {
         res.style.display = "";
         res.innerHTML = `<div class="ed-section">
             <div class="ed-section-title">Pesquisa por CÓDIGO</div>
-            <div class="ed-vazio">Nenhum resultado para "<strong style="color:#f1f5f9">${q}</strong>"</div>
+            <div class="ed-vazio">Nenhum resultado para "<strong style="color:#e6edf3">${q}</strong>"</div>
         </div>`;
         return;
     }
@@ -177,7 +177,7 @@ function _extrvBuscarCodigo() {
     res.innerHTML = `<div class="ed-section">
         <div class="ed-section-title">
             Pesquisa por CÓDIGO
-            <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:#8494a9;margin-left:4px">${matches.length} resultado${matches.length !== 1 ? "s" : ""} para "<em style="color:#f1f5f9">${q}</em>"</span>
+            <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:#8b949e;margin-left:4px">${matches.length} resultado${matches.length !== 1 ? "s" : ""} para "<em style="color:#e6edf3">${q}</em>"</span>
         </div>
         <div class="extrv-busca-lista">${cards}</div>
     </div>`;
@@ -383,19 +383,19 @@ function _renderResumo(rows, allYear, C, mes) {
     const statusColors = {
         "resolvido":     "#22c55e",
         "para desconto": "#fb923c",
-        "contestado":    "#3a86ff",
+        "contestado":    "#4493f8",
         "em analise":    "#fbbf24",
         "lost":          "#ef4444",
         "dmaged":        "#a78bfa",
         "damaged":       "#a78bfa",
-        "fora de abrangencia": "#8494a9",
+        "fora de abrangencia": "#8b949e",
     };
     function sColor(s) {
         const k = _nk(s);
         for (const [key, c] of Object.entries(statusColors)) {
             if (k.includes(key)) return c;
         }
-        return "#94a3b8";
+        return "#8b949e";
     }
 
     const statusHTML = statusList.map(([s, d]) => {
@@ -436,13 +436,13 @@ function _renderResumo(rows, allYear, C, mes) {
             </div>
             <div class="ed-kpi">
                 <div class="ed-kpi-lbl">Contestados</div>
-                <div class="ed-kpi-n" style="color:#3a86ff">${contRows.length}</div>
+                <div class="ed-kpi-n" style="color:#4493f8">${contRows.length}</div>
                 <div class="ed-kpi-v">${_moeda(contVal)}</div>
             </div>
             ${mes !== 0 ? `
             <div class="ed-kpi">
                 <div class="ed-kpi-lbl">Ano ${ano} inteiro</div>
-                <div class="ed-kpi-n" style="color:#94a3b8">${allYear.length}</div>
+                <div class="ed-kpi-n" style="color:#8b949e">${allYear.length}</div>
                 <div class="ed-kpi-v">${_moeda(_soma(allYear, C.valor))}</div>
             </div>` : ""}
         </div>
@@ -579,7 +579,7 @@ function _renderDescontos(rows, C) {
     let extHTML = extTop.map(([k,d]) => respRow(k, d, extMaxN, "ext")).join("");
     if (extResto.length) {
         extHTML += `<div class="ed-resp-row" style="padding-top:10px">
-            <div style="font-size:12px;color:#8494a9">+ ${extResto.length} outros entregadores · ${restoN} oc. · ${_moeda(restoV)}</div>
+            <div style="font-size:12px;color:#8b949e">+ ${extResto.length} outros entregadores · ${restoN} oc. · ${_moeda(restoV)}</div>
         </div>`;
     }
 
@@ -683,7 +683,7 @@ function _renderContest(rows, C) {
                 <div class="ed-cc-pct">aguardando resposta da transportadora</div>
             </div>
             <div class="ed-cc total-cont">
-                <div class="ed-cc-lbl"><span class="ed-cc-dot" style="background:#3a86ff"></span>Total</div>
+                <div class="ed-cc-lbl"><span class="ed-cc-dot" style="background:#4493f8"></span>Total</div>
                 <div class="ed-cc-n">${universo} <span class="ed-cc-v">${_moeda(valResol + valCont)}</span></div>
                 <div class="ed-cc-pct">resolvidos + contestados</div>
             </div>
@@ -695,15 +695,15 @@ function _renderContest(rows, C) {
     if (!ctx) return;
     const vals = [totResol, demais].filter((_,i)=>[totResol,demais][i]>0);
     const lbls = ["Resolvidos","Demais registros"].filter((_,i)=>[totResol,demais][i]>0);
-    const bgs  = ["rgba(34,197,94,0.82)","rgba(100,116,139,0.45)"].filter((_,i)=>[totResol,demais][i]>0);
-    const brd  = ["#22c55e","#8494a9"].filter((_,i)=>[totResol,demais][i]>0);
+    const bgs  = ["rgba(34,197,94,0.82)","rgba(110,118,129,0.45)"].filter((_,i)=>[totResol,demais][i]>0);
+    const brd  = ["#22c55e","#8b949e"].filter((_,i)=>[totResol,demais][i]>0);
     _extrvChC = new Chart(ctx, {
         type:"doughnut",
         data:{ labels:lbls, datasets:[{data:vals,backgroundColor:bgs,borderColor:brd,borderWidth:2}] },
         options:{
             responsive:true,
             plugins:{
-                legend:{position:"bottom",labels:{color:"#94a3b8",font:{size:11},padding:14,boxWidth:12}},
+                legend:{position:"bottom",labels:{color:"#8b949e",font:{size:11},padding:14,boxWidth:12}},
                 tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed} caso${c.parsed!==1?"s":""}`}}
             },
             cutout:"65%"
@@ -779,7 +779,7 @@ function _renderChartTopo(allYear, C) {
             plugins: {
                 legend: {
                     position: "bottom",
-                    labels: { color: "#94a3b8", font: { size: 11 }, padding: 14, boxWidth: 12 }
+                    labels: { color: "#8b949e", font: { size: 11 }, padding: 14, boxWidth: 12 }
                 },
                 tooltip: {
                     mode: "index",
@@ -800,13 +800,13 @@ function _renderChartTopo(allYear, C) {
                 x: {
                     stacked: true,
                     grid: { color: "rgba(255,255,255,0.04)" },
-                    ticks: { color: "#7a8599", font: { size: 11 } }
+                    ticks: { color: "#7d8590", font: { size: 11 } }
                 },
                 y: {
                     stacked: true,
                     grid: { color: "rgba(255,255,255,0.04)" },
                     ticks: {
-                        color: "#7a8599",
+                        color: "#7d8590",
                         font: { size: 11 },
                         callback: v => "R$ " + Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 0 })
                     }
@@ -970,7 +970,7 @@ function _renderMensal(allYear, C, mesDestaque) {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { position:"bottom", labels:{ color:"#94a3b8", font:{size:11}, padding:14, boxWidth:12 } },
+                legend: { position:"bottom", labels:{ color:"#8b949e", font:{size:11}, padding:14, boxWidth:12 } },
                 tooltip: {
                     mode: "index",
                     callbacks: {
@@ -987,8 +987,8 @@ function _renderMensal(allYear, C, mesDestaque) {
                 }
             },
             scales: {
-                x: { stacked:true, grid:{color:"rgba(255,255,255,0.04)"}, ticks:{color:"#7a8599",font:{size:11}} },
-                y: { stacked:true, grid:{color:"rgba(255,255,255,0.04)"}, ticks:{color:"#7a8599",font:{size:11}} }
+                x: { stacked:true, grid:{color:"rgba(255,255,255,0.04)"}, ticks:{color:"#7d8590",font:{size:11}} },
+                y: { stacked:true, grid:{color:"rgba(255,255,255,0.04)"}, ticks:{color:"#7d8590",font:{size:11}} }
             }
         }
     });

@@ -45,7 +45,7 @@ function abrirRegrasFechamento(event) {
     const h = { mes: d.getMonth() + 1, ano: d.getFullYear(), quinzena: d.getDate() <= 15 ? 1 : 2 };
     document.getElementById("rg-topo").innerHTML = `
         <div class="cft-regras">
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Regras e configurações do fechamento</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">Regras e configurações do fechamento</div>
             <div class="cft-ajuda" style="margin-bottom:8px">Tudo que mexe no valor da quinzena fica aqui. Ao salvar uma regra de PNR, uma exceção ou
                 os polos, a quinzena escolhida abaixo é recalculada na hora; as outras quinzenas pegam a regra nova quando forem recalculadas.
                 Toda mudança fica no histórico, no fim da página.</div>
@@ -103,7 +103,7 @@ function _rgRender() {
 // ── POD ──
 function _rgHtmlPod(p) {
     return `<div class="cft-regras">
-        <div class="cft-pend-titulo" style="color:#e2e8f0">POD Shopee</div>
+        <div class="cft-pend-titulo" style="color:#e6edf3">POD Shopee</div>
         <div class="cft-ajuda" style="margin-bottom:8px">Vem de POD Shopee › Semanal. Vale por login e cidade: desconta só as entregas Shopee daquele login naquela cidade, de segunda a domingo da semana. Os outros logins da pessoa e as outras transportadoras não mudam. Soma com a tarifa mínima da PNR. Quando sair uma semana nova, use <b>Recalcular</b> em PNR abertas.</div>
         <div class="cft-barra" style="margin:0;flex-wrap:wrap;align-items:center">
             <span class="cft-ajuda">Good Pod abaixo de</span>
@@ -155,7 +155,7 @@ function _rgCarregarPod() {
 function _rgHtmlPnr(p) {
     const f = p.regra_fixo || {};
     return `<div class="cft-regras">
-        <div class="cft-pend-titulo" style="color:#e2e8f0">PNR abertas</div>
+        <div class="cft-pend-titulo" style="color:#e6edf3">PNR abertas</div>
         <div class="cft-ajuda" style="margin-bottom:8px">Vale só pros polos da performance. A PNR conta no dia anterior ao da abertura (criada dia 21 → pega o dia 20).</div>
         <div class="cft-barra" style="margin:0 0 8px;flex-wrap:wrap;align-items:center">
             <span class="cft-ajuda"><b>Sem valor fixo:</b> um usuário com mais de</span>
@@ -202,7 +202,7 @@ function _rgHtmlPrazo(p) {
     const semana = (iso) => ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][new Date(iso + "T12:00:00Z").getUTCDay()];
     const dias = p.dias || [];
     return `<div class="cft-regras">
-        <div class="cft-pend-titulo" style="color:#e2e8f0">Prazo</div>
+        <div class="cft-pend-titulo" style="color:#e6edf3">Prazo</div>
         <div class="cft-ajuda" style="margin-bottom:8px">Valem desde ${_rgEsc(dataBr(p.desde || "2026-11-16"))} (2ª quinzena de novembro). Mudam o "Deve ser entregue"
             de cada pacote: pra valer numa quinzena que já foi enviada, use <b>Recalcular a quinzena</b> no topo da página.</div>
         <div class="cft-barra" style="margin:0 0 12px;flex-wrap:wrap;align-items:center">
@@ -257,7 +257,7 @@ function _rgHtmlExcecoes(d) {
     const lista = d.excecoes || [];
     const tipos = d.tipos_excecao || {};
     return `<div class="cft-regras">
-        <div class="cft-pend-titulo" style="color:#e2e8f0">Exceções</div>
+        <div class="cft-pend-titulo" style="color:#e6edf3">Exceções</div>
         <div class="cft-ajuda" style="margin-bottom:8px">Regra que vale só pra um entregador ou uma cidade, por cima das gerais. Início e fim são opcionais
             (sem data = vale sempre). "Limite de PNR próprio": só cai quando passar desse número no dia — sem fixo conta por usuário;
             com fixo soma os usuários, no lugar do % das baixas.</div>
@@ -346,10 +346,10 @@ function _rgRemoverExcecao(id) {
 function _rgHtmlPerformance(p) {
     const polos = p.polos || [];
     return `<div class="cft-regras">
-        <div class="cft-pend-titulo" style="color:#e2e8f0">Performance</div>
+        <div class="cft-pend-titulo" style="color:#e6edf3">Performance</div>
         <div class="cft-barra" style="margin:0 0 8px;flex-wrap:wrap;gap:14px">
             <span class="cft-ajuda">Vale pros pacotes dos polos:</span>
-            ${(p.polos_disponiveis || []).map(x => `<label class="cft-ajuda" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#cbd5e1">
+            ${(p.polos_disponiveis || []).map(x => `<label class="cft-ajuda" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#c9d1d9">
                 <input type="checkbox" class="rg-polo" value="${_rgEsc(x)}"${polos.includes(x) ? " checked" : ""}> ${_rgEsc(x)}</label>`).join("")}
             <button class="cft-btn" onclick="_rgSalvarPolos(this)">Salvar polos</button>
         </div>
@@ -368,7 +368,7 @@ function _rgHtmlTicketlog(t) {
     // Quem faz o fechamento: dev, diretor e o cargo "fechamento".
     const ehDev = !!window._gcUser && ["dev", "diretor", "fechamento"].includes(window._gcUser.role);
     return `<div class="cft-regras">
-        <div class="cft-pend-titulo" style="color:#e2e8f0">Ticketlog</div>
+        <div class="cft-pend-titulo" style="color:#e6edf3">Ticketlog</div>
         <div class="cft-barra" style="margin:0;flex-wrap:wrap;align-items:center">
             <span class="cft-ajuda">Desconta</span>
             <input class="cft-input" id="rg-tl-pct" value="${t.percentual != null ? _rgPct(t.percentual) : ""}" inputmode="decimal"
@@ -386,7 +386,7 @@ function _rgSalvarTicketlog(btn) {
 // ── Deslocamento ──
 function _rgHtmlDeslocamento(v) {
     return `<div class="cft-regras">
-        <div class="cft-pend-titulo" style="color:#e2e8f0">Deslocamento</div>
+        <div class="cft-pend-titulo" style="color:#e6edf3">Deslocamento</div>
         <div class="cft-barra" style="margin:0;flex-wrap:wrap;align-items:center">
             <span class="cft-ajuda">R$ por km de asfalto</span>
             <input class="cft-input" id="rg-ds-asfalto" value="${_rgNum(v.asfalto)}" inputmode="decimal" style="width:80px;flex:0 0 auto;margin:0">
@@ -406,8 +406,8 @@ function _rgSalvarDeslocamento(btn) {
 // ── Extravios ──
 function _rgHtmlExtravios(f) {
     return `<div class="cft-regras">
-        <div class="cft-pend-titulo" style="color:#e2e8f0">Extravios</div>
-        <div class="cft-ajuda" style="margin-bottom:8px">${f.planilha ? `Lendo da planilha <b style="color:#cbd5e1">${_rgEsc(f.planilha)}</b>, aba <b style="color:#cbd5e1">${_rgEsc(f.aba)}</b>.`
+        <div class="cft-pend-titulo" style="color:#e6edf3">Extravios</div>
+        <div class="cft-ajuda" style="margin-bottom:8px">${f.planilha ? `Lendo da planilha <b style="color:#c9d1d9">${_rgEsc(f.planilha)}</b>, aba <b style="color:#c9d1d9">${_rgEsc(f.aba)}</b>.`
             : "Lendo da planilha de extravios do site (Extravios › Registrar)."} Precisa ter as colunas Data desconto, Responsavel e Valor.</div>
         <div class="cft-barra" style="margin:0;flex-wrap:wrap">
             <input class="cft-input" id="rg-fx-link" placeholder="Link da planilha do Google" value="${f.planilha ? "https://docs.google.com/spreadsheets/d/" + _rgEsc(f.planilha) : ""}"
@@ -438,7 +438,7 @@ function _rgSalvarExtravios(btn) {
 // ── Histórico ──
 function _rgHtmlHistorico(lista) {
     return `<div class="cft-regras">
-        <div class="cft-pend-titulo" style="color:#e2e8f0">Histórico de mudanças</div>
+        <div class="cft-pend-titulo" style="color:#e6edf3">Histórico de mudanças</div>
         ${lista.length ? `<div class="cft-tabela-wrap" style="max-height:50vh;overflow-y:auto"><table class="cft-tabela">
             <thead><tr><th>Quando</th><th>Quem</th><th>Regra</th><th>Antes</th><th>Depois</th></tr></thead>
             <tbody>${lista.map(h => `<tr>

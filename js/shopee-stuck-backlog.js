@@ -234,7 +234,7 @@ const SSTB_RESPOSTAS = [
       dica: "O cliente respondeu — ou alguém registrou — que RECEBEU o pedido" },
     { chave: "nao_recebeu",  rotulo: "Não recebeu",  cor: "#ef4444",
       dica: "O cliente respondeu — ou alguém registrou — que NÃO recebeu o pedido" },
-    { chave: "sem_ativo",    rotulo: "Sem ativo",    cor: "#8494a9",
+    { chave: "sem_ativo",    rotulo: "Sem ativo",    cor: "#8b949e",
       dica: "Ninguém mandou mensagem (Ativo) pra esse cliente ainda" },
 ];
 
@@ -305,7 +305,7 @@ function _sstbRenderizar() {
     // recortando, e clicar nele volta a esse estado.
     const totalHtml = `
         <div class="nr-tile nr-tile-click${_sstbDiasSel ? "" : " nr-tile-selecionada"}" onclick="_sstbClicarTotal()" title="Todos os dias juntos, de 1 a 6+">
-            <div class="nr-tile-label"><span class="nr-chip-cor" style="background:#e2e8f0"></span>Total</div>
+            <div class="nr-tile-label"><span class="nr-chip-cor" style="background:#e6edf3"></span>Total</div>
             <div class="nr-tile-valor">${listaTiles.length.toLocaleString("pt-BR")}</div>
             <div class="nr-tile-sub">pedido${listaTiles.length !== 1 ? "s" : ""} · 1 a 6+ dias</div>
         </div>`;
@@ -362,7 +362,7 @@ function _sstbLinhaHtml(r, podeAtivo) {
     const cor = SSTB_CORES[_sstbFaixaDe(r.dias).chave];
     return `
     <tr data-codigo="${_sstbEsc(r.shipment_id)}">
-        <td data-label="Pedido" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:#e2e8f0">${_sstbEsc(r.shipment_id)}</td>
+        <td data-label="Pedido" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:#e6edf3">${_sstbEsc(r.shipment_id)}</td>
         <td data-label="Status">${_sstbEsc(r.latest_status) || "—"}</td>
         <td data-label="Dias parado" style="text-align:center"><i class="nr-pac-ponto" style="background:${cor}"></i>${_sstbFormatarDias(r.dias)}</td>
         <td data-label="Último usuário">${_sstbEsc(r.latest_user_name) || "—"}</td>
@@ -460,7 +460,7 @@ function _sstbBaixar() {
 //   2. a mesma distribuição, em proporção do total (a rosca responde "que
 //      fatia do backlog" em vez de "quantos", que a barra já cobre);
 //   3. quantos pedidos há em cada status, na visão atual (já filtrada).
-const SSTB_EIXO  = { color: "#7b8ba3", font: { size: 11 } };
+const SSTB_EIXO  = { color: "#848d97", font: { size: 11 } };
 const SSTB_GRADE = { color: "rgba(255,255,255,0.055)", drawTicks: false };
 const SSTB_GRAF_BASE = { responsive: true, maintainAspectRatio: false, animation: { duration: 220 } };
 let _sstbGraficos = {};
@@ -524,7 +524,7 @@ function _sstbGraficar(listaFiltrada, porFaixa) {
             datasets: [{
                 data: SSTB_FAIXAS.map(f => porFaixa[f.chave]),
                 backgroundColor: cores,
-                borderColor: "#0f1520",
+                borderColor: "#161b22",
                 borderWidth: 2,
             }],
         },
@@ -631,7 +631,7 @@ function _sstbMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.erro;
-    el.style.cssText = `display:block;margin:12px 0;padding:11px 15px;border-radius:10px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;margin:12px 0;padding:11px 15px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -743,7 +743,7 @@ function _sstbPintarPrevia() {
                     <td data-label="Latest Status">${_sstbEsc(l.latest_status) || "—"}</td>
                     <td data-label="Latest User Name">${_sstbEsc(l.latest_user_name) || "—"}</td>
                 </tr>`).join("")}
-                ${n > amostra.length ? `<tr><td colspan="4" style="text-align:center;color:#8494a9;padding:12px">
+                ${n > amostra.length ? `<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:12px">
                     + ${(n - amostra.length).toLocaleString("pt-BR")} linhas que não cabem na prévia</td></tr>` : ""}
             </tbody>
         </table>`;

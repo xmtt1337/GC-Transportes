@@ -84,11 +84,11 @@ function _fxRender() {
             <div class="cft-kpi"><div class="cft-kpi-valor${t.sem_fechamento.entregadores ? " cft-aviso" : ""}">${t.sem_fechamento.entregadores} · ${_fxNum(t.sem_fechamento.total)}</div><div class="cft-kpi-rotulo">Sem fechamento na quinzena</div></div>
             <div class="cft-kpi"><div class="cft-kpi-valor${t.sem_conversao.entregadores ? " cft-aviso" : ""}">${t.sem_conversao.entregadores} · ${_fxNum(t.sem_conversao.total)}</div><div class="cft-kpi-rotulo">Responsável sem entregador</div></div>
         </div>
-        <div class="cft-ajuda" style="margin-bottom:10px">Extravios com "Data desconto" desta quinzena (<b style="color:#cbd5e1">${_fxEsc(d.codigo_quinzena)}</b>)${d.regra_nova === false
+        <div class="cft-ajuda" style="margin-bottom:10px">Extravios com "Data desconto" desta quinzena (<b style="color:#c9d1d9">${_fxEsc(d.codigo_quinzena)}</b>)${d.regra_nova === false
             ? `. Até a Q1 Nov/2026 vale a regra antiga: código sem ano pela data do extravio, sem olhar o "Para desconto".`
             : ` e "SIM" em "Para desconto". Código sem ano ("Q1Jan") é a quinzena de quando foi escrito (Q1Jan escrito em dezembro = janeiro que vem); a data do extravio não conta.`}
             O desconto entra no Resumo da Quinzena de quem tem fechamento.
-            <a href="#" class="cft-ordem" style="color:#60a5fa" onclick="event.preventDefault();_fxAbrirFonte()">Fonte: planilha e aba</a>
+            <a href="#" class="cft-ordem" style="color:#4493f8" onclick="event.preventDefault();_fxAbrirFonte()">Fonte: planilha e aba</a>
             ${_fxHtmlCopia(d.copia)}
             ${d.tem_relatorios ? "" : `<span class="cft-aviso">Nenhum relatório de transportadora nesta quinzena ainda — todos aparecem como sem fechamento.</span>`}</div>
         <div class="cft-barra" style="justify-content:space-between">
@@ -257,8 +257,8 @@ function _fxAbrirFonte() {
     .then(r => r.json())
     .then(f => {
         el.innerHTML = `
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Fonte dos extravios</div>
-            <div class="cft-ajuda" style="margin-bottom:8px">${f.planilha ? `Hoje: planilha <b style="color:#cbd5e1">${_fxEsc(f.planilha)}</b>, aba <b style="color:#cbd5e1">${_fxEsc(f.aba)}</b>.`
+            <div class="cft-pend-titulo" style="color:#e6edf3">Fonte dos extravios</div>
+            <div class="cft-ajuda" style="margin-bottom:8px">${f.planilha ? `Hoje: planilha <b style="color:#c9d1d9">${_fxEsc(f.planilha)}</b>, aba <b style="color:#c9d1d9">${_fxEsc(f.aba)}</b>.`
                 : "Hoje: planilha de extravios do site (Extravios › Registrar)."}
                 As colunas são achadas pelo nome: precisa ter <b>Data desconto</b>, <b>Responsavel</b> e <b>Valor</b>
                 (Transportadora, Codigo, Endereço, Cidade e Status entram se tiver). A conta do servidor precisa ter acesso de Leitor na planilha.</div>

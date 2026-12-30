@@ -1377,7 +1377,7 @@ function _macRenderizarRodadas() {
     _macFecharHorario(); // a lista aberta era de uma linha que está sendo redesenhada
     const el = document.getElementById("mac-rodadas-lista");
     if (!_macRodadas.length) {
-        el.innerHTML = `<div style="font-size:12.5px;color:#66829c;padding:8px 0">Nenhuma rodada — adicione pelo menos uma.</div>`;
+        el.innerHTML = `<div style="font-size:12.5px;color:#7d8590;padding:8px 0">Nenhuma rodada — adicione pelo menos uma.</div>`;
         return;
     }
     el.innerHTML = _macRodadas.map((r, i) => _macLinhaRodada(r, i)).join("");

@@ -206,7 +206,7 @@ function pcAlterarSenha() {
 function pcAlterarEmail(atual) {
     let etapa = "email", confirmado = false;
     _pcDialogo("Alterar e-mail", `
-        <div style="${_gcMsgStyle};margin-bottom:12px">E-mail atual: <strong style="color:#e2e8f0">${_gcEsc(atual || "nenhum cadastrado")}</strong></div>
+        <div style="${_gcMsgStyle};margin-bottom:12px">E-mail atual: <strong style="color:#e6edf3">${_gcEsc(atual || "nenhum cadastrado")}</strong></div>
         <div id="pc-email-etapa1">
             <label class="pc-dlg-label" for="pc-email-novo">Novo e-mail</label>
             <input type="email" id="pc-email-novo" class="pc-dlg-input" autocomplete="email" placeholder="voce@exemplo.com">

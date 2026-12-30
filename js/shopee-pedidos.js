@@ -76,7 +76,7 @@ function _sppMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.erro;
-    el.style.cssText = `display:block;margin-bottom:16px;padding:11px 15px;border-radius:10px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;margin-bottom:16px;padding:11px 15px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -180,13 +180,13 @@ function _sppRenderPrevia(faltando, semChave) {
     const amostra = _sppLinhas.slice(0, 20);
     document.getElementById("spp-previa-tbody").innerHTML = amostra.map(l => `
         <tr>
-            <td data-label="Pedido" style="font-family:monospace;font-weight:700;color:#e2e8f0">${_sppEsc(l.order_id || l.sls_tracking)}</td>
+            <td data-label="Pedido" style="font-family:monospace;font-weight:700;color:#e6edf3">${_sppEsc(l.order_id || l.sls_tracking)}</td>
             <td data-label="Comprador">${_sppEsc(l.buyer_nome) || "—"}</td>
             <td data-label="Status">${_sppEsc(l.status) || "—"}</td>
             <td data-label="Motorista">${_sppEsc(l.driver_nome) || "—"}</td>
             <td data-label="Destino">${_sppEsc(l.destination_station || l.current_station) || "—"}</td>
         </tr>`).join("") + (n > amostra.length
-        ? `<tr><td colspan="5" style="text-align:center;color:#8494a9;padding:14px">+ ${n - amostra.length} pedido${n - amostra.length !== 1 ? "s" : ""} que não cabem na prévia</td></tr>`
+        ? `<tr><td colspan="5" style="text-align:center;color:#8b949e;padding:14px">+ ${n - amostra.length} pedido${n - amostra.length !== 1 ? "s" : ""} que não cabem na prévia</td></tr>`
         : "");
 
     document.getElementById("spp-previa").style.display = "";
@@ -254,10 +254,10 @@ function _sppTrocarPagina(passo) {
 // Cor pelo desfecho: entregue fecha o caso, on hold e rejeitado pedem ação.
 function _sppCorStatus(status) {
     const s = _sppNorm(status);
-    if (!s) return "#8494a9";
+    if (!s) return "#8b949e";
     if (s.includes("delivered") || s.includes("entregue")) return "#22c55e";
     if (s.includes("hold") || s.includes("reject") || s.includes("fail") || s.includes("return")) return "#ef4444";
-    if (s.includes("delivering") || s.includes("transit") || s.includes("assigned")) return "#3a86ff";
+    if (s.includes("delivering") || s.includes("transit") || s.includes("assigned")) return "#4493f8";
     return "#eab308";
 }
 
@@ -293,15 +293,15 @@ function _sppCarregar() {
             result.style.display = "";
             document.getElementById("spp-tbody").innerHTML = linhas.map(l => `
                 <tr>
-                    <td data-label="Pedido" style="font-family:monospace;font-weight:700;color:#e2e8f0">${_sppEsc(l.order_id || l.chave)}
-                        ${l.shopee_order_sn ? `<div style="font-size:11px;color:#8494a9;font-family:'Inter',sans-serif">${_sppEsc(l.shopee_order_sn)}</div>` : ""}</td>
+                    <td data-label="Pedido" style="font-family:monospace;font-weight:700;color:#e6edf3">${_sppEsc(l.order_id || l.chave)}
+                        ${l.shopee_order_sn ? `<div style="font-size:11px;color:#8b949e;font-family:'Inter',sans-serif">${_sppEsc(l.shopee_order_sn)}</div>` : ""}</td>
                     <td data-label="Comprador">${_sppEsc(l.buyer_nome) || "—"}
-                        ${l.zipcode_name ? `<div style="font-size:11px;color:#8494a9">${_sppEsc(l.zipcode_name)}</div>` : ""}</td>
+                        ${l.zipcode_name ? `<div style="font-size:11px;color:#8b949e">${_sppEsc(l.zipcode_name)}</div>` : ""}</td>
                     <td data-label="Status"><span style="color:${_sppCorStatus(l.status)};font-weight:600">${_sppEsc(l.status) || "—"}</span>
-                        ${l.onhold_reason ? `<div style="font-size:11px;color:#8494a9">${_sppEsc(l.onhold_reason)}</div>` : ""}</td>
+                        ${l.onhold_reason ? `<div style="font-size:11px;color:#8b949e">${_sppEsc(l.onhold_reason)}</div>` : ""}</td>
                     <td data-label="Motorista">${_sppEsc(l.driver_nome) || "—"}</td>
                     <td data-label="Tentativas" style="font-variant-numeric:tabular-nums">${_sppEsc(l.delivery_attempts) || "—"}</td>
-                    <td data-label="SLA" style="color:#8494a9">${_sppEsc(l.sla_target_date) || "—"}</td>
+                    <td data-label="SLA" style="color:#8b949e">${_sppEsc(l.sla_target_date) || "—"}</td>
                 </tr>`).join("");
 
             const total = d.total || 0;

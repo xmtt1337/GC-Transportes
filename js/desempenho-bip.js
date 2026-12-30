@@ -137,8 +137,8 @@ function _desempSecao(rows, fonte, periodo) {
     const nomes  = { loggi:'Loggi', anjun:'Anjun', jt:'J&T', imile:'Imile', shopee:'Shopee' };
     const transp = ['loggi','anjun','jt','imile','shopee'];
     const posMedal   = ['🥇','🥈','🥉'];
-    const posAccent  = ['#eab308','#94a3b8','#b45309'];
-    const posBg      = ['rgba(234,179,8,0.09)','rgba(148,163,184,0.07)','rgba(180,83,9,0.08)','rgba(58,134,255,0.03)'];
+    const posAccent  = ['#eab308','#8b949e','#b45309'];
+    const posBg      = ['rgba(234,179,8,0.09)','rgba(139,148,158,0.07)','rgba(180,83,9,0.08)','rgba(139,148,158,0.03)'];
     const totalGeral = rows.reduce((s, u) => s + u.total, 0);
     const transpFiltro = document.getElementById('desemp-transp').value;
     // Recebimento e conferência são só Shopee: a quebra por transportadora não diz nada lá.

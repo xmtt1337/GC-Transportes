@@ -290,8 +290,8 @@ function _cexRender(msg) {
 
 // ── Gráficos ── (mesmo padrão do Backlog da Shopee: nr-graficos + Chart.js)
 // Meta é zero pendência: o % no meio da pizza só fica verde em 100%.
-const _CEX_CORES = { fora_abrangencia: "#a78bfa", ok: "#22c55e", sem_entregador: "#ef4444", cidade_errada: "#f97316", usuario_sem_cidade: "#f59e0b", sem_cidade: "#64748b" };
-const _CEX_EIXO = { color: "#7b8ba3", font: { size: 11 } };
+const _CEX_CORES = { fora_abrangencia: "#a78bfa", ok: "#22c55e", sem_entregador: "#ef4444", cidade_errada: "#f97316", usuario_sem_cidade: "#f59e0b", sem_cidade: "#6e7681" };
+const _CEX_EIXO = { color: "#848d97", font: { size: 11 } };
 const _CEX_GRADE = { color: "rgba(255,255,255,0.055)", drawTicks: false };
 const _CEX_GRAF_BASE = { responsive: true, maintainAspectRatio: false, animation: { duration: 220 } };
 let _cexGraficos = {};
@@ -363,14 +363,14 @@ function _cexRosca(id, fatias, feitos, total, rotulo, meta = true) {
     if (leg) leg.innerHTML = fatias.map(([n, v, cor]) => `<span class="nr-leg"><i style="background:${cor}"></i>${n} ${_cexNum(v)}</span>`).join("");
     const txt = _cexPct(feitos, total);
     const centro = document.getElementById(`cex-gr-${id}-centro`);
-    if (centro) centro.innerHTML = `<div class="cex-centro-valor" style="color:${!meta ? "#cbd5e1" : feitos === total ? _CEX_CORES.ok : _CEX_CORES.sem_entregador}">${txt}</div>
+    if (centro) centro.innerHTML = `<div class="cex-centro-valor" style="color:${!meta ? "#c9d1d9" : feitos === total ? _CEX_CORES.ok : _CEX_CORES.sem_entregador}">${txt}</div>
         <div class="cex-centro-rotulo">${rotulo}</div>`;
     // Fatia zerada fica só na legenda — na pizza ela vira um risco escuro no topo.
     const comValor = fatias.filter(f => f[1]);
     _cexGraficos[id] = new Chart(document.getElementById(`cex-gr-${id}`), {
         type: "doughnut",
         data: { labels: comValor.map(f => f[0]), datasets: [{ data: comValor.map(f => f[1]), backgroundColor: comValor.map(f => f[2]),
-            borderColor: "#0f1520", borderWidth: comValor.length > 1 ? 2 : 0 }] },
+            borderColor: "#161b22", borderWidth: comValor.length > 1 ? 2 : 0 }] },
         options: { ..._CEX_GRAF_BASE, cutout: "68%", plugins: { legend: { display: false },
             tooltip: { callbacks: { label: c => `${c.label}: ${c.parsed.toLocaleString("pt-BR")} pacotes` } } } },
     });
@@ -502,7 +502,7 @@ function _cexAbrirUsuario(usuario) {
     ov.id = "cex-modal";
     ov.innerHTML = `
         <div class="cft-modal">
-            <div class="cft-modal-titulo">Quais cidades <span style="color:#e2e8f0">${_cexEsc(u.usuario)}</span> faz?</div>
+            <div class="cft-modal-titulo">Quais cidades <span style="color:#e6edf3">${_cexEsc(u.usuario)}</span> faz?</div>
             <div class="cft-ajuda" style="margin-bottom:10px">${_cexNum(u.qtd)} pacote${u.qtd !== 1 ? "s" : ""} dele neste relatório.</div>
             <div class="cft-ajuda">Já cadastradas:</div>
             ${u.cadastradas.length
@@ -510,7 +510,7 @@ function _cexAbrirUsuario(usuario) {
                 : `<div class="cft-ajuda" style="font-style:italic;margin-bottom:12px">Nenhuma.</div>`}
             ${novas.length ? `<div class="cft-ajuda">Cidades dele neste relatório que ainda não estão na lista — marque as que ele faz:</div>
                 <div style="display:flex;flex-direction:column;gap:4px;margin:6px 0 12px;max-height:200px;overflow:auto">
-                    ${novas.map(c => `<label class="cft-ajuda" style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#cbd5e1">
+                    ${novas.map(c => `<label class="cft-ajuda" style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#c9d1d9">
                         <input type="checkbox" class="cex-marca" value="${_cexEsc(c.cidade)}"${u.sem_cadastro ? " checked" : ""}> ${_cexEsc(c.cidade)} <span class="cft-ajuda">${_cexNum(c.qtd)}</span></label>`).join("")}
                 </div>` : ""}
             <label class="cft-rotulo" for="cex-outra">Outra cidade</label>

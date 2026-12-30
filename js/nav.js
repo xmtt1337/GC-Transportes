@@ -502,7 +502,7 @@ function _pcSecaoDesempenho(d) {
             <span class="pc-transp-label">${t.label}</span>
             <div class="pc-transp-bar-wrap">
                 <div class="pc-transp-bar-fill" style="width:${pct}%;background:${t.cor}20;outline:1px solid ${t.cor}40">
-                    <div style="height:100%;width:100%;background:${t.cor};opacity:0.7;border-radius:999px"></div>
+                    <div style="height:100%;width:100%;background:${t.cor};opacity:0.7;border-radius:2px"></div>
                 </div>
             </div>
             <span class="pc-transp-val">${val}</span>
@@ -583,7 +583,7 @@ function _pcSecaoConta(conta) {
             <div class="pc-conta-row">
                 <div style="min-width:0">
                     <div class="pc-conta-rotulo">E-mail</div>
-                    <div class="pc-conta-valor" title="${_gcEsc(conta.email || "")}">${conta.email ? _gcEsc(conta.email) : `<span style="color:#7b98b5">Nenhum cadastrado</span>`}</div>
+                    <div class="pc-conta-valor" title="${_gcEsc(conta.email || "")}">${conta.email ? _gcEsc(conta.email) : `<span style="color:#8b949e">Nenhum cadastrado</span>`}</div>
                 </div>
                 <button type="button" class="pc-conta-link" data-pc="email">${conta.email ? "Alterar" : "Cadastrar"}</button>
             </div>

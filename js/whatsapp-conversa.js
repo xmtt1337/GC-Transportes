@@ -57,8 +57,8 @@ const WA_ROLES_ACAREACAO = ["sac", "dev", "diretor"];
 
 // Avatar padrão do sistema — igual pra todo mundo, sem emoji e sem imitar outro app.
 const WA_AVATAR_SVG = `<svg viewBox="0 0 212 212" width="100%" height="100%" aria-hidden="true">
-    <circle cx="106" cy="106" r="106" fill="#1b2635"/>
-    <path fill="#8494a9" d="M106 109c17 0 31-14 31-31s-14-31-31-31-31 14-31 31 14 31 31 31zm0 13c-25 0-56 12-56 31v14h112v-14c0-19-31-31-56-31z"/>
+    <circle cx="106" cy="106" r="106" fill="#21262d"/>
+    <path fill="#8b949e" d="M106 109c17 0 31-14 31-31s-14-31-31-31-31 14-31 31 14 31 31 31zm0 13c-25 0-56 12-56 31v14h112v-14c0-19-31-31-56-31z"/>
 </svg>`;
 
 // Prazo padrão em horas, usado só para envios antigos, feitos antes do campo de prazo
@@ -693,7 +693,7 @@ function _wacRenderizarTranspTabs(itens) {
     _wacAtualizarUrl(true);
 
     el.innerHTML = chaves.map(k => {
-        const t = WA_TRANSPORTADORAS[k] || { rotulo: "Outras", cor: "#8494a9" };
+        const t = WA_TRANSPORTADORAS[k] || { rotulo: "Outras", cor: "#8b949e" };
         return `<button type="button" class="wac-transp-tab${_wacTransp === k ? " active" : ""}"
                         style="--transp-cor:${t.cor}" onclick="_wacFiltrarTransp('${k}')"
                 >${t.rotulo}<span class="wac-transp-n">${contagem[k] || 0}</span></button>`;
@@ -859,7 +859,7 @@ function _wacCarregarConversa(silencioso) {
                 return;
             }
             if (!Array.isArray(rows) || !rows.length) {
-                body.innerHTML = `<div style="text-align:center;color:#8494a9;font-size:13px;padding:20px">Nenhuma mensagem encontrada.</div>`;
+                body.innerHTML = `<div style="text-align:center;color:#8b949e;font-size:13px;padding:20px">Nenhuma mensagem encontrada.</div>`;
                 return;
             }
             const scrollAnterior = body.scrollTop;

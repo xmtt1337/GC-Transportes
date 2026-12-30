@@ -74,7 +74,7 @@ function _devAtualizarBannerViagem() {
 
 function _devAvisarViagemAntiga(viagem) {
     gcConfirm(
-        `Você tem a viagem <strong style="color:#3a86ff;font-family:monospace">${viagem.numero}</strong> aberta desde <strong>${viagem.criada_em || "outro dia"}</strong>, com ${viagem.pedidos} pedido${viagem.pedidos !== 1 ? "s" : ""}. Os pedidos que você registrar agora vão entrar nela. Se ela já não faz mais sentido, feche-a antes de continuar.`,
+        `Você tem a viagem <strong style="color:#4493f8;font-family:monospace">${viagem.numero}</strong> aberta desde <strong>${viagem.criada_em || "outro dia"}</strong>, com ${viagem.pedidos} pedido${viagem.pedidos !== 1 ? "s" : ""}. Os pedidos que você registrar agora vão entrar nela. Se ela já não faz mais sentido, feche-a antes de continuar.`,
         () => _devVerPedidosViagemAtual(),
         "Viagem em aberto de outro dia",
         "Ver essa viagem"
@@ -161,7 +161,7 @@ function _devMostrarMsg(msg, tipo) {
     const el = document.getElementById("dev-form-msg");
     const cor = tipo === "erro" ? "#ef4444" : "#22c55e";
     const bg  = tipo === "erro" ? "rgba(239,68,68,0.08)" : "rgba(34,197,94,0.08)";
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${bg};border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${bg};border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -351,12 +351,12 @@ function _devAtualizarBadgeFila() {
         if (!itens.length) { card.style.display = "none"; card.innerHTML = ""; return; }
         card.style.display = "";
         card.innerHTML = `
-            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-radius:12px;background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.3);margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-radius:2px;background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.3);margin-bottom:16px">
                 <div style="flex:1;min-width:170px">
                     <div style="font-size:13px;font-weight:700;color:#eab308">${itens.length} devoluç${itens.length > 1 ? "ões" : "ão"} aguardando envio</div>
-                    <div style="font-size:12px;color:#94a3b8">Ser${itens.length > 1 ? "ão enviadas" : "á enviada"} automaticamente quando a internet voltar.</div>
+                    <div style="font-size:12px;color:#8b949e">Ser${itens.length > 1 ? "ão enviadas" : "á enviada"} automaticamente quando a internet voltar.</div>
                 </div>
-                <button onclick="_devFilaTentarAgora()" style="padding:9px 16px;border-radius:9px;border:1px solid rgba(234,179,8,0.4);background:rgba(234,179,8,0.12);color:#eab308;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">Enviar agora</button>
+                <button onclick="_devFilaTentarAgora()" style="padding:9px 16px;border-radius:2px;border:1px solid rgba(234,179,8,0.4);background:rgba(234,179,8,0.12);color:#eab308;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">Enviar agora</button>
             </div>`;
     }).catch(() => {});
 }
@@ -373,9 +373,9 @@ function _devFilaTentarAgora() {
 function _devStatusBadge(r) {
     if (r.status === "recebido") {
         const quando = r.recebido_data_hora_brasilia ? ` title="Recebido por ${r.recebido_por || "—"} em ${r.recebido_data_hora_brasilia}"` : "";
-        return `<span${quando} style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#22c55e;font-size:11.5px;font-weight:700">Recebido no hub</span>`;
+        return `<span${quando} style="display:inline-block;padding:3px 10px;border-radius:2px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#22c55e;font-size:11.5px;font-weight:700">Recebido no hub</span>`;
     }
-    return `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.3);color:#eab308;font-size:11.5px;font-weight:700">Pendente</span>`;
+    return `<span style="display:inline-block;padding:3px 10px;border-radius:2px;background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.3);color:#eab308;font-size:11.5px;font-weight:700">Pendente</span>`;
 }
 
 function _devCarregarEnviadas() {
@@ -396,7 +396,7 @@ function _devCarregarEnviadas() {
             result.style.display = "";
             document.getElementById("dev-env-tbody").innerHTML = rows.map(r => `
                 <tr>
-                    <td data-label="Código / Descrição">${r.codigo || (r.descricao ? `<span style="color:#94a3b8">${r.descricao}</span>` : "—")}</td>
+                    <td data-label="Código / Descrição">${r.codigo || (r.descricao ? `<span style="color:#8b949e">${r.descricao}</span>` : "—")}</td>
                     <td data-label="Transportadora">${r.transportadora || "—"}</td>
                     <td data-label="Motivo">${r.motivo || "—"}</td>
                     <td data-label="Data/Hora">${r.data_hora_brasilia || "—"}</td>
@@ -417,13 +417,13 @@ function _drVerFoto(id) {
     if (document.getElementById("dr-foto-overlay")) return;
     const overlay = document.createElement("div");
     overlay.id = "dr-foto-overlay";
-    overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(7,9,14,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
+    overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(1,4,9,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
     overlay.innerHTML = `
-        <div style="max-width:520px;width:100%;background:#111827;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;box-sizing:border-box;text-align:center">
-            <div style="font-size:14px;font-weight:700;color:#f1f5f9;margin-bottom:14px">Foto do pacote</div>
-            <div id="dr-foto-loading" style="color:#8494a9;font-size:13px">${skLogo(true, "Carregando foto")}</div>
-            <img id="dr-foto-img" style="display:none;max-width:100%;max-height:65vh;border-radius:10px">
-            <button id="dr-foto-fechar" style="margin-top:16px;width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#94a3b8;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>
+        <div style="max-width:520px;width:100%;background:#161b22;border:1px solid rgba(255,255,255,0.1);border-radius:2px;padding:20px;box-sizing:border-box;text-align:center">
+            <div style="font-size:14px;font-weight:700;color:#e6edf3;margin-bottom:14px">Foto do pacote</div>
+            <div id="dr-foto-loading" style="color:#8b949e;font-size:13px">${skLogo(true, "Carregando foto")}</div>
+            <img id="dr-foto-img" style="display:none;max-width:100%;max-height:65vh;border-radius:2px">
+            <button id="dr-foto-fechar" style="margin-top:16px;width:100%;padding:12px;border-radius:2px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#8b949e;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>
         </div>`;
     document.body.appendChild(overlay);
     const fechar = () => overlay.remove();
@@ -515,32 +515,32 @@ function _drrRenderizar(rows) {
 
     if (!pagina.length) {
         document.getElementById("drr-tbody").innerHTML =
-            `<tr><td colspan="7" style="text-align:center;color:#8494a9;padding:26px 10px">Nenhuma devolução nesse filtro.</td></tr>`;
+            `<tr><td colspan="7" style="text-align:center;color:#8b949e;padding:26px 10px">Nenhuma devolução nesse filtro.</td></tr>`;
         return;
     }
 
     document.getElementById("drr-tbody").innerHTML = pagina.map(r => `
         <tr>
-            <td>${r.codigo || (r.descricao ? `<span style="color:#94a3b8">${r.descricao}</span>` : "—")}</td>
+            <td>${r.codigo || (r.descricao ? `<span style="color:#8b949e">${r.descricao}</span>` : "—")}</td>
             <td>${r.transportadora || "—"}</td>
             <td>${r.motivo || "—"}</td>
-            <td>${r.viagem_numero ? `<span style="font-family:monospace;font-weight:700;color:#3a86ff">${r.viagem_numero}</span>` : `<span style="color:#717f95">—</span>`}</td>
+            <td>${r.viagem_numero ? `<span style="font-family:monospace;font-weight:700;color:#4493f8">${r.viagem_numero}</span>` : `<span style="color:#7d8590">—</span>`}</td>
             <td>${r.sem_registro ? `
-                <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444;font-size:11.5px;font-weight:700">Não registrada pelo entregador</span>` : `
-                <div style="color:#e2e8f0">${r.usuario_nome || "—"}</div>
-                <div style="font-size:11.5px;color:#8494a9">${r.data_hora_brasilia || "—"}</div>
+                <span style="display:inline-block;padding:3px 10px;border-radius:2px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444;font-size:11.5px;font-weight:700">Não registrada pelo entregador</span>` : `
+                <div style="color:#e6edf3">${r.usuario_nome || "—"}</div>
+                <div style="font-size:11.5px;color:#8b949e">${r.data_hora_brasilia || "—"}</div>
                 ${r.destino ? `<div class="drr-destino">Destino: <strong>${r.destino}</strong></div>` : ""}`}
             </td>
             <td>${r.status === "recebido" ? `
                 <div style="color:#22c55e;font-weight:600">${r.recebido_por || "Recebido"}</div>
-                <div style="font-size:11.5px;color:#8494a9">${r.recebido_data_hora_brasilia || "—"}</div>`
+                <div style="font-size:11.5px;color:#8b949e">${r.recebido_data_hora_brasilia || "—"}</div>`
                 : _devStatusBadge(r)}
             </td>
             <td>${r.tem_foto ? `
                 <button class="abte-foto-btn" onclick="_drVerFoto(${r.id})">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                     Ver foto
-                </button>` : `<span style="color:#717f95">—</span>`}
+                </button>` : `<span style="color:#7d8590">—</span>`}
             </td>
         </tr>
     `).join("");

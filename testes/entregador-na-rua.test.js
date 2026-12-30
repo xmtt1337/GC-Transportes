@@ -124,7 +124,7 @@ test("a cor segue as faixas da Torre: 90 verde, 75 amarelo, abaixo vermelho", ()
     assert.strictEqual(api._enrCorPerformance(90), "#22c55e");
     assert.strictEqual(api._enrCorPerformance(89.9), "#eab308");
     assert.strictEqual(api._enrCorPerformance(74.9), "#ef4444");
-    assert.strictEqual(api._enrCorPerformance(null), "#8494a9");
+    assert.strictEqual(api._enrCorPerformance(null), "#8b949e");
 });
 
 test("a transportadora e cada entregador mostram a propria porcentagem", () => {

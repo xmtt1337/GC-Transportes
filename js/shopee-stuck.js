@@ -112,7 +112,7 @@ function _sstRenderizar() {
         <tr data-codigo="${_sstEsc(r.codigo)}">
             <td data-label="Estação">${_sstEsc(r.station_name)}</td>
             <td data-label="Cidade">${_sstEsc(r.buyer_city)}</td>
-            <td data-label="Pedido" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:#e2e8f0">${_sstEsc(r.codigo)}</td>
+            <td data-label="Pedido" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:#e6edf3">${_sstEsc(r.codigo)}</td>
             <td data-label="Status">${_sstEsc(r.tracking_status)}</td>
             <td data-label="Dias parado" style="text-align:center">${_sstEsc(r.ageing_last_status)}</td>
             <td data-label="Motorista">${_sstEsc(r.driver_name) || "—"}</td>
@@ -199,10 +199,10 @@ const _SST_CORES = {
     ativo:                  "#25D366",
     baixa:                  "#34d399",
     recebimento:            "#12A5E8",
-    conferencia_operacao:   "#3a86ff",
+    conferencia_operacao:   "#4493f8",
     conferencia_entregador: "#22c55e",
     retido:                 "#ef4444",
-    bipagem:                "#8494a9",
+    bipagem:                "#8b949e",
     devolucao:              "#f59e0b",
     faltante:               "#ef4444",
     custodia:               "#9333EA",
@@ -273,7 +273,7 @@ function _sstEventoHtml(e) {
     // Bipado no lugar errado vira vermelho, com a etiqueta: é o que se procura
     // primeiro quando o pedido some, e no meio da lista ele se perdia.
     const errado = e.alerta === "lugar_errado";
-    const cor = errado ? "#ef4444" : (_SST_CORES[e.etapa] || "#8494a9");
+    const cor = errado ? "#ef4444" : (_SST_CORES[e.etapa] || "#8b949e");
     return `
     <div class="sst-evento${errado ? " sst-evento-alerta" : ""}" style="--sst-c:${cor}">
         <div class="sst-evento-topo">

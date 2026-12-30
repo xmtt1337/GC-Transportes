@@ -151,7 +151,7 @@ function _trfMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cor = tipo === "erro" ? "#ef4444" : "#22c55e";
     const bg  = tipo === "erro" ? "rgba(239,68,68,0.08)" : "rgba(34,197,94,0.08)";
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${bg};border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${bg};border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -243,12 +243,12 @@ function _trfCarregarHistorico() {
             empty.style.display = "none";
             lista.style.display = "";
             lista.innerHTML = viagens.map(v => `
-                <div onclick="_trfAbrirDetalheViagem(${v.id})" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer" onmouseover="this.style.borderColor='rgba(58,134,255,0.35)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
+                <div onclick="_trfAbrirDetalheViagem(${v.id})" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid rgba(255,255,255,0.08);border-radius:2px;padding:14px 16px;margin-bottom:10px;cursor:pointer" onmouseover="this.style.borderColor='rgba(68,147,248,0.35)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
                     <div>
-                        <div style="font-size:16px;font-weight:800;color:#3a86ff;font-family:monospace">${v.numero}</div>
-                        <div style="font-size:12px;color:#94a3b8;margin-top:2px">${v.data_viagem || "—"}</div>
+                        <div style="font-size:16px;font-weight:800;color:#4493f8;font-family:monospace">${v.numero}</div>
+                        <div style="font-size:12px;color:#8b949e;margin-top:2px">${v.data_viagem || "—"}</div>
                     </div>
-                    <span style="font-size:12px;color:#8494a9">${(v.entregas || []).length} entrega${(v.entregas || []).length !== 1 ? "s" : ""} →</span>
+                    <span style="font-size:12px;color:#8b949e">${(v.entregas || []).length} entrega${(v.entregas || []).length !== 1 ? "s" : ""} →</span>
                 </div>`).join("");
         })
         .catch(() => { skFim(empty, "Erro ao carregar o histórico."); });
@@ -270,25 +270,25 @@ function _trfAbrirDetalheViagem(viagemId) {
     }
 
     const entregasHtml = (v.entregas || []).map(e => `
-        <div style="border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:11px 14px;margin-bottom:8px">
-            <div style="font-size:13px;font-weight:700;color:#e2e8f0">${e.destino_nome || "—"}</div>
-            <div style="font-size:11.5px;color:#94a3b8;margin:2px 0 8px">Recebido por ${e.recebedor_nome || "—"} · ${e.data_hora_brasilia || "—"}</div>
+        <div style="border:1px solid rgba(255,255,255,0.08);border-radius:2px;padding:11px 14px;margin-bottom:8px">
+            <div style="font-size:13px;font-weight:700;color:#e6edf3">${e.destino_nome || "—"}</div>
+            <div style="font-size:11.5px;color:#8b949e;margin:2px 0 8px">Recebido por ${e.recebedor_nome || "—"} · ${e.data_hora_brasilia || "—"}</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
                 ${e.tem_foto ? `<button class="abte-foto-btn" onclick="_trfaVerFoto(${e.id})">Foto</button>` : ""}
                 <button class="abte-foto-btn" onclick="_trfaVerAssinatura(${e.id})">Assinatura</button>
             </div>
-        </div>`).join("") || `<div style="font-size:12.5px;color:#8494a9;padding:6px 0">Nenhuma entrega nesta viagem.</div>`;
+        </div>`).join("") || `<div style="font-size:12.5px;color:#8b949e;padding:6px 0">Nenhuma entrega nesta viagem.</div>`;
 
     overlay.innerHTML = `<div class="usr-modal" style="max-width:540px;width:calc(100% - 32px)">
         <div style="max-height:70vh;overflow-y:auto">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px">
                 <div>
-                    <div style="font-size:22px;font-weight:800;color:#3a86ff;font-family:monospace">${v.numero}</div>
-                    <div style="font-size:12.5px;color:#94a3b8;margin-top:2px">${v.data_viagem || "—"}</div>
+                    <div style="font-size:22px;font-weight:800;color:#4493f8;font-family:monospace">${v.numero}</div>
+                    <div style="font-size:12.5px;color:#8b949e;margin-top:2px">${v.data_viagem || "—"}</div>
                 </div>
-                <button onclick="document.getElementById('trf-hist-modal-overlay').classList.remove('open')" style="background:none;border:none;color:#8494a9;font-size:20px;cursor:pointer;line-height:1">✕</button>
+                <button onclick="document.getElementById('trf-hist-modal-overlay').classList.remove('open')" style="background:none;border:none;color:#8b949e;font-size:20px;cursor:pointer;line-height:1">✕</button>
             </div>
-            <div style="font-size:11px;font-weight:700;color:#7b98b5;text-transform:uppercase;letter-spacing:0.05em;margin:14px 0 8px">${(v.entregas || []).length} entrega${(v.entregas || []).length !== 1 ? "s" : ""}</div>
+            <div style="font-size:11px;font-weight:700;color:#8b949e;text-transform:uppercase;letter-spacing:0.05em;margin:14px 0 8px">${(v.entregas || []).length} entrega${(v.entregas || []).length !== 1 ? "s" : ""}</div>
             ${entregasHtml}
         </div>
     </div>`;

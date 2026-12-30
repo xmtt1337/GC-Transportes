@@ -17,7 +17,7 @@ function _carregarPlanilhas() {
     .then(rows => {
         const el = document.getElementById("adm-planilhas-list");
         if (!rows.length) {
-            el.innerHTML = `<div style="color:#7a8599;font-size:14px">Nenhuma planilha cadastrada.</div>`;
+            el.innerHTML = `<div style="color:#7d8590;font-size:14px">Nenhuma planilha cadastrada.</div>`;
             return;
         }
         const mesNomes = ["", "Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
@@ -26,8 +26,8 @@ function _carregarPlanilhas() {
             return `
             <div class="admin-list-item" style="${ativo ? '' : 'opacity:0.45'}">
                 <div style="min-width:0;flex:1">
-                    <strong style="color:${ativo ? '#e2e8f0' : '#8494a9'}">${mesNomes[r.mes]}/${r.ano} — ${r.quinzena}ª Quinzena</strong>
-                    ${!ativo ? `<span style="margin-left:8px;font-size:11px;font-weight:700;color:#ef4444;background:rgba(239,68,68,0.1);padding:2px 7px;border-radius:20px">Desativado</span>` : ''}
+                    <strong style="color:${ativo ? '#e6edf3' : '#8b949e'}">${mesNomes[r.mes]}/${r.ano} — ${r.quinzena}ª Quinzena</strong>
+                    ${!ativo ? `<span style="margin-left:8px;font-size:11px;font-weight:700;color:#ef4444;background:rgba(239,68,68,0.1);padding:2px 7px;border-radius:2px">Desativado</span>` : ''}
                     <div class="info">${r.spreadsheet_id}</div>
                 </div>
                 <div style="display:flex;gap:10px;align-items:center;flex-shrink:0">
@@ -178,7 +178,7 @@ function _carregarHomeUser() {
     const mesNomes = ["","Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 
     const iconScan = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>`;
-    const iconTarget = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#3a86ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`;
+    const iconTarget = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#4493f8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`;
     const iconTrophy = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>`;
 
     fetch(`${API}/bipagem/meu-desempenho`, { headers: { "Authorization": "Bearer " + tok } })
@@ -192,7 +192,7 @@ function _carregarHomeUser() {
                 <div class="user-desemp-gap-text">
                     Faltam <strong>${d.faltam.toLocaleString("pt-BR")}</strong> bipagem${d.faltam !== 1 ? "s" : ""}
                     para ultrapassar <em>${d.pessoaAcima.nome}</em>
-                    <span style="color:#7b98b5;font-size:11px"> · ${d.pessoaAcima.total.toLocaleString("pt-BR")} bip.</span>
+                    <span style="color:#8b949e;font-size:11px"> · ${d.pessoaAcima.total.toLocaleString("pt-BR")} bip.</span>
                 </div>
                </div>`
             : `<div class="user-desemp-first">
@@ -256,11 +256,11 @@ function _carregarHomeVideira() {
                         </div>
                         <div class="adm-kpi-sep"></div>
                         <div class="adm-kpi-item">
-                            <div class="adm-kpi-icon" style="background:rgba(58,134,255,0.12)">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#3a86ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.91 8.84L8.56 2.23a1 1 0 0 0-.97 0L2.05 5.11A1 1 0 0 0 2 6v12a1 1 0 0 0 .53.88l6.03 3.26a1 1 0 0 0 .94 0L21 15.34a1 1 0 0 0 .54-.88V9.7a1 1 0 0 0-.63-.86z"/><polyline points="7.9 4.5 12 6.86 16.1 4.5"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                            <div class="adm-kpi-icon" style="background:rgba(139,148,158,0.12)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#4493f8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.91 8.84L8.56 2.23a1 1 0 0 0-.97 0L2.05 5.11A1 1 0 0 0 2 6v12a1 1 0 0 0 .53.88l6.03 3.26a1 1 0 0 0 .94 0L21 15.34a1 1 0 0 0 .54-.88V9.7a1 1 0 0 0-.63-.86z"/><polyline points="7.9 4.5 12 6.86 16.1 4.5"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                             </div>
                             <div>
-                                <div class="adm-kpi-num" style="color:#3a86ff">${data.qtd_pacotes_total ? Number(data.qtd_pacotes_total).toLocaleString("pt-BR") : "—"}</div>
+                                <div class="adm-kpi-num" style="color:#4493f8">${data.qtd_pacotes_total ? Number(data.qtd_pacotes_total).toLocaleString("pt-BR") : "—"}</div>
                                 <div class="adm-kpi-lbl">Total Pacotes</div>
                             </div>
                         </div>
@@ -306,7 +306,7 @@ function carregarHomeNFStatus() {
                     </div>
                     <div style="flex:1;min-width:0">
                         <div style="font-size:14px;font-weight:600;color:#22c55e">Notas Fiscais em dia</div>
-                        <div style="font-size:12px;color:#8494a9;margin-top:2px">Todos os períodos enviados</div>
+                        <div style="font-size:12px;color:#8b949e;margin-top:2px">Todos os períodos enviados</div>
                     </div>
                     <div style="font-size:11px;font-weight:700;color:#22c55e;white-space:nowrap">✓ OK</div>
                 </div>`;
@@ -318,7 +318,7 @@ function carregarHomeNFStatus() {
                     </div>
                     <div style="flex:1;min-width:0">
                         <div style="font-size:14px;font-weight:600;color:#fb923c">${pendentes} ${pendentes === 1 ? "nota pendente" : "notas pendentes"}</div>
-                        <div style="font-size:12px;color:#8494a9;margin-top:2px">Clique para ver os períodos em aberto</div>
+                        <div style="font-size:12px;color:#8b949e;margin-top:2px">Clique para ver os períodos em aberto</div>
                     </div>
                     <div style="font-size:12px;font-weight:700;color:#fb923c;white-space:nowrap">Ver →</div>
                 </div>`;

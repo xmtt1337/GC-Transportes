@@ -97,7 +97,7 @@ function _waCarregarStatus() {
         }
         const coexistencia = m.platform_type && m.platform_type !== "CLOUD_API";
         el.innerHTML = `
-            <div><strong style="color:#e2e8f0">${m.display_phone_number || "—"}</strong> · ${m.verified_name || "—"}</div>
+            <div><strong style="color:#e6edf3">${m.display_phone_number || "—"}</strong> · ${m.verified_name || "—"}</div>
             <div style="font-size:12px;margin-top:4px">ID: <span style="font-family:monospace">${d.phone_number_id}</span> · Plataforma: ${m.platform_type || "—"} · Verificação: ${m.code_verification_status || "—"}</div>
             ${coexistencia ? `<div style="color:#fbbf24;font-size:12px;margin-top:6px">⚠ Esse número não é Cloud API puro (${m.platform_type}) — é o caso em que a Meta bloqueia registro e templates.</div>` : ""}`;
     })
@@ -321,7 +321,7 @@ function _waRecRenderCampos() {
     const cfg = WA_REC_TEMPLATES[_waRecCategoria];
     document.getElementById("wa-rec-campos").innerHTML = cfg.campos.map(c => `
         <div>
-            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8494a9;display:block;margin-bottom:6px">${c.label}</label>
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8b949e;display:block;margin-bottom:6px">${c.label}</label>
             <input type="text" id="wa-rec-campo-${c.id}" class="fech-select" style="width:100%" oninput="_waRecAtualizarPreview()">
         </div>`).join("");
     _waRecAtualizarPreview();
@@ -390,7 +390,7 @@ function _waRecEnviar() {
     });
     if (envio.erro) { msgEl.style.color = "#ef4444"; msgEl.innerText = envio.erro; return; }
 
-    msgEl.style.color = "#8494a9";
+    msgEl.style.color = "#8b949e";
     msgEl.innerText = "Enviando...";
 
     fetch(`${API}/admin/whatsapp/enviar`, {
@@ -513,7 +513,7 @@ function _waBulkArquivoSelecionado(event) {
 }
 
 function _waBulkStatusCor(s) {
-    return s === "ok" ? "#22c55e" : s === "erro" ? "#ef4444" : s === "enviando" ? "#fbbf24" : "#8494a9";
+    return s === "ok" ? "#22c55e" : s === "erro" ? "#ef4444" : s === "enviando" ? "#fbbf24" : "#8b949e";
 }
 function _waBulkStatusTexto(l) {
     return l.status === "ok" ? "Enviado"
@@ -524,7 +524,7 @@ function _waBulkStatusTexto(l) {
 function _waBulkRenderizar() {
     const cfg = WA_REC_TEMPLATES[_waRecCategoria];
     document.getElementById("wa-bulk-thead").innerHTML = `
-        <tr style="text-align:left;color:#8494a9">
+        <tr style="text-align:left;color:#8b949e">
             <th style="padding:8px 10px">Número</th>
             ${cfg.campos.map(c => `<th style="padding:8px 10px;white-space:nowrap">${c.label}</th>`).join("")}
             <th style="padding:8px 10px">Status</th>
@@ -532,7 +532,7 @@ function _waBulkRenderizar() {
     document.getElementById("wa-bulk-tbody").innerHTML = _waBulkLinhas.map(l => `
         <tr style="border-top:1px solid rgba(255,255,255,0.04)">
             <td style="padding:7px 10px;font-family:monospace;white-space:nowrap">${l.numero || "—"}</td>
-            ${cfg.campos.map(c => `<td style="padding:7px 10px;color:#94a3b8;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.valores[c.id] || "—"}</td>`).join("")}
+            ${cfg.campos.map(c => `<td style="padding:7px 10px;color:#8b949e;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.valores[c.id] || "—"}</td>`).join("")}
             <td style="padding:7px 10px;color:${_waBulkStatusCor(l.status)};font-weight:600;white-space:nowrap">${_waBulkStatusTexto(l)}</td>
         </tr>`).join("");
 }
@@ -549,7 +549,7 @@ async function _waBulkEnviar() {
     let ok = 0, falha = 0;
     for (let i = 0; i < _waBulkLinhas.length; i++) {
         const linha = _waBulkLinhas[i];
-        progresso.style.color = "#8494a9";
+        progresso.style.color = "#8b949e";
         progresso.innerText = `Enviando ${i + 1} de ${_waBulkLinhas.length}... (${ok} ok, ${falha} falhas)`;
 
         // Valida antes de gastar mensagem: número torto ou campo vazio nem chega na Meta.
@@ -608,11 +608,11 @@ function _waBulkRenderizarFalhas() {
             </div>
             <button class="filtro-tab" onclick="_waBulkBaixarFalhas()">Baixar só as falhas (CSV)</button>
         </div>
-        <div style="border:1px solid rgba(239,68,68,0.25);border-radius:10px;overflow:hidden">
+        <div style="border:1px solid rgba(239,68,68,0.25);border-radius:2px;overflow:hidden">
             ${falhas.map(l => `
                 <div style="display:flex;gap:12px;padding:9px 12px;border-top:1px solid rgba(255,255,255,0.04);font-size:12.5px">
-                    <span style="font-family:monospace;color:#e2e8f0;white-space:nowrap">${l.numero || "—"}</span>
-                    <span style="color:#94a3b8;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.valores[cfg.campoPedido] || l.valores.nome_cliente || ""}</span>
+                    <span style="font-family:monospace;color:#e6edf3;white-space:nowrap">${l.numero || "—"}</span>
+                    <span style="color:#8b949e;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.valores[cfg.campoPedido] || l.valores.nome_cliente || ""}</span>
                     <span style="color:#ef4444;text-align:right">${l.erro || "Falhou"}</span>
                 </div>`).join("")}
         </div>`;

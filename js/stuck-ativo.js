@@ -274,7 +274,7 @@ function _sstEnviarAtivo() {
     const botao = document.getElementById("sst-ativo-btn-enviar");
     botao.disabled = true;
     botao.textContent = "Enviando...";
-    _sstAtivoMsg("Enviando...", "#8494a9");
+    _sstAtivoMsg("Enviando...", "#8b949e");
 
     fetch(`${API}/admin/whatsapp/enviar`, {
         method: "POST",

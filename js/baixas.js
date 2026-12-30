@@ -41,20 +41,20 @@ function _bteMostrarCardLocalizacao() {
     if (document.getElementById("bte-geo-overlay")) return;
     const overlay = document.createElement("div");
     overlay.id = "bte-geo-overlay";
-    overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(7,9,14,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
+    overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(1,4,9,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
     overlay.innerHTML = `
-        <div style="max-width:380px;width:100%;background:#111827;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:24px;box-sizing:border-box;text-align:center">
-            <div style="width:52px;height:52px;border-radius:50%;background:rgba(58,134,255,0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
-                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3a86ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div style="max-width:380px;width:100%;background:#161b22;border:1px solid rgba(255,255,255,0.1);border-radius:2px;padding:24px;box-sizing:border-box;text-align:center">
+            <div style="width:52px;height:52px;border-radius:50%;background:rgba(139,148,158,0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#4493f8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             </div>
-            <div style="font-size:16px;font-weight:700;color:#f1f5f9;margin-bottom:10px">Precisamos da sua localização</div>
-            <div style="font-size:13.5px;color:#94a3b8;line-height:1.6;margin-bottom:22px">
+            <div style="font-size:16px;font-weight:700;color:#e6edf3;margin-bottom:10px">Precisamos da sua localização</div>
+            <div style="font-size:13.5px;color:#8b949e;line-height:1.6;margin-bottom:22px">
                 Para o controle das entregas, o app acessa sua localização no momento de cada baixa.
                 A seguir, o navegador vai pedir essa permissão — toque em <strong>"Permitir"</strong> quando aparecer.
             </div>
             <div style="display:flex;gap:10px">
-                <button id="bte-geo-recusar" style="flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#94a3b8;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Recusar</button>
-                <button id="bte-geo-confirmar" style="flex:1;padding:12px;border-radius:10px;border:none;background:#3a86ff;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Confirmar</button>
+                <button id="bte-geo-recusar" style="flex:1;padding:12px;border-radius:2px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#8b949e;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Recusar</button>
+                <button id="bte-geo-confirmar" style="flex:1;padding:12px;border-radius:2px;border:none;background:#4493f8;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Confirmar</button>
             </div>
         </div>`;
     document.body.appendChild(overlay);
@@ -74,15 +74,15 @@ function _bteGeoMostrarBloqueio() {
     const overlay = document.getElementById("bte-geo-overlay");
     if (!overlay) return;
     overlay.innerHTML = `
-        <div style="max-width:380px;width:100%;background:#111827;border:1px solid rgba(239,68,68,0.3);border-radius:16px;padding:24px;box-sizing:border-box;text-align:center">
+        <div style="max-width:380px;width:100%;background:#161b22;border:1px solid rgba(239,68,68,0.3);border-radius:2px;padding:24px;box-sizing:border-box;text-align:center">
             <div style="width:52px;height:52px;border-radius:50%;background:rgba(239,68,68,0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
                 <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#f87171" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             </div>
-            <div style="font-size:16px;font-weight:700;color:#f1f5f9;margin-bottom:10px">Localização necessária</div>
-            <div style="font-size:13.5px;color:#94a3b8;line-height:1.6;margin-bottom:22px">
+            <div style="font-size:16px;font-weight:700;color:#e6edf3;margin-bottom:10px">Localização necessária</div>
+            <div style="font-size:13.5px;color:#8b949e;line-height:1.6;margin-bottom:22px">
                 Para continuar usando as baixas, é necessário aceitar o acesso à localização — ela confirma que a entrega foi feita no local certo.
             </div>
-            <button id="bte-geo-permitir" style="width:100%;padding:12px;border-radius:10px;border:none;background:#3a86ff;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Permitir</button>
+            <button id="bte-geo-permitir" style="width:100%;padding:12px;border-radius:2px;border:none;background:#4493f8;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Permitir</button>
         </div>`;
     overlay.querySelector("#bte-geo-permitir").addEventListener("click", _bteGeoConfirmar);
 }
@@ -111,7 +111,7 @@ function _bteMostrarMsg(msg, tipo) {
     const el = document.getElementById("bte-form-msg");
     const cor = tipo === "erro" ? "#ef4444" : "#22c55e";
     const bg  = tipo === "erro" ? "rgba(239,68,68,0.08)" : "rgba(34,197,94,0.08)";
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${bg};border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${bg};border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -415,13 +415,13 @@ function _bteAtualizarBadgeFila() {
         if (!itens.length) { card.style.display = "none"; card.innerHTML = ""; return; }
         card.style.display = "";
         card.innerHTML = `
-            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-radius:12px;background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.3);margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-radius:2px;background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.3);margin-bottom:16px">
                 <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#eab308" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
                 <div style="flex:1;min-width:170px">
                     <div style="font-size:13px;font-weight:700;color:#eab308">${itens.length} baixa${itens.length > 1 ? "s" : ""} aguardando envio</div>
-                    <div style="font-size:12px;color:#94a3b8">Ser${itens.length > 1 ? "ão enviadas" : "á enviada"} automaticamente quando a internet voltar.</div>
+                    <div style="font-size:12px;color:#8b949e">Ser${itens.length > 1 ? "ão enviadas" : "á enviada"} automaticamente quando a internet voltar.</div>
                 </div>
-                <button onclick="_bteFilaTentarAgora()" style="padding:9px 16px;border-radius:9px;border:1px solid rgba(234,179,8,0.4);background:rgba(234,179,8,0.12);color:#eab308;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">Enviar agora</button>
+                <button onclick="_bteFilaTentarAgora()" style="padding:9px 16px;border-radius:2px;border:1px solid rgba(234,179,8,0.4);background:rgba(234,179,8,0.12);color:#eab308;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">Enviar agora</button>
             </div>`;
     }).catch(() => {});
 }
@@ -471,7 +471,7 @@ function _bteCarregarHistorico() {
             <tr>
                 <td data-label="Código">${r.codigo}</td>
                 <td data-label="Cliente">${r.nome_cliente || "—"}</td>
-                <td data-label="Data/Hora" style="color:#8494a9;font-size:12px">${r.data_hora_brasilia || "—"}</td>
+                <td data-label="Data/Hora" style="color:#8b949e;font-size:12px">${r.data_hora_brasilia || "—"}</td>
             </tr>`).join("");
     }).catch(() => {
         empty.innerText = navigator.onLine
@@ -527,30 +527,30 @@ function _bteAbrirScanner(callback, opcoes) {
     overlay.id = "bte-scan-overlay";
     overlay.setAttribute("style", cheia
         ? "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:#000;display:flex;flex-direction:column"
-        : "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(7,9,14,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
+        : "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(1,4,9,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
 
     // Câmera inteira: o vídeo ocupa a tela e os controles flutuam por cima. Sem retângulo —
     // o frame todo é decodificado, então marcar uma área só mentiria sobre onde mirar.
     overlay.innerHTML = cheia ? `
         <video id="bte-scan-video" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;background:#000" muted playsinline></video>
         <div style="position:relative;padding:16px 16px 14px;background:linear-gradient(rgba(0,0,0,0.75),rgba(0,0,0,0))">
-            <div style="font-size:15px;font-weight:700;color:#f1f5f9">${_bteScanOpcoes.titulo || "Aponte para o código"}</div>
-            <div id="bte-scan-sub" style="font-size:12.5px;color:#94a3b8;margin-top:3px">Pode apontar de qualquer ângulo — a câmera lê a tela toda.</div>
+            <div style="font-size:15px;font-weight:700;color:#e6edf3">${_bteScanOpcoes.titulo || "Aponte para o código"}</div>
+            <div id="bte-scan-sub" style="font-size:12.5px;color:#8b949e;margin-top:3px">Pode apontar de qualquer ângulo — a câmera lê a tela toda.</div>
         </div>
         <div style="flex:1"></div>
         <div style="position:relative;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0.8))">
-            <div id="bte-scan-status" style="display:none;margin-bottom:12px;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:700;text-align:center"></div>
+            <div id="bte-scan-status" style="display:none;margin-bottom:12px;padding:12px 14px;border-radius:2px;font-size:14px;font-weight:700;text-align:center"></div>
             <div id="bte-scan-erro" style="color:#f87171;font-size:13px;margin-bottom:10px;display:none"></div>
-            <button id="bte-scan-cancelar" style="width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);background:rgba(17,24,39,0.85);color:#e2e8f0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">Concluir</button>
+            <button id="bte-scan-cancelar" style="width:100%;padding:14px;border-radius:2px;border:1px solid rgba(255,255,255,0.18);background:rgba(22,27,34,0.85);color:#e6edf3;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">Concluir</button>
         </div>` : `
-        <div style="width:100%;max-width:420px;background:#111827;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;box-sizing:border-box">
-            <div style="font-size:15px;font-weight:700;color:#f1f5f9;margin-bottom:14px">Alinhe o código dentro da área marcada</div>
-            <div style="position:relative;width:100%;border-radius:10px;overflow:hidden">
+        <div style="width:100%;max-width:420px;background:#161b22;border:1px solid rgba(255,255,255,0.1);border-radius:2px;padding:20px;box-sizing:border-box">
+            <div style="font-size:15px;font-weight:700;color:#e6edf3;margin-bottom:14px">Alinhe o código dentro da área marcada</div>
+            <div style="position:relative;width:100%;border-radius:2px;overflow:hidden">
                 <video id="bte-scan-video" style="width:100%;display:block;background:#000" muted playsinline></video>
-                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:${_BTE_SCAN_AREA_W*100}%;height:${_BTE_SCAN_AREA_H*100}%;border:2px solid #3a86ff;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,0.55);pointer-events:none"></div>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:${_BTE_SCAN_AREA_W*100}%;height:${_BTE_SCAN_AREA_H*100}%;border:2px solid #4493f8;border-radius:2px;box-shadow:0 0 0 9999px rgba(0,0,0,0.55);pointer-events:none"></div>
             </div>
             <div id="bte-scan-erro" style="color:#f87171;font-size:13px;margin-top:10px;display:none"></div>
-            <button id="bte-scan-cancelar" style="margin-top:16px;width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#94a3b8;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Cancelar</button>
+            <button id="bte-scan-cancelar" style="margin-top:16px;width:100%;padding:12px;border-radius:2px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#8b949e;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Cancelar</button>
         </div>`;
     document.body.appendChild(overlay);
     overlay.querySelector("#bte-scan-cancelar").addEventListener("click", _bteFecharScanner);
@@ -858,25 +858,25 @@ function _abteRenderizarPagina() {
         const suspeita = (r.mesmo_local_hora || 0) > 5;
         let endereco = r.endereco || "—";
         if (r.latitude != null && r.longitude != null) {
-            endereco += ` <a href="https://maps.google.com/?q=${r.latitude},${r.longitude}" target="_blank" rel="noopener noreferrer" style="color:#5d9aff;font-size:11px;white-space:nowrap;text-decoration:none">ver mapa</a>`;
+            endereco += ` <a href="https://maps.google.com/?q=${r.latitude},${r.longitude}" target="_blank" rel="noopener noreferrer" style="color:#4493f8;font-size:11px;white-space:nowrap;text-decoration:none">ver mapa</a>`;
         }
         if (suspeita) {
-            endereco += `<br><span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;color:#f87171;background:rgba(239,68,68,0.12)">⚠ ${r.mesmo_local_hora} baixas neste local nesta hora</span>`;
+            endereco += `<br><span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:2px;font-size:11px;font-weight:700;color:#f87171;background:rgba(239,68,68,0.12)">⚠ ${r.mesmo_local_hora} baixas neste local nesta hora</span>`;
         }
         let tipoBaixa;
         if (r.foi_offline === true) {
-            tipoBaixa = `<span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;color:#eab308;background:rgba(234,179,8,0.1)">Offline</span>`;
+            tipoBaixa = `<span style="padding:3px 10px;border-radius:2px;font-size:11px;font-weight:700;color:#eab308;background:rgba(234,179,8,0.1)">Offline</span>`;
         } else if (r.foi_offline === false) {
-            tipoBaixa = `<span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;color:#22c55e;background:rgba(34,197,94,0.1)">Online</span>`;
+            tipoBaixa = `<span style="padding:3px 10px;border-radius:2px;font-size:11px;font-weight:700;color:#22c55e;background:rgba(34,197,94,0.1)">Online</span>`;
         } else {
-            tipoBaixa = `<span style="color:#8494a9;font-size:12px">—</span>`;
+            tipoBaixa = `<span style="color:#8b949e;font-size:12px">—</span>`;
         }
         return `<tr${suspeita ? ' style="background:rgba(239,68,68,0.06)"' : ""}>
             <td style="font-family:monospace;font-size:12px">${suspeita ? "⚠ " : ""}${r.codigo}</td>
             <td>${r.nome_cliente || "—"}</td>
             <td>${r.usuario_nome || "—"}</td>
-            <td style="font-size:12px;white-space:nowrap;color:#94a3b8">${r.data_hora_brasilia || "—"}</td>
-            <td style="font-size:12px;color:#94a3b8">${endereco}</td>
+            <td style="font-size:12px;white-space:nowrap;color:#8b949e">${r.data_hora_brasilia || "—"}</td>
+            <td style="font-size:12px;color:#8b949e">${endereco}</td>
             <td>${tipoBaixa}</td>
             <td>
                 <button class="abte-foto-btn" onclick="_abteVerFoto(${r.id})">
@@ -1128,13 +1128,13 @@ function _abteVerFoto(id) {
 
     const overlay = document.createElement("div");
     overlay.id = "abte-foto-overlay";
-    overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(7,9,14,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
+    overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(1,4,9,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
     overlay.innerHTML = `
-        <div style="max-width:520px;width:100%;background:#111827;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;box-sizing:border-box;text-align:center">
-            <div style="font-size:14px;font-weight:700;color:#f1f5f9;margin-bottom:14px">Foto da etiqueta</div>
-            <div id="abte-foto-loading" style="color:#8494a9;font-size:13px">${skLogo(true, "Carregando foto")}</div>
-            <img id="abte-foto-img" style="display:none;max-width:100%;max-height:65vh;border-radius:10px">
-            <button id="abte-foto-fechar" style="margin-top:16px;width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#94a3b8;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>
+        <div style="max-width:520px;width:100%;background:#161b22;border:1px solid rgba(255,255,255,0.1);border-radius:2px;padding:20px;box-sizing:border-box;text-align:center">
+            <div style="font-size:14px;font-weight:700;color:#e6edf3;margin-bottom:14px">Foto da etiqueta</div>
+            <div id="abte-foto-loading" style="color:#8b949e;font-size:13px">${skLogo(true, "Carregando foto")}</div>
+            <img id="abte-foto-img" style="display:none;max-width:100%;max-height:65vh;border-radius:2px">
+            <button id="abte-foto-fechar" style="margin-top:16px;width:100%;padding:12px;border-radius:2px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#8b949e;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>
         </div>`;
     document.body.appendChild(overlay);
     const fechar = () => overlay.remove();

@@ -16,7 +16,7 @@ function _motbMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.ok;
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -84,20 +84,20 @@ function _motcCarregar() {
                     divisor = `
                         <div style="display:flex;align-items:center;gap:10px;margin:22px 0 10px;opacity:0.45">
                             <div style="flex:1;height:1px;background:currentColor"></div>
-                            <span style="font-size:11px;font-weight:700;color:#94a3b8;white-space:nowrap;font-family:monospace">${v.viagem_transferencia_numero || "—"} · ${v.viagem_transferencia_data || "—"}</span>
+                            <span style="font-size:11px;font-weight:700;color:#8b949e;white-space:nowrap;font-family:monospace">${v.viagem_transferencia_numero || "—"} · ${v.viagem_transferencia_data || "—"}</span>
                             <div style="flex:1;height:1px;background:currentColor"></div>
                         </div>`;
                 }
                 return divisor + `
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px 16px;margin-bottom:10px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid rgba(255,255,255,0.08);border-radius:2px;padding:14px 16px;margin-bottom:10px">
                     <div>
                         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                            <span style="font-size:16px;font-weight:800;color:#3a86ff;font-family:monospace">${v.numero}</span>
+                            <span style="font-size:16px;font-weight:800;color:#4493f8;font-family:monospace">${v.numero}</span>
                             ${_motcStatusBadge(v.status)}
                         </div>
-                        <div style="font-size:12.5px;color:#94a3b8;margin-top:3px">${v.entregador_nome || "—"}${v.entregador_username ? ` (${v.entregador_username})` : ""} · ${v.pedidos} pedido${v.pedidos !== 1 ? "s" : ""}</div>
+                        <div style="font-size:12.5px;color:#8b949e;margin-top:3px">${v.entregador_nome || "—"}${v.entregador_username ? ` (${v.entregador_username})` : ""} · ${v.pedidos} pedido${v.pedidos !== 1 ? "s" : ""}</div>
                     </div>
-                    <div style="font-size:12px;color:#8494a9;text-align:right">
+                    <div style="font-size:12px;color:#8b949e;text-align:right">
                         ${v.status === "recebida"
                             ? `Entregue em<br>${v.recebida_data_hora_brasilia || "—"}`
                             : `Coletada em<br>${v.em_transferencia_data_hora_brasilia || "—"}`}

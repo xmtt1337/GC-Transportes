@@ -123,13 +123,13 @@ function _tcsAvisoWebhook(d, agora = Date.now()) {
 
 // ── estilo (só desta tela; cores do tema escuro, como a conferência do dia) ──
 const _TCS_CSS = `
-.tcs { color: #e2e8f0; font-size: 14px; line-height: 1.5; }
+.tcs { color: #e6edf3; font-size: 14px; line-height: 1.5; }
 .tcs [hidden] { display: none !important; }
 .tcs-cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 8px; }
-.tcs-cartao { border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px 18px; min-width: 0; }
-.tcs-cartao small { display: block; color: #8494a9; font-size: 12px; }
+.tcs-cartao { border: 1px solid rgba(255,255,255,0.08); border-radius: 2px; padding: 16px 18px; min-width: 0; }
+.tcs-cartao small { display: block; color: #8b949e; font-size: 12px; }
 .tcs-cartao strong { display: block; font-size: 24px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
-.tcs-cartao .tcs-detalhe { display: block; color: #8494a9; font-size: 12px; margin-top: 2px; }
+.tcs-cartao .tcs-detalhe { display: block; color: #8b949e; font-size: 12px; margin-top: 2px; }
 .tcs-kpi-baixa { display: flex; gap: 14px; align-items: center; grid-column: span 2; }
 @media (max-width: 760px) { .tcs-kpi-baixa { grid-column: auto; } }
 .tcs-pizza { --pct: 0; position: relative; flex: none; width: 84px; height: 84px; display: grid; place-items: center; }
@@ -138,42 +138,42 @@ const _TCS_CSS = `
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px)); }
 .tcs-pizza b { position: relative; font-size: 13px; font-variant-numeric: tabular-nums; }
-.tcs-t-ok { color: #22c55e; } .tcs-t-erro { color: #ef4444; } .tcs-t-base { color: #f59e0b; } .tcs-t-sub { color: #8494a9; }
-.tcs-link { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: #3a86ff; cursor: pointer; }
+.tcs-t-ok { color: #22c55e; } .tcs-t-erro { color: #ef4444; } .tcs-t-base { color: #f59e0b; } .tcs-t-sub { color: #8b949e; }
+.tcs-link { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: #4493f8; cursor: pointer; }
 .tcs-link:hover { text-decoration: underline; }
-.tcs-info { color: #8494a9; font-size: 12px; margin: 0 0 12px; }
-.tcs-aviso { border: 1px solid rgba(245,158,11,0.35); border-left: 3px solid #f59e0b; border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 0 0 14px; font-size: 13px; color: #fbbf24; }
+.tcs-info { color: #8b949e; font-size: 12px; margin: 0 0 12px; }
+.tcs-aviso { border: 1px solid rgba(245,158,11,0.35); border-left: 3px solid #f59e0b; border-radius: 0 2px 2px 0; padding: 10px 14px; margin: 0 0 14px; font-size: 13px; color: #fbbf24; }
 .tcs-abas { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; border-bottom: 1px solid rgba(255,255,255,0.08); margin: 0 0 12px; }
-.tcs-aba { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 10px 0 8px; font: inherit; font-size: 13px; color: #8494a9; cursor: pointer; white-space: nowrap; }
-.tcs-aba:hover { color: #e2e8f0; }
-.tcs-aba.tcs-sel { color: #3a86ff; border-bottom-color: #3a86ff; font-weight: 500; }
+.tcs-aba { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 10px 0 8px; font: inherit; font-size: 13px; color: #8b949e; cursor: pointer; white-space: nowrap; }
+.tcs-aba:hover { color: #e6edf3; }
+.tcs-aba.tcs-sel { color: #4493f8; border-bottom-color: #4493f8; font-weight: 500; }
 .tcs-aba em { font-style: normal; margin-left: 4px; font-variant-numeric: tabular-nums; }
 .tcs-ferramentas { margin-left: auto; display: flex; gap: 10px; align-items: center; padding: 6px 0; }
-.tcs-busca { height: 30px; width: 240px; max-width: 100%; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 0 10px; font: inherit; font-size: 13px; background: rgba(255,255,255,0.04); color: #e2e8f0; outline: none; }
-.tcs-busca:focus { border-color: #3a86ff; }
-.tcs-copiado { color: #8494a9; font-size: 12px; }
-.tcs-tabela-caixa { max-height: 60vh; overflow: auto; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; }
+.tcs-busca { height: 30px; width: 240px; max-width: 100%; border: 1px solid rgba(255,255,255,0.08); border-radius: 2px; padding: 0 10px; font: inherit; font-size: 13px; background: rgba(255,255,255,0.04); color: #e6edf3; outline: none; }
+.tcs-busca:focus { border-color: #4493f8; }
+.tcs-copiado { color: #8b949e; font-size: 12px; }
+.tcs-tabela-caixa { max-height: 60vh; overflow: auto; border: 1px solid rgba(255,255,255,0.08); border-radius: 2px; }
 table.tcs-tabela { width: 100%; border-collapse: collapse; font-size: 13px; }
-.tcs-tabela th { position: sticky; top: 0; z-index: 1; background: #141b26; color: #8494a9; font-weight: 500; text-align: left; padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); white-space: nowrap; }
+.tcs-tabela th { position: sticky; top: 0; z-index: 1; background: #161b22; color: #8b949e; font-weight: 500; text-align: left; padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); white-space: nowrap; }
 .tcs-tabela td { padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); white-space: nowrap; }
 .tcs-tabela tr:hover td { background: rgba(255,255,255,0.03); }
 .tcs-tabela .tcs-num { text-align: right; font-variant-numeric: tabular-nums; }
 .tcs-tabela .tcs-cod { font-variant-numeric: tabular-nums; }
-.tcs-trilho { display: flex; width: 140px; height: 8px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,0.08); }
+.tcs-trilho { display: flex; width: 140px; height: 8px; border-radius: 2px; overflow: hidden; background: rgba(255,255,255,0.08); }
 .tcs-trilho i { display: block; height: 100%; }
-.tcs-b-ok { background: #22c55e; } .tcs-b-erro { background: #ef4444; } .tcs-b-base { background: #f59e0b; } .tcs-b-sub { background: #64748b; }
-.tcs-legenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #8494a9; margin: 10px 0 0; }
+.tcs-b-ok { background: #22c55e; } .tcs-b-erro { background: #ef4444; } .tcs-b-base { background: #f59e0b; } .tcs-b-sub { background: #6e7681; }
+.tcs-legenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #8b949e; margin: 10px 0 0; }
 .tcs-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
-.tcs-vazio { color: #8494a9; font-size: 13px; padding: 10px 0; }
-.tcs-mais { color: #8494a9; font-size: 12px; margin-top: 8px; }
-.tcs-fundo { position: fixed; inset: 0; z-index: 3000; background: rgba(2,6,14,0.7); display: flex; align-items: center; justify-content: center; padding: 24px; }
-.tcs-janela { width: min(1100px, 100%); max-height: 86vh; display: flex; flex-direction: column; background: #121a26; color: #e2e8f0;
-  border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 18px 20px; font-size: 14px; line-height: 1.5; }
+.tcs-vazio { color: #8b949e; font-size: 13px; padding: 10px 0; }
+.tcs-mais { color: #8b949e; font-size: 12px; margin-top: 8px; }
+.tcs-fundo { position: fixed; inset: 0; z-index: 3000; background: rgba(1,4,9,0.7); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.tcs-janela { width: min(1100px, 100%); max-height: 86vh; display: flex; flex-direction: column; background: #161b22; color: #e6edf3;
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 2px; padding: 18px 20px; font-size: 14px; line-height: 1.5; }
 .tcs-janela-topo { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
 .tcs-janela-topo h3 { margin: 0; font-size: 16px; font-weight: 600; }
-.tcs-janela-topo span { color: #8494a9; font-size: 12px; }
-.tcs-fechar { margin-left: auto; background: none; border: 0; font-size: 20px; line-height: 1; color: #8494a9; cursor: pointer; padding: 0 4px; }
-.tcs-fechar:hover { color: #e2e8f0; }
+.tcs-janela-topo span { color: #8b949e; font-size: 12px; }
+.tcs-fechar { margin-left: auto; background: none; border: 0; font-size: 20px; line-height: 1; color: #8b949e; cursor: pointer; padding: 0 4px; }
+.tcs-fechar:hover { color: #e6edf3; }
 .tcs-janela .tcs-abas { margin: 4px 0 12px; }
 .tcs-janela .tcs-tabela-caixa { max-height: none; flex: 1; min-height: 0; }
 `;

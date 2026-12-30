@@ -123,7 +123,7 @@ function _vgAbrir(event, modo) {
     const hoje = _vgHojeIso();
     // Um lançamento por vez: um entregador, um dia, o valor. Cada campo com o nome em cima.
     const lancar = `
-        <div class="cft-pend-titulo" style="color:#e2e8f0">Lançar viagem</div>
+        <div class="cft-pend-titulo" style="color:#e6edf3">Lançar viagem</div>
         <div class="cft-ajuda" id="vg-quem-aprova" style="margin-bottom:10px"></div>
         <datalist id="vg-entregadores"></datalist>
         <div class="vg-form">
@@ -144,11 +144,11 @@ function _vgAbrir(event, modo) {
         </div>`;
     document.getElementById("vg-conteudo").innerHTML = `
         ${modo === "fechamento"
-            ? `<div class="cft-regras"><details><summary class="cft-pend-titulo" style="color:#e2e8f0;cursor:pointer">Lançar viagem</summary>
-                <div style="margin-top:8px">${lancar.replace('<div class="cft-pend-titulo" style="color:#e2e8f0">Lançar viagem</div>', "")}</div></details></div>`
+            ? `<div class="cft-regras"><details><summary class="cft-pend-titulo" style="color:#e6edf3;cursor:pointer">Lançar viagem</summary>
+                <div style="margin-top:8px">${lancar.replace('<div class="cft-pend-titulo" style="color:#e6edf3">Lançar viagem</div>', "")}</div></details></div>`
             : `<div class="cft-regras">${lancar}</div>`}
         <div class="cft-regras">
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Viagens</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">Viagens</div>
             <div class="cft-barra" style="margin:0 0 8px;flex-wrap:wrap;align-items:center">
                 <select class="fech-select" id="vg-f-status" onchange="_vgRender()">
                     <option value="pendente"${modo === "fechamento" ? " selected" : ""}>Aguardando aprovação</option>

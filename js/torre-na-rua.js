@@ -10,7 +10,7 @@ const NR_TRANSPORTADORAS = [
     { chave: "jt",            rotulo: "J&T",           cor: "#EF4444" },
     { chave: "imile",         rotulo: "iMile",         cor: "#9333EA" },
     { chave: "shopee",        rotulo: "Shopee",        cor: "#F97316" },
-    { chave: "total_express", rotulo: "Total Express", cor: "#8494a9" },
+    { chave: "total_express", rotulo: "Total Express", cor: "#8b949e" },
 ];
 
 // Colunas do relatório, por transportadora. `nomes` são as grafias já vistas — o cabeçalho
@@ -55,7 +55,7 @@ const NR_FAIXAS = [
 
 // Uma rampa ordinal por transportadora, no hue da marca. Os degraus de luminância são os
 // mesmos em todas (copiados da rampa azul de referência), então a legibilidade não muda de
-// uma pra outra — só a cor. As seis passaram no validador contra a superfície #0f1520:
+// uma pra outra — só a cor. As seis passaram no validador contra a superfície #161b22:
 // monotonia de luminância, degrau visível entre passos e contraste da ponta clara.
 //
 // Sem amarelo/vermelho de severidade: "dias de atraso" é uma escala ORDENADA, e escala
@@ -491,7 +491,7 @@ function _nrPacRender() {
     el.innerHTML = lista.map(l => {
         const dias = _nrDiasAtraso(l.prazo);
         const f = _nrFaixaDe(l);
-        const cor = f ? _nrCores()[f.chave] : "#4a5568";
+        const cor = f ? _nrCores()[f.chave] : "#484f58";
         return `
         <div class="nr-pac-item">
             <div class="nr-pac-topo">
@@ -615,8 +615,8 @@ function _nrPct(p) {
 // Especificações comuns: barra fina com a ponta arredondada só na saída do dado, grade
 // hairline sólida e recuada, e a separação entre segmentos feita por vão na cor da
 // superfície — nunca por contorno, que seria tinta sem dado.
-const NR_SUPERFICIE = "#0f1520";
-const NR_EIXO  = { color: "#7b8ba3", font: { size: 11 } };
+const NR_SUPERFICIE = "#161b22";
+const NR_EIXO  = { color: "#848d97", font: { size: 11 } };
 const NR_GRADE = { color: "rgba(255,255,255,0.055)", drawTicks: false };
 const NR_BASE  = {
     responsive: true, maintainAspectRatio: false,
@@ -689,7 +689,7 @@ function _nrGraficoPrazos(linhas) {
     const dias = [...porDia.keys()].sort().slice(-21);
     const corDoDia = dia => {
         const f = _nrFaixaDe({ prazo: dia + "T12:00:00" });
-        return f ? cores[f.chave] : "#4a5568";
+        return f ? cores[f.chave] : "#484f58";
     };
 
     _nrGraficos.prazos = new Chart(document.getElementById("nr-gr-prazos"), {
@@ -852,7 +852,7 @@ function _nrMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.erro;
-    el.style.cssText = `display:block;margin:12px 0;padding:11px 15px;border-radius:10px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;margin:12px 0;padding:11px 15px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -992,13 +992,13 @@ function _nrPintarPrevia() {
                 ${amostra.map(l => `
                 <tr>
                     <td data-label="Entregador">${_nrEsc(l.entregador) || "—"}</td>
-                    <td data-label="Cidade">${_nrEsc(l.cidade) || '<span style="color:#717f95">—</span>'}</td>
+                    <td data-label="Cidade">${_nrEsc(l.cidade) || '<span style="color:#7d8590">—</span>'}</td>
                     <td data-label="${_nrArquivo.temPrazo ? "Prazo" : "Recebimento"}">${
                         _nrEsc(_nrDataCurta(_nrArquivo.temPrazo ? l.prazo : l.data_recebimento))}</td>
                     <td data-label="Status">${_nrEsc(l.status) || "—"}</td>
                     <td data-label="Código" style="font-family:monospace;font-size:11.5px">${_nrEsc(l.codigo_barras) || "—"}</td>
                 </tr>`).join("")}
-                ${n > amostra.length ? `<tr><td colspan="5" style="text-align:center;color:#8494a9;padding:12px">
+                ${n > amostra.length ? `<tr><td colspan="5" style="text-align:center;color:#8b949e;padding:12px">
                     + ${(n - amostra.length).toLocaleString("pt-BR")} linhas que não cabem na prévia</td></tr>` : ""}
             </tbody>
         </table>`;

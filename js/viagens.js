@@ -28,7 +28,7 @@ function _vfMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cor = tipo === "erro" ? "#ef4444" : "#22c55e";
     const bg  = tipo === "erro" ? "rgba(239,68,68,0.08)" : "rgba(34,197,94,0.08)";
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${bg};border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${bg};border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -39,16 +39,16 @@ function _vfCarregar() {
             if (v.error) return _vfMsg(v.error, "erro");
             document.getElementById("vf-numero").innerText = v.numero;
             document.getElementById("vf-saca-instrucao").innerHTML =
-                `Use <strong style="color:#e2e8f0;font-family:monospace">${v.numero}</strong> pra identificar/etiquetar a saca antes de tirar a foto.`;
+                `Use <strong style="color:#e6edf3;font-family:monospace">${v.numero}</strong> pra identificar/etiquetar a saca antes de tirar a foto.`;
             const qtd = (v.pedidos || []).length;
             document.getElementById("vf-qtd-pedidos").innerText = `${qtd} pedido${qtd !== 1 ? "s" : ""}`;
             document.getElementById("vf-pedidos-lista").innerHTML = (v.pedidos || []).map(p => `
-                <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:10px;margin-bottom:7px">
+                <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:2px;margin-bottom:7px">
                     <div style="flex:1;min-width:0">
-                        <div style="font-size:13px;font-weight:700;color:#e2e8f0;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.codigo || p.descricao || "—"}</div>
-                        <div style="font-size:11.5px;color:#94a3b8">${p.transportadora || "—"}${p.motivo ? " · " + p.motivo : ""}</div>
+                        <div style="font-size:13px;font-weight:700;color:#e6edf3;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.codigo || p.descricao || "—"}</div>
+                        <div style="font-size:11.5px;color:#8b949e">${p.transportadora || "—"}${p.motivo ? " · " + p.motivo : ""}</div>
                     </div>
-                </div>`).join("") || `<div style="font-size:12.5px;color:#8494a9;padding:6px 0">Nenhum pedido nesta viagem.</div>`;
+                </div>`).join("") || `<div style="font-size:12.5px;color:#8b949e;padding:6px 0">Nenhum pedido nesta viagem.</div>`;
         })
         .catch(() => _vfMsg("Erro ao carregar a viagem.", "erro"));
 }
@@ -106,15 +106,15 @@ function abrirViagemMinhas(event) {
 
 function _vmStatusBadge(status) {
     if (status === "recebida") {
-        return `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#22c55e;font-size:11px;font-weight:700">Recebida</span>`;
+        return `<span style="display:inline-block;padding:3px 10px;border-radius:2px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#22c55e;font-size:11px;font-weight:700">Recebida</span>`;
     }
     if (status === "em_transferencia") {
-        return `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);color:#a855f7;font-size:11px;font-weight:700">Em transferência</span>`;
+        return `<span style="display:inline-block;padding:3px 10px;border-radius:2px;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);color:#a855f7;font-size:11px;font-weight:700">Em transferência</span>`;
     }
     if (status === "fechada") {
-        return `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(58,134,255,0.1);border:1px solid rgba(58,134,255,0.3);color:#3a86ff;font-size:11px;font-weight:700">Fechada — aguardando recebimento</span>`;
+        return `<span style="display:inline-block;padding:3px 10px;border-radius:2px;background:rgba(139,148,158,0.1);border:1px solid rgba(68,147,248,0.3);color:#4493f8;font-size:11px;font-weight:700">Fechada — aguardando recebimento</span>`;
     }
-    return `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.3);color:#eab308;font-size:11px;font-weight:700">Aberta</span>`;
+    return `<span style="display:inline-block;padding:3px 10px;border-radius:2px;background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.3);color:#eab308;font-size:11px;font-weight:700">Aberta</span>`;
 }
 
 function _vmCarregar() {
@@ -134,17 +134,17 @@ function _vmCarregar() {
             empty.style.display = "none";
             lista.style.display = "";
             lista.innerHTML = rows.map(v => `
-                <div style="display:flex;align-items:center;gap:14px;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px 16px;margin-bottom:10px;flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:14px;border:1px solid rgba(255,255,255,0.08);border-radius:2px;padding:14px 16px;margin-bottom:10px;flex-wrap:wrap">
                     <div style="flex:1;min-width:180px">
                         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                            <span style="font-size:17px;font-weight:800;color:#3a86ff;font-family:monospace">${v.numero}</span>
+                            <span style="font-size:17px;font-weight:800;color:#4493f8;font-family:monospace">${v.numero}</span>
                             ${_vmStatusBadge(v.status)}
                         </div>
-                        <div style="font-size:12.5px;color:#94a3b8;margin-top:3px">
+                        <div style="font-size:12.5px;color:#8b949e;margin-top:3px">
                             ${v.pedidos} pedido${v.pedidos !== 1 ? "s" : ""}${v.status === "recebida" ? ` · ${v.pedidos_recebidos} conferido${v.pedidos_recebidos !== 1 ? "s" : ""}` : ""} · ${v.data_hora_brasilia || "—"}
                         </div>
                     </div>
-                    <button onclick="_vmAbrirDetalhe(${v.id})" style="padding:9px 16px;border-radius:9px;border:1px solid rgba(58,134,255,0.35);background:rgba(58,134,255,0.08);color:#3a86ff;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">Ver / editar</button>
+                    <button onclick="_vmAbrirDetalhe(${v.id})" style="padding:9px 16px;border-radius:2px;border:1px solid rgba(68,147,248,0.35);background:rgba(139,148,158,0.08);color:#4493f8;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">Ver / editar</button>
                 </div>
             `).join("");
         })
@@ -191,20 +191,20 @@ function _vmRenderDetalhe(v) {
     const pedidosHtml = (v.pedidos || []).map(p => {
         const recebido = p.status === "recebido";
         return `
-        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:10px;margin-bottom:7px">
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:2px;margin-bottom:7px">
             <div style="flex:1;min-width:0">
-                <div style="font-size:13px;font-weight:700;color:#e2e8f0;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.codigo || p.descricao || "—"}</div>
-                <div style="font-size:11.5px;color:#94a3b8">${p.transportadora || "—"}${p.motivo ? " · " + p.motivo : ""}</div>
+                <div style="font-size:13px;font-weight:700;color:#e6edf3;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.codigo || p.descricao || "—"}</div>
+                <div style="font-size:11.5px;color:#8b949e">${p.transportadora || "—"}${p.motivo ? " · " + p.motivo : ""}</div>
             </div>
             ${recebido
                 ? `<span style="font-size:11px;font-weight:700;color:#22c55e;flex-shrink:0">✓ Conferido</span>`
                 : (editavel ? `<button onclick="_vmRemoverPedido(${p.id})" style="background:none;border:none;color:#ef4444;font-size:16px;cursor:pointer;flex-shrink:0" title="Remover (exclui o registro dessa devolução)">✕</button>` : `<span style="font-size:11px;color:#eab308;flex-shrink:0">Pendente</span>`)}
         </div>`;
-    }).join("") || `<div style="font-size:12.5px;color:#8494a9;padding:6px 0">Nenhum pedido nesta viagem.</div>`;
+    }).join("") || `<div style="font-size:12.5px;color:#8b949e;padding:6px 0">Nenhum pedido nesta viagem.</div>`;
 
     // Botões: 1 ação principal por estado (fechar/reabrir) em largura total,
     // utilitários (adicionar/fotos/imprimir) numa linha secundária uniforme.
-    const btnSec  = `flex:1;min-width:130px;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);color:#cbd5e1;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit`;
+    const btnSec  = `flex:1;min-width:130px;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:2px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);color:#c9d1d9;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit`;
     const svgImp  = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`;
     const svgFoto = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
 
@@ -215,25 +215,25 @@ function _vmRenderDetalhe(v) {
            <button onclick="_vmImprimir(${v.id})" style="${btnSec}">${svgImp} Imprimir</button>`;
 
     const acaoPrincipal = editavel
-        ? `<button onclick="_vmFecharViagemAgora(${v.id})" style="width:100%;margin-top:8px;padding:12px;border-radius:10px;border:none;background:#3a86ff;color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit">Fechar viagem</button>`
+        ? `<button onclick="_vmFecharViagemAgora(${v.id})" style="width:100%;margin-top:8px;padding:12px;border-radius:2px;border:none;background:#4493f8;color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit">Fechar viagem</button>`
         : v.status === "fechada"
-            ? `<button onclick="_vmReabrirViagem(${v.id})" style="width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid rgba(234,179,8,0.35);background:rgba(234,179,8,0.08);color:#eab308;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit">Reabrir viagem</button>`
+            ? `<button onclick="_vmReabrirViagem(${v.id})" style="width:100%;margin-top:8px;padding:12px;border-radius:2px;border:1px solid rgba(234,179,8,0.35);background:rgba(234,179,8,0.08);color:#eab308;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit">Reabrir viagem</button>`
             : "";
 
     document.getElementById("vm-modal-body").innerHTML = `
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:14px">
             <div>
-                <div style="font-size:22px;font-weight:800;color:#3a86ff;font-family:monospace;line-height:1.2">${v.numero}</div>
+                <div style="font-size:22px;font-weight:800;color:#4493f8;font-family:monospace;line-height:1.2">${v.numero}</div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px">
                     ${_vmStatusBadge(v.status)}
-                    <span style="font-size:12px;color:#8494a9">${v.data_hora_brasilia || "—"}</span>
+                    <span style="font-size:12px;color:#8b949e">${v.data_hora_brasilia || "—"}</span>
                 </div>
-                ${v.status === "recebida" && v.recebida_por ? `<div style="font-size:12px;color:#8494a9;margin-top:5px">Recebida por ${v.recebida_por}${v.recebida_data_hora_brasilia ? " em " + v.recebida_data_hora_brasilia : ""}</div>` : ""}
+                ${v.status === "recebida" && v.recebida_por ? `<div style="font-size:12px;color:#8b949e;margin-top:5px">Recebida por ${v.recebida_por}${v.recebida_data_hora_brasilia ? " em " + v.recebida_data_hora_brasilia : ""}</div>` : ""}
             </div>
-            <button onclick="_vmFecharDetalhe()" style="background:none;border:none;color:#8494a9;font-size:20px;cursor:pointer;line-height:1;padding:2px">✕</button>
+            <button onclick="_vmFecharDetalhe()" style="background:none;border:none;color:#8b949e;font-size:20px;cursor:pointer;line-height:1;padding:2px">✕</button>
         </div>
 
-        <div style="font-size:11px;font-weight:700;color:#7b98b5;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">${(v.pedidos || []).length} pedido${(v.pedidos || []).length !== 1 ? "s" : ""}</div>
+        <div style="font-size:11px;font-weight:700;color:#8b949e;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">${(v.pedidos || []).length} pedido${(v.pedidos || []).length !== 1 ? "s" : ""}</div>
         <div style="max-height:38vh;overflow-y:auto;margin-bottom:14px">${pedidosHtml}</div>
 
         <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:14px">
@@ -368,7 +368,7 @@ function _vrMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.ok;
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -377,7 +377,7 @@ function _vrPedidoMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.ok;
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -427,18 +427,18 @@ function _vrRenderPedidos() {
     document.getElementById("vr-pedidos-cards").innerHTML = pedidos.map(p => {
         const recebido = p.status === "recebido";
         return `
-        <div style="display:flex;align-items:center;gap:10px;border:1px solid ${recebido ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.08)"};border-radius:10px;padding:11px 14px;margin-bottom:8px;background:${recebido ? "rgba(34,197,94,0.05)" : "transparent"}">
-            <div style="flex-shrink:0;color:${recebido ? "#22c55e" : "#717f95"}">
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid ${recebido ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.08)"};border-radius:2px;padding:11px 14px;margin-bottom:8px;background:${recebido ? "rgba(34,197,94,0.05)" : "transparent"}">
+            <div style="flex-shrink:0;color:${recebido ? "#22c55e" : "#7d8590"}">
                 ${recebido
                     ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
                     : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></svg>`}
             </div>
             <div style="flex:1;min-width:0">
-                <div style="font-size:13px;font-weight:700;color:#e2e8f0;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.codigo || p.descricao || "—"}</div>
-                <div style="font-size:11.5px;color:#94a3b8">${p.transportadora || "—"}${p.motivo ? " · " + p.motivo : ""}</div>
+                <div style="font-size:13px;font-weight:700;color:#e6edf3;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.codigo || p.descricao || "—"}</div>
+                <div style="font-size:11.5px;color:#8b949e">${p.transportadora || "—"}${p.motivo ? " · " + p.motivo : ""}</div>
             </div>
         </div>`;
-    }).join("") || `<div style="font-size:12.5px;color:#8494a9;padding:6px 0">Esta viagem não tem pedidos.</div>`;
+    }).join("") || `<div style="font-size:12.5px;color:#8b949e;padding:6px 0">Esta viagem não tem pedidos.</div>`;
 }
 
 function _vrScanPedido() {
@@ -501,7 +501,7 @@ function _vraMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.ok;
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -538,15 +538,15 @@ function _vraReceber() {
 
 function _vraRenderLista() {
     document.getElementById("vra-lista").innerHTML = _vraRecebidos.map(r => `
-        <div style="display:flex;align-items:center;gap:10px;border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:11px 14px;margin-bottom:8px;background:rgba(34,197,94,0.05)">
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid rgba(34,197,94,0.3);border-radius:2px;padding:11px 14px;margin-bottom:8px;background:rgba(34,197,94,0.05)">
             <div style="flex-shrink:0;color:#22c55e">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </div>
             <div style="flex:1;min-width:0">
-                <div style="font-size:13px;font-weight:700;color:#e2e8f0;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.codigo || r.descricao || "—"}</div>
-                <div style="font-size:11.5px;color:#94a3b8">${r.transportadora || "—"}${r.motivo ? " · " + r.motivo : ""}${r.usuario_nome ? " · " + r.usuario_nome : ""}</div>
+                <div style="font-size:13px;font-weight:700;color:#e6edf3;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.codigo || r.descricao || "—"}</div>
+                <div style="font-size:11.5px;color:#8b949e">${r.transportadora || "—"}${r.motivo ? " · " + r.motivo : ""}${r.usuario_nome ? " · " + r.usuario_nome : ""}</div>
             </div>
-        </div>`).join("") || `<div style="font-size:12.5px;color:#8494a9;padding:6px 0">Nenhum pedido recebido ainda nesta sessão.</div>`;
+        </div>`).join("") || `<div style="font-size:12.5px;color:#8b949e;padding:6px 0">Nenhum pedido recebido ainda nesta sessão.</div>`;
 }
 
 // Overlay genérico pra ver a foto da viagem (saca | caminhao) — usado pelo entregador
@@ -556,13 +556,13 @@ function _viagemVerFoto(id, tipo) {
     const titulo = tipo === "caminhao" ? "Foto da saca no caminhão" : "Foto da saca";
     const overlay = document.createElement("div");
     overlay.id = "viagem-foto-overlay";
-    overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(7,9,14,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
+    overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(1,4,9,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
     overlay.innerHTML = `
-        <div style="max-width:520px;width:100%;background:#111827;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;box-sizing:border-box;text-align:center">
-            <div style="font-size:14px;font-weight:700;color:#f1f5f9;margin-bottom:14px">${titulo}</div>
-            <div id="viagem-foto-loading" style="color:#8494a9;font-size:13px">${skLogo(true, "Carregando foto")}</div>
-            <img id="viagem-foto-img" style="display:none;max-width:100%;max-height:65vh;border-radius:10px">
-            <button id="viagem-foto-fechar" style="margin-top:16px;width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#94a3b8;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>
+        <div style="max-width:520px;width:100%;background:#161b22;border:1px solid rgba(255,255,255,0.1);border-radius:2px;padding:20px;box-sizing:border-box;text-align:center">
+            <div style="font-size:14px;font-weight:700;color:#e6edf3;margin-bottom:14px">${titulo}</div>
+            <div id="viagem-foto-loading" style="color:#8b949e;font-size:13px">${skLogo(true, "Carregando foto")}</div>
+            <img id="viagem-foto-img" style="display:none;max-width:100%;max-height:65vh;border-radius:2px">
+            <button id="viagem-foto-fechar" style="margin-top:16px;width:100%;padding:12px;border-radius:2px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#8b949e;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>
         </div>`;
     document.body.appendChild(overlay);
     const fechar = () => overlay.remove();

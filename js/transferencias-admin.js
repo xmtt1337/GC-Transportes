@@ -44,19 +44,19 @@ function _trfaRenderizar(viagens) {
     lista.style.display = "";
 
     lista.innerHTML = viagens.map(v => `
-        <div style="border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px 16px;margin-bottom:10px">
+        <div style="border:1px solid rgba(255,255,255,0.08);border-radius:2px;padding:14px 16px;margin-bottom:10px">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
                 <div>
-                    <span style="font-size:16px;font-weight:800;color:#3a86ff;font-family:monospace">${v.numero}</span>
-                    <span style="font-size:13px;color:#94a3b8;margin-left:10px">${v.motorista_nome || "—"}</span>
+                    <span style="font-size:16px;font-weight:800;color:#4493f8;font-family:monospace">${v.numero}</span>
+                    <span style="font-size:13px;color:#8b949e;margin-left:10px">${v.motorista_nome || "—"}</span>
                 </div>
-                <span style="font-size:12px;color:#8494a9">${v.data_viagem || "—"} · ${(v.entregas || []).length} entrega${(v.entregas || []).length !== 1 ? "s" : ""}</span>
+                <span style="font-size:12px;color:#8b949e">${v.data_viagem || "—"} · ${(v.entregas || []).length} entrega${(v.entregas || []).length !== 1 ? "s" : ""}</span>
             </div>
             ${(v.entregas || []).map(e => `
                 <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,0.05);flex-wrap:wrap">
                     <div style="flex:1;min-width:160px">
-                        <div style="font-size:13px;font-weight:600;color:#e2e8f0">${e.destino_nome || "—"}</div>
-                        <div style="font-size:11.5px;color:#94a3b8">Recebido por ${e.recebedor_nome || "—"} · ${e.data_hora_brasilia || "—"}</div>
+                        <div style="font-size:13px;font-weight:600;color:#e6edf3">${e.destino_nome || "—"}</div>
+                        <div style="font-size:11.5px;color:#8b949e">Recebido por ${e.recebedor_nome || "—"} · ${e.data_hora_brasilia || "—"}</div>
                         ${e.latitude == null ? `<div style="font-size:11px;color:#eab308;margin-top:2px">⚠ Motorista sem localização habilitada</div>` : ""}
                     </div>
                     <div style="display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap">
@@ -64,7 +64,7 @@ function _trfaRenderizar(viagens) {
                         <button class="abte-foto-btn" onclick="_trfaVerAssinatura(${e.id})">Assinatura</button>
                         ${e.latitude != null ? `<a href="https://maps.google.com/?q=${e.latitude},${e.longitude}" target="_blank" rel="noopener noreferrer" class="abte-foto-btn" style="text-decoration:none">Ver no mapa</a>` : ""}
                     </div>
-                </div>`).join("") || `<div style="font-size:12.5px;color:#8494a9;padding:6px 0">Nenhuma entrega nesta viagem.</div>`}
+                </div>`).join("") || `<div style="font-size:12.5px;color:#8b949e;padding:6px 0">Nenhuma entrega nesta viagem.</div>`}
         </div>`).join("");
 }
 
@@ -94,13 +94,13 @@ function _trfaVerFoto(entregaId) {
     if (document.getElementById("trfa-foto-overlay")) return;
     const overlay = document.createElement("div");
     overlay.id = "trfa-foto-overlay";
-    overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(7,9,14,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
+    overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(1,4,9,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
     overlay.innerHTML = `
-        <div style="max-width:520px;width:100%;background:#111827;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;box-sizing:border-box;text-align:center">
-            <div style="font-size:14px;font-weight:700;color:#f1f5f9;margin-bottom:14px">Foto da carga no destino</div>
-            <div id="trfa-foto-loading" style="color:#8494a9;font-size:13px">${skLogo(true, "Carregando foto")}</div>
-            <img id="trfa-foto-img" style="display:none;max-width:100%;max-height:65vh;border-radius:10px">
-            <button id="trfa-foto-fechar" style="margin-top:16px;width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#94a3b8;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>
+        <div style="max-width:520px;width:100%;background:#161b22;border:1px solid rgba(255,255,255,0.1);border-radius:2px;padding:20px;box-sizing:border-box;text-align:center">
+            <div style="font-size:14px;font-weight:700;color:#e6edf3;margin-bottom:14px">Foto da carga no destino</div>
+            <div id="trfa-foto-loading" style="color:#8b949e;font-size:13px">${skLogo(true, "Carregando foto")}</div>
+            <img id="trfa-foto-img" style="display:none;max-width:100%;max-height:65vh;border-radius:2px">
+            <button id="trfa-foto-fechar" style="margin-top:16px;width:100%;padding:12px;border-radius:2px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#8b949e;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>
         </div>`;
     document.body.appendChild(overlay);
     const fechar = () => overlay.remove();
@@ -121,13 +121,13 @@ function _trfaVerAssinatura(entregaId) {
     if (document.getElementById("trfa-assinatura-overlay")) return;
     const overlay = document.createElement("div");
     overlay.id = "trfa-assinatura-overlay";
-    overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(7,9,14,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
+    overlay.setAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(1,4,9,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box");
     overlay.innerHTML = `
-        <div style="max-width:460px;width:100%;background:#111827;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;box-sizing:border-box;text-align:center">
-            <div style="font-size:14px;font-weight:700;color:#f1f5f9;margin-bottom:14px">Assinatura do recebedor</div>
-            <div id="trfa-assinatura-loading" style="color:#8494a9;font-size:13px">${skLogo(true, "Carregando assinatura")}</div>
-            <img id="trfa-assinatura-img" style="display:none;max-width:100%;border-radius:10px;background:#fff">
-            <button id="trfa-assinatura-fechar" style="margin-top:16px;width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#94a3b8;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>
+        <div style="max-width:460px;width:100%;background:#161b22;border:1px solid rgba(255,255,255,0.1);border-radius:2px;padding:20px;box-sizing:border-box;text-align:center">
+            <div style="font-size:14px;font-weight:700;color:#e6edf3;margin-bottom:14px">Assinatura do recebedor</div>
+            <div id="trfa-assinatura-loading" style="color:#8b949e;font-size:13px">${skLogo(true, "Carregando assinatura")}</div>
+            <img id="trfa-assinatura-img" style="display:none;max-width:100%;border-radius:2px;background:#fff">
+            <button id="trfa-assinatura-fechar" style="margin-top:16px;width:100%;padding:12px;border-radius:2px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#8b949e;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>
         </div>`;
     document.body.appendChild(overlay);
     const fechar = () => overlay.remove();

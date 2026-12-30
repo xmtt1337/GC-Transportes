@@ -244,7 +244,7 @@ function _bipSessaoRenderizar() {
     const lista = _bipSessao;
     if (countEl) countEl.textContent = lista.length;
     const transpNomes = { loggi:'Loggi', anjun:'Anjun', jt:'J&T', imile:'Imile', shopee:'Shopee', total_express:'Total Express', cep:'CEP' };
-    const transpCores = { loggi:'#12A5E8', anjun:'#22C55E', imile:'#9333EA', jt:'#EF4444', shopee:'#F97316', total_express:'#F59E0B', cep:'#94a3b8' };
+    const transpCores = { loggi:'#12A5E8', anjun:'#22C55E', imile:'#9333EA', jt:'#EF4444', shopee:'#F97316', total_express:'#F59E0B', cep:'#8b949e' };
     if (!lista.length) {
         el.innerHTML = '<div class="bip-empty-msg">Nenhuma bipagem ainda.</div>';
         if (statsEl) statsEl.innerHTML = '';
@@ -259,12 +259,12 @@ function _bipSessaoRenderizar() {
         statsEl.innerHTML = Object.entries(porTransp)
             .sort((a, b) => b[1] - a[1])
             .map(([t, n]) => {
-                const cor = transpCores[t] || '#8494a9';
+                const cor = transpCores[t] || '#8b949e';
                 return `<span class="bip-stat-chip" style="color:${cor};border-color:${cor}40;background:${cor}12">${transpNomes[t] || t} · ${n}</span>`;
             }).join('');
     }
     el.innerHTML = lista.map(item => {
-        const cor  = transpCores[item.transportadora] || '#8494a9';
+        const cor  = transpCores[item.transportadora] || '#8b949e';
         const nome = transpNomes[item.transportadora] || item.transportadora || '—';
         return `
         <div class="bip-item">
@@ -308,9 +308,9 @@ function _bipSelecionarInput() {
 
 // "geral": busca por CEP desde o planejamento geral — um cartão só, valendo pra todas.
 const _TRANSP_NOMES  = { loggi: 'Loggi', anjun: 'Anjun', jt: 'J&T Express', imile: 'Imile', shopee: 'Shopee', total_express: 'Total Express', geral: 'Geral' };
-const _TRANSP_CORES  = { loggi: '#12A5E8', anjun: '#22C55E', imile: '#9333EA', jt: '#EF4444', shopee: '#F97316', total_express: '#F59E0B', geral: '#3a86ff' };
+const _TRANSP_CORES  = { loggi: '#12A5E8', anjun: '#22C55E', imile: '#9333EA', jt: '#EF4444', shopee: '#F97316', total_express: '#F59E0B', geral: '#4493f8' };
 
-function _bipCorTransp(t) { return _TRANSP_CORES[t] || '#3a86ff'; }
+function _bipCorTransp(t) { return _TRANSP_CORES[t] || '#4493f8'; }
 
 function _bipRenderCepCards(linhas) {
     return linhas.map(d => {

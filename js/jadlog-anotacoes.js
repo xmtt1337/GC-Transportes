@@ -35,7 +35,7 @@ function abrirJadlogAnotacoes(event) {
         <div class="cft-barra" style="margin-top:0;flex-wrap:wrap;align-items:center">
             <div class="slh-cal" id="jad-cal"></div>
             <div class="adm-search-input-area" style="flex:1 1 260px;max-width:360px;margin:0">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#7b98b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8b949e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" id="jad-busca" placeholder="Pesquisar entregador..." autocomplete="off" oninput="_jadBuscar()">
             </div>
             <span style="flex:1"></span>

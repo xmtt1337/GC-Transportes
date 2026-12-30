@@ -106,7 +106,7 @@ function _cvLista(busca, soFaltando, verInterno) {
         && (!q || _cvNorm(e.entregador).includes(q) || e.usuarios.some(u => _cvNorm(u.usuario).includes(q) || _cvNorm(u.principal).includes(q))));
     if (!lista.length) return `<div class="cft-ajuda">Nada por aqui${soFaltando ? " — todos os logins já têm usuário principal" : ""}.</div>`;
     return lista.slice(0, 80).map((e, i) => `<div class="cft-regras">
-        <div class="cft-pend-titulo" style="color:#e2e8f0">${_cvEsc(e.entregador)}
+        <div class="cft-pend-titulo" style="color:#e6edf3">${_cvEsc(e.entregador)}
             ${e.sem_principal ? `<span class="cft-aviso" style="font-weight:400">· ${e.sem_principal} sem usuário principal</span>` : ""}</div>
         <div class="cft-tabela-wrap"><table class="cft-tabela"><tbody>${e.usuarios.map(u => `<tr>
             <td style="width:1%"><input type="checkbox" class="cv-marca-${i}" value="${_cvEsc(u.usuario)}"></td>

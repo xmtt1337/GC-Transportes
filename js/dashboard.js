@@ -159,7 +159,7 @@ function _dashDesenharCrescimento(grupos, ano) {
     }
 
     if (_dashCrescChart) { _dashCrescChart.destroy(); _dashCrescChart = null; }
-    const AZUL = "rgba(58,134,255,0.75)", AZUL_CLARO = "rgba(58,134,255,0.22)";
+    const AZUL = "rgba(68,147,248,0.75)", AZUL_CLARO = "rgba(139,148,158,0.22)";
     // Variação em cima de cada barra (some quando a barra fica estreita demais pro texto).
     const rotulos = {
         id: "dashCrescRotulos",
@@ -191,13 +191,13 @@ function _dashDesenharCrescimento(grupos, ano) {
                     type: "bar", label: porQ ? "Pacotes na quinzena" : "Pacotes no mês", order: 2,
                     data: c.linhas.map(l => l.total),
                     backgroundColor: c.linhas.map(l => (l.completo ? AZUL : AZUL_CLARO)),
-                    borderColor: "rgba(58,134,255,0.9)", borderWidth: c.linhas.map(l => (l.completo ? 0 : 1)),
+                    borderColor: "rgba(68,147,248,0.9)", borderWidth: c.linhas.map(l => (l.completo ? 0 : 1)),
                     borderRadius: 4,
                 },
                 {
                     type: "line", label: "Tendência (reta)", order: 1,
                     data: c.linhas.map(l => l.tendencia),
-                    borderColor: "#cbd5e1", borderWidth: 2, borderDash: [6, 4], pointStyle: "line",
+                    borderColor: "#c9d1d9", borderWidth: 2, borderDash: [6, 4], pointStyle: "line",
                     pointRadius: 0, pointHoverRadius: 3, tension: 0, spanGaps: false,
                 },
             ],
@@ -207,7 +207,7 @@ function _dashDesenharCrescimento(grupos, ano) {
             layout: { padding: { top: 18 } },
             interaction: { mode: "index", intersect: false },
             plugins: {
-                legend: { display: true, labels: { color: "#aab4c8", font: { size: 12 }, usePointStyle: true, padding: 16, sort: (a, b) => a.datasetIndex - b.datasetIndex } },
+                legend: { display: true, labels: { color: "#b1bac4", font: { size: 12 }, usePointStyle: true, padding: 16, sort: (a, b) => a.datasetIndex - b.datasetIndex } },
                 tooltip: {
                     filter: item => item.raw !== null,
                     callbacks: {
@@ -221,8 +221,8 @@ function _dashDesenharCrescimento(grupos, ano) {
                 },
             },
             scales: {
-                x: { grid: { color: "rgba(58,134,255,0.07)" }, border: { color: "rgba(58,134,255,0.1)" }, ticks: { color: "#aab4c8", font: { size: 11 } } },
-                y: { beginAtZero: true, grid: { color: "rgba(58,134,255,0.07)" }, border: { color: "rgba(58,134,255,0.1)" }, ticks: { color: "#7b98b5", font: { size: 11 }, callback: v => v.toLocaleString("pt-BR") } },
+                x: { grid: { color: "rgba(139,148,158,0.07)" }, border: { color: "rgba(139,148,158,0.1)" }, ticks: { color: "#b1bac4", font: { size: 11 } } },
+                y: { beginAtZero: true, grid: { color: "rgba(139,148,158,0.07)" }, border: { color: "rgba(139,148,158,0.1)" }, ticks: { color: "#8b949e", font: { size: 11 }, callback: v => v.toLocaleString("pt-BR") } },
             },
         },
         plugins: [rotulos],
@@ -337,7 +337,7 @@ function buscarDashboard() {
             options: {
                 responsive: true, maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: true, labels: { color: "#aab4c8", font: { size: 12 }, usePointStyle: true, padding: 16 } },
+                    legend: { display: true, labels: { color: "#b1bac4", font: { size: 12 }, usePointStyle: true, padding: 16 } },
                     tooltip: { callbacks: { label: ctx => {
                         const i   = ctx.dataIndex;
                         const t   = TRANSP_DEF[ctx.datasetIndex];
@@ -347,8 +347,8 @@ function buscarDashboard() {
                     }}}
                 },
                 scales: {
-                    x: { grid: { color: "rgba(58,134,255,0.07)" }, border: { color: "rgba(58,134,255,0.1)" }, ticks: { color: "#aab4c8", font: { size: 11 } } },
-                    y: { grid: { color: "rgba(58,134,255,0.07)" }, border: { color: "rgba(58,134,255,0.1)" }, ticks: { color: "#7b98b5", font: { size: 11 }, callback: v => v.toLocaleString("pt-BR") } }
+                    x: { grid: { color: "rgba(139,148,158,0.07)" }, border: { color: "rgba(139,148,158,0.1)" }, ticks: { color: "#b1bac4", font: { size: 11 } } },
+                    y: { grid: { color: "rgba(139,148,158,0.07)" }, border: { color: "rgba(139,148,158,0.1)" }, ticks: { color: "#8b949e", font: { size: 11 }, callback: v => v.toLocaleString("pt-BR") } }
                 }
             }
         });

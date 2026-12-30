@@ -39,7 +39,7 @@ function abrirPerdasDesempenho(event) {
     const h = { mes: d.getMonth() + 1, ano: d.getFullYear(), quinzena: d.getDate() <= 15 ? 1 : 2 };
     document.getElementById("pd-conteudo").innerHTML = `
         <div class="cft-regras">
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Perdas por desempenho</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">Perdas por desempenho</div>
             <div class="cft-ajuda" style="margin-bottom:10px">Quanto cada entregador deixou de receber na quinzena (polos da regra da performance).
                 <b>Performance:</b> pacotes do dia × (R$ de 100% − R$ que ele fez), dividido entre os onholds e atrasos do dia.
                 <b>PNR:</b> entregas que caíram pra tarifa mínima × (R$ do dia − tarifa mínima); valor fixo: a diferença pro fixo com desconto.

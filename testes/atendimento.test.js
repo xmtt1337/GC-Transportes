@@ -173,7 +173,7 @@ test("o cracha de cargo usa a cor do cargo e some quando nao ha cargo", () => {
     assert.ok(api._atdaCrachaRole("entregador").includes("#22c55e"));
     assert.ok(api._atdaCrachaRole("dev").includes("#a78bfa"));
     // Cargo novo que ninguém mapeou ainda continua aparecendo, em cinza.
-    assert.ok(api._atdaCrachaRole("cargo-novo").includes("#8494a9"));
+    assert.ok(api._atdaCrachaRole("cargo-novo").includes("#8b949e"));
     assert.strictEqual(api._atdaCrachaRole(""), "");
     assert.strictEqual(api._atdaCrachaRole(null), "");
 });

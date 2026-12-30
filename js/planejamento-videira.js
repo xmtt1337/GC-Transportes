@@ -4,7 +4,7 @@
 // planilha "Dados entregadores". O planejamento por transportadora fica inativo,
 // não apagado — voltar é trocar esta constante para true.
 const _PV_POR_TRANSPORTADORA = false;
-const _PV_GERAL_COR = "#3a86ff";
+const _PV_GERAL_COR = "#4493f8";
 
 const _PV_TRANSP = [
     { key: "loggi",         label: "Loggi",         cor: "#12A5E8" },
@@ -750,13 +750,13 @@ function _pvAbrirInserirEntregador() {
     overlay.setAttribute("style", _gcOverlayStyle);
     overlay.innerHTML = `<div style="${_gcCardStyle}">
         <div style="${_gcTitleStyle}">Inserir Entregador</div>
-        <div style="font-size:13px;color:#94a3b8;line-height:1.6;margin-bottom:14px">
-            Não achou o nome na lista? Digite no modelo <b style="color:#e2e8f0">Nome Sobrenome - Cidade</b>.
+        <div style="font-size:13px;color:#8b949e;line-height:1.6;margin-bottom:14px">
+            Não achou o nome na lista? Digite no modelo <b style="color:#e6edf3">Nome Sobrenome - Cidade</b>.
             Ele vai como solicitação de cadastro e já pode ser usado no planejamento.
         </div>
         <input type="text" class="usr-modal-input" data-nome autocomplete="off" maxlength="80"
             placeholder="Ex.: Maria Souza - Videira" style="width:100%;box-sizing:border-box">
-        <div data-aviso style="font-size:12px;min-height:18px;margin:8px 0 14px;color:#94a3b8"></div>
+        <div data-aviso style="font-size:12px;min-height:18px;margin:8px 0 14px;color:#8b949e"></div>
         <div style="${_gcBtnsStyle}">
             <button style="${_gcBtnCxStyle}" data-cancelar>Cancelar</button>
             <button style="${_gcBtnOkStyle}" data-inserir>Inserir</button>

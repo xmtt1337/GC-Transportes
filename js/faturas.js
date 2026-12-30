@@ -69,7 +69,7 @@ function _fatLimparMsg() {
 function _fatMostrarMsg(msg, tipo) {
     const el = document.getElementById("fat-form-msg");
     const cor = tipo === "erro" ? "#ef4444" : tipo === "aviso" ? "#eab308" : "#22c55e";
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px;margin-bottom:14px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px;margin-bottom:14px`;
     el.innerHTML = msg;
 }
 
@@ -273,16 +273,16 @@ function _fatRenderPrevia() {
         const aviso = avisos.length ? `<div style="color:#eab308;font-size:11px;margin-top:2px">${_fatEsc(avisos.join(" · "))}</div>` : "";
         let endereco;
         if (s) endereco = `${_fatEsc(s.enderecoCobranca)} — ${_fatEsc(s.bairro)}, ${_fatEsc(s.cidade)}/${_fatEsc(s.estado)} — CEP ${_fatEsc(s.cep)}`;
-        else if (it.pendente) endereco = `<span style="color:#8494a9">sem CT-e — consultando a Receita...</span>`;
+        else if (it.pendente) endereco = `<span style="color:#8b949e">sem CT-e — consultando a Receita...</span>`;
         else endereco = `<span style="color:#ef4444">${_fatEsc(it.erro)}</span>`;
         return `<tr>
             <td>${_fatEsc(numeroLinha)}</td>
             <td>${_fatEsc(it.operacao || "—")}</td>
-            <td>${s ? _fatEsc(s.nome) : "—"}<div style="color:#8494a9;font-size:11px">${_fatEsc(_fatCnpj(it.cnpj))}</div></td>
+            <td>${s ? _fatEsc(s.nome) : "—"}<div style="color:#8b949e;font-size:11px">${_fatEsc(_fatCnpj(it.cnpj))}</div></td>
             <td>${endereco}${aviso}</td>
             <td class="pag-valor">${moedaJS(it.valor)}</td>
         </tr>`;
-    }).join("") || `<tr><td colspan="5" style="color:#8494a9">Nenhuma linha com Fatura/NF = Fatura.</td></tr>`;
+    }).join("") || `<tr><td colspan="5" style="color:#8b949e">Nenhuma linha com Fatura/NF = Fatura.</td></tr>`;
 
     const total = itens.reduce((s, it) => s + it.valor, 0);
     const partes = [`${itens.length} fatura(s) · total ${moedaJS(total)}`];
@@ -574,8 +574,8 @@ function _fatCarregarHistorico() {
 
         document.getElementById("fat-tbody").innerHTML = data.map(f => `<tr>
             <td>${_fatEsc(f.numero_fatura)}</td>
-            <td>${_fatEsc(f.referencia)}${f.operacao ? `<div style="color:#8494a9;font-size:11px">${_fatEsc(f.operacao)}</div>` : ""}</td>
-            <td>${f.sacado_nome ? _fatEsc(f.sacado_nome) : "Shpx Logistica Ltda."}${f.sacado_cidade ? `<div style="color:#8494a9;font-size:11px">${_fatEsc(f.sacado_cidade)}</div>` : ""}</td>
+            <td>${_fatEsc(f.referencia)}${f.operacao ? `<div style="color:#8b949e;font-size:11px">${_fatEsc(f.operacao)}</div>` : ""}</td>
+            <td>${f.sacado_nome ? _fatEsc(f.sacado_nome) : "Shpx Logistica Ltda."}${f.sacado_cidade ? `<div style="color:#8b949e;font-size:11px">${_fatEsc(f.sacado_cidade)}</div>` : ""}</td>
             <td class="pag-valor">${moedaJS(parseFloat(f.valor))}</td>
             <td>${_fatFormatarDataBR(f.data_emissao)}</td>
             <td>${_fatFormatarDataBR(f.vencimento)}</td>

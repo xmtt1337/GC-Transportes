@@ -134,7 +134,7 @@ function _alimentarRenderizar(todos) {
     <label class="nota-upload-area" style="cursor:pointer">
         <input type="file" id="alimentar-file-input" accept=".xlsx,.csv" style="display:none" onchange="_alimentarAnexar(this)">
         <div class="nota-upload-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#3a86ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#4493f8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
                 <polyline points="14 2 14 8 20 8"/>
                 <line x1="12" y1="18" x2="12" y2="12"/>
@@ -179,7 +179,7 @@ async function _alimentarAnexar(input) {
     const file = input.files[0];
     if (!file) return;
     const status = document.getElementById('alimentar-upload-status');
-    status.innerHTML = '<div style="color:#8494a9;font-size:13px">Lendo arquivo...</div>';
+    status.innerHTML = '<div style="color:#8b949e;font-size:13px">Lendo arquivo...</div>';
 
     try {
         const grid = await _alimentarLerGrid(file);
@@ -283,8 +283,8 @@ function _alimentarMostrarSeletorColunas(cab) {
     const defBar  = col.bar, defCep = col.cep, defCid = col.cid, defReg = col.reg, defDest = col.dest;
 
     document.getElementById('alimentar-upload-status').innerHTML = `
-        <div style="background:rgba(58,134,255,0.07);border:1px solid rgba(58,134,255,0.18);border-radius:12px;padding:16px 18px;margin-top:8px">
-            <div style="font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:12px">Selecione as colunas do arquivo</div>
+        <div style="background:rgba(139,148,158,0.07);border:1px solid rgba(139,148,158,0.18);border-radius:2px;padding:16px 18px;margin-top:8px">
+            <div style="font-size:13px;font-weight:700;color:#e6edf3;margin-bottom:12px">Selecione as colunas do arquivo</div>
             <div style="display:grid;gap:10px">
                 ${_alimentarCampo('col-barcode', 'Código de barras *', headers, defBar,  false)}
                 ${_alimentarCampo('col-cep',     'CEP *',              headers, defCep,  false)}
@@ -293,8 +293,8 @@ function _alimentarMostrarSeletorColunas(cab) {
                 ${_alimentarCampo('col-dest',    'Destinatário',       headers, defDest, true)}
             </div>
             <div style="display:flex;gap:8px;margin-top:14px">
-                <button onclick="_alimentarConfirmarUpload()" style="padding:9px 20px;border-radius:9px;border:none;background:#3a86ff;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Enviar</button>
-                <button onclick="_alimentarCancelarUpload()" style="padding:9px 16px;border-radius:9px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:#8494a9;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit">Cancelar</button>
+                <button onclick="_alimentarConfirmarUpload()" style="padding:9px 20px;border-radius:2px;border:none;background:#4493f8;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Enviar</button>
+                <button onclick="_alimentarCancelarUpload()" style="padding:9px 16px;border-radius:2px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:#8b949e;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit">Cancelar</button>
             </div>
             <div id="alimentar-col-erro" style="color:#ef4444;font-size:12px;margin-top:8px"></div>
         </div>`;
@@ -309,8 +309,8 @@ function _alimentarCampo(id, label, headers, defIdx, opcional) {
     ).join('');
     return `
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <label style="font-size:12px;color:#94a3b8;width:130px;flex-shrink:0">${label}</label>
-            <select id="${id}" style="flex:1;min-width:150px;background:#0f1923;border:1px solid rgba(58,134,255,0.2);border-radius:7px;color:#e2e8f0;padding:6px 10px;font-size:13px;font-family:inherit">
+            <label style="font-size:12px;color:#8b949e;width:130px;flex-shrink:0">${label}</label>
+            <select id="${id}" style="flex:1;min-width:150px;background:#161b22;border:1px solid rgba(139,148,158,0.2);border-radius:2px;color:#e6edf3;padding:6px 10px;font-size:13px;font-family:inherit">
                 ${opNenhuma}${opts}
             </select>
         </div>`;
@@ -353,7 +353,7 @@ async function _alimentarEnviarComIndices(file, grid, barIdx, cepIdx, cidIdx, re
     }
 
     const status = document.getElementById('alimentar-upload-status');
-    status.innerHTML = `<div style="color:#8494a9;font-size:13px">Enviando ${pacotes.length} pacotes...</div>`;
+    status.innerHTML = `<div style="color:#8b949e;font-size:13px">Enviando ${pacotes.length} pacotes...</div>`;
 
     try {
         const base64 = await new Promise((resolve, reject) => {

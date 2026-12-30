@@ -206,7 +206,7 @@ function _ajRemover(id) {
     const a = _ajLinhas.find(x => x.id === id);
     const qual = a && a.parcelas ? `a parcela ${a.parcela}/${a.parcelas} do` : "o";
     gcConfirm(`Remover ${qual} ${a && a.tipo === "acrescimo" ? "acréscimo" : "desconto"} de <b>${_ajEsc(a ? a.driver : "")}</b> (R$ ${_ajNum(a ? a.valor : 0)})?`
-        + (a && a.parcelas ? "<br><span style='font-size:12px;color:#8494a9'>As outras parcelas continuam. Pra tirar todas, use Parcelamentos.</span>" : ""),
+        + (a && a.parcelas ? "<br><span style='font-size:12px;color:#8b949e'>As outras parcelas continuam. Pra tirar todas, use Parcelamentos.</span>" : ""),
         () => _ajApagar(id, false, "Removido."), "Remover lançamento", "Remover");
 }
 

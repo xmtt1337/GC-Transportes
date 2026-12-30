@@ -9,7 +9,7 @@ function _mostrarUploadArea(erro) {
     area.innerHTML = `
         <input type="file" id="nota-file-input" accept=".pdf" style="display:none" onchange="_processarNota(this)">
         <div class="nota-upload-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#3a86ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#4493f8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
         </div>
         <div class="nota-upload-text">
             <div class="nota-upload-title">Anexar PDF da Nota Fiscal</div>
@@ -60,7 +60,7 @@ function _renderNotaCard(nota) {
             </div>
             <div style="flex:1;min-width:0">
                 <span style="font-size:13px;font-weight:700;color:#22c55e">NF Enviada</span>
-                ${nota.chave_acesso || nota.numero_nf ? `<span style="font-size:11px;color:#8494a9;margin-left:8px">${(nota.chave_acesso || nota.numero_nf).slice(0,20)}…</span>` : ""}
+                ${nota.chave_acesso || nota.numero_nf ? `<span style="font-size:11px;color:#8b949e;margin-left:8px">${(nota.chave_acesso || nota.numero_nf).slice(0,20)}…</span>` : ""}
             </div>
             <button class="nota-ver-btn" onclick="_verNotaModal()">Ver nota →</button>
             <button class="nota-remove-btn" onclick="_removerNota()">✕</button>
@@ -74,7 +74,7 @@ function _verNotaModal() {
     const n = _notaAtual;
     const statusHtml = _notaStatusHtml(n, false);
     const row = (lbl, val) =>
-        `<div class="nota-modal-row"><span class="nota-modal-lbl">${lbl}</span><span class="nota-modal-val" style="${!val||val==='—'?'color:#7b98b5':''}">${val||'—'}</span></div>`;
+        `<div class="nota-modal-row"><span class="nota-modal-lbl">${lbl}</span><span class="nota-modal-val" style="${!val||val==='—'?'color:#8b949e':''}">${val||'—'}</span></div>`;
     const overlay = document.createElement("div");
     overlay.className = "nota-modal-overlay";
     overlay.innerHTML = `

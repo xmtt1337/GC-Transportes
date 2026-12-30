@@ -134,7 +134,7 @@ function _savMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.ok;
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -302,7 +302,7 @@ function _savRenderizar() {
 
     const tbody = document.getElementById("sav-tbody");
     if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="${colunas}" style="text-align:center;color:#8494a9;padding:26px 10px">${
+        tbody.innerHTML = `<tr><td colspan="${colunas}" style="text-align:center;color:#8b949e;padding:26px 10px">${
             termo ? "Nenhum código encontrado." : _savT().vazio}</td></tr>`;
         return;
     }
@@ -326,15 +326,15 @@ function _savRenderizar() {
         <tr class="shl-dia-linha">
             <td colspan="${colunas}" style="background:rgba(234,179,8,0.07);border-top:1px solid rgba(234,179,8,0.18);padding:9px 12px">
                 <span style="font-weight:700;color:#fcd34d;font-size:13px">${_savDiaTexto(dia, hoje)}</span>
-                <span style="color:#8494a9;font-size:12.5px;margin-left:8px">
+                <span style="color:#8b949e;font-size:12.5px;margin-left:8px">
                     ${n.toLocaleString("pt-BR")} pacote${n !== 1 ? "s" : ""} ${_savT().verbo}${n !== 1 ? "s" : ""}
                 </span>
             </td>
         </tr>` + lista.map(r => `
         <tr>
-            <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e2e8f0">${_savEsc(r.codigo)}</td>
+            <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e6edf3">${_savEsc(r.codigo)}</td>
             <td data-label="Bipado por">${_savEsc(r.usuario_nome) || "—"}</td>
-            <td data-label="Data / hora" style="color:#94a3b8">${_savEsc(r.data_hora_brasilia) || "—"}</td>
+            <td data-label="Data / hora" style="color:#8b949e">${_savEsc(r.data_hora_brasilia) || "—"}</td>
             ${podeRemover ? `<td data-label="" style="text-align:right">
                 <button class="shr-del-btn" onclick="_savRemover(${r.id},'${_savEsc(r.codigo)}')" title="Tirar da retenção">Remover</button>
             </td>` : ""}

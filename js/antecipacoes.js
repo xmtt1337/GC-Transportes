@@ -63,7 +63,7 @@ function _antPrazoTextoAberto(prazo) {
     const resto = prazo.diasRestantes === 0
         ? "<strong style=\"color:#fbbf24\">hoje é o último dia!</strong>"
         : `${prazo.diasRestantes} dia${prazo.diasRestantes !== 1 ? "s" : ""} restante${prazo.diasRestantes !== 1 ? "s" : ""}`;
-    return `Você tem até o dia <strong style="color:#93c5fd">${prazo.limiteFmt}</strong> pra antecipar (${resto})`;
+    return `Você tem até o dia <strong style="color:#4493f8">${prazo.limiteFmt}</strong> pra antecipar (${resto})`;
 }
 
 function _addDiasUteis(date, dias) {
@@ -86,18 +86,18 @@ function _antCardHtml(tipo, titulo, sub) {
         error: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
     };
     const cfg = {
-        lock:  { border: "#707f96", bg: "rgba(51,65,85,0.35)",  cor: "#94a3b8" },
+        lock:  { border: "#7d8590", bg: "rgba(48,54,61,0.35)",  cor: "#8b949e" },
         wait:  { border: "#92400e", bg: "rgba(146,64,14,0.18)", cor: "#f59e0b" },
-        clock: { border: "#1e3a8a", bg: "rgba(30,58,138,0.18)", cor: "#60a5fa" },
+        clock: { border: "#30363d", bg: "rgba(30,58,138,0.18)", cor: "#4493f8" },
         ok:    { border: "#14532d", bg: "rgba(20,83,45,0.18)",  cor: "#22c55e" },
         error: { border: "#7f1d1d", bg: "rgba(127,29,29,0.22)", cor: "#f87171" },
     };
     const c = cfg[tipo] || cfg.wait;
-    return `<div style="border:1ppx solid ${c.border};background:${c.bg};border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;margin-bottom:14px">
+    return `<div style="border:1ppx solid ${c.border};background:${c.bg};border-radius:2px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;margin-bottom:14px">
         <div style="color:${c.cor};flex-shrink:0;margin-top:1px;opacity:.9">${SVG[tipo] || SVG.wait}</div>
         <div>
             <div style="font-size:13px;font-weight:700;color:${c.cor};margin-bottom:4px">${titulo}</div>
-            <div style="font-size:12px;line-height:1.5;color:#94a3b8">${sub}</div>
+            <div style="font-size:12px;line-height:1.5;color:#8b949e">${sub}</div>
         </div>
     </div>`;
 }
@@ -137,13 +137,13 @@ function _antRenderStatusCard(mes, ano, quinzena, uploadedAt, diverge, valorPlan
         if (antInfo.status === "paga") {
             card.innerHTML = _antCardHtml("ok", "Saldo disponível na Trampay",
                 `Você solicitou <strong style="color:#86efac">${vAnt}</strong>. O saldo foi liberado — solicite o valor pelo WhatsApp da Trampay.<br><br>
-                <a href="https://wa.me/5511914223468?text=Ol%C3%A1%2C%20gostaria%20de%20realizar%20uma%20solicita%C3%A7%C3%A3o%20de%20antecipa%C3%A7%C3%A3o%20de%20pagamento." target="_blank" style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;background:#25d366;color:#fff;font-size:13px;font-weight:700;text-decoration:none">
+                <a href="https://wa.me/5511914223468?text=Ol%C3%A1%2C%20gostaria%20de%20realizar%20uma%20solicita%C3%A7%C3%A3o%20de%20antecipa%C3%A7%C3%A3o%20de%20pagamento." target="_blank" style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:2px;background:#25d366;color:#fff;font-size:13px;font-weight:700;text-decoration:none">
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.115.554 4.1 1.524 5.823L.057 23.428a.5.5 0 0 0 .609.61l5.71-1.481A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.686-.523-5.21-1.432l-.374-.223-3.384.877.901-3.283-.244-.389A9.96 9.96 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
                     Solicitar pela Trampay
                 </a>`);
         } else {
             card.innerHTML = _antCardHtml("clock", "Solicitação em análise",
-                `Você solicitou <strong style="color:#93c5fd">${vAnt}</strong>. Assim que o financeiro subir o saldo na Trampay, você será avisado.`);
+                `Você solicitou <strong style="color:#4493f8">${vAnt}</strong>. Assim que o financeiro subir o saldo na Trampay, você será avisado.`);
         }
         if (form) form.style.display = "none";
         return;
@@ -154,7 +154,7 @@ function _antRenderStatusCard(mes, ano, quinzena, uploadedAt, diverge, valorPlan
     const foraPrazoLiberado = !prazo.aberto && !!(window._gcUser && window._gcUser.antecipaForaPrazo);
     if (!prazo.aberto && !foraPrazoLiberado) {
         card.innerHTML = _antCardHtml("lock", "Prazo de antecipação encerrado",
-            `O prazo pra antecipar esta quinzena foi até <strong style="color:#cbd5e1">${prazo.limiteFmt}</strong>.`);
+            `O prazo pra antecipar esta quinzena foi até <strong style="color:#c9d1d9">${prazo.limiteFmt}</strong>.`);
         if (form) form.style.display = "none";
         return;
     }
@@ -178,7 +178,7 @@ function _antRenderStatusCard(mes, ano, quinzena, uploadedAt, diverge, valorPlan
     // Tudo certo: form liberado, com o "timer" do prazo em cima
     card.innerHTML = foraPrazoLiberado
         ? _antCardHtml("clock", "Antecipação liberada fora do prazo",
-            `O prazo normal foi até <strong style="color:#cbd5e1">${prazo.limiteFmt}</strong>, mas a sua conta foi liberada pra solicitar mesmo assim.`)
+            `O prazo normal foi até <strong style="color:#c9d1d9">${prazo.limiteFmt}</strong>, mas a sua conta foi liberada pra solicitar mesmo assim.`)
         : _antCardHtml("clock", "Prazo pra antecipar", `${_antPrazoTextoAberto(prazo)}.`);
     if (form) form.style.display = "";
 }
@@ -224,7 +224,7 @@ function _antBuscarNF() {
             if (vNF > 0) {
                 document.getElementById("ant-nf-info").innerHTML =
                     `<span style="color:#22c55e">${moedaJS(vNF)}</span>` +
-                    (nf.numero_nf ? ` &nbsp;·&nbsp; <span style="color:#94a3b8">NF ${nf.numero_nf}</span>` : "");
+                    (nf.numero_nf ? ` &nbsp;·&nbsp; <span style="color:#8b949e">NF ${nf.numero_nf}</span>` : "");
                 // Bloqueia se valor da NF divergir do valor do fechamento
                 if (valorPlanilha !== null && valorPlanilha > 0 && Math.abs(vNF - valorPlanilha) > 0.01) {
                     diverge = true;
@@ -271,9 +271,9 @@ function _antCarregarHistorico() {
             return `<tr>
                 <td data-label="Quinzena">${periodo}</td>
                 <td data-label="Valor NF">${vNF}</td>
-                <td data-label="Solicitado" style="color:#3a86ff;font-weight:600">${vAnt}</td>
+                <td data-label="Solicitado" style="color:#4493f8;font-weight:600">${vAnt}</td>
                 <td data-label="Nº NF">${r.numero_nf || "—"}</td>
-                <td data-label="Data" style="color:#8494a9;font-size:12px">${data}</td>
+                <td data-label="Data" style="color:#8b949e;font-size:12px">${data}</td>
             </tr>`;
         }).join("");
     }).catch(() => {});
@@ -284,10 +284,10 @@ function _antStatusBadge(status) {
         pendente:  { color: "#eab308", bg: "rgba(234,179,8,0.1)",    label: "Pendente"  },
         aprovada:  { color: "#22c55e", bg: "rgba(34,197,94,0.1)",    label: "Aprovada"  },
         rejeitada: { color: "#ef4444", bg: "rgba(239,68,68,0.1)",    label: "Rejeitada" },
-        paga:      { color: "#3a86ff", bg: "rgba(58,134,255,0.1)",   label: "Saldo na Trampay" },
+        paga:      { color: "#4493f8", bg: "rgba(139,148,158,0.1)",   label: "Saldo na Trampay" },
     };
-    const s = map[status] || { color: "#8494a9", bg: "rgba(100,116,139,0.1)", label: status };
-    return `<span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;color:${s.color};background:${s.bg}">${s.label}</span>`;
+    const s = map[status] || { color: "#8b949e", bg: "rgba(110,118,129,0.1)", label: status };
+    return `<span style="padding:3px 10px;border-radius:2px;font-size:11px;font-weight:700;color:${s.color};background:${s.bg}">${s.label}</span>`;
 }
 
 function _antPreencherValorTotal() {
@@ -329,7 +329,7 @@ function _antMostrarMsg(msg, tipo) {
     const el = document.getElementById("ant-form-msg");
     const cor = tipo === "erro" ? "#ef4444" : "#22c55e";
     const bg  = tipo === "erro" ? "rgba(239,68,68,0.08)" : "rgba(34,197,94,0.08)";
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${bg};border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${bg};border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -357,11 +357,11 @@ function _antEnviarSolicitacao() {
     const periodo = `${_antQuinzena}ª Quinzena de ${MESES[mes]}/${ano}`;
     const resumo = `
         <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:4px">
-            <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#8494a9">Período</span><strong style="color:#e2e8f0">${periodo}</strong></div>
-            <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#8494a9">Nota fiscal</span><strong style="color:#e2e8f0">Nº ${numeroNF}</strong></div>
-            <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#8494a9">Valor a antecipar</span><strong style="color:#4ade80;font-size:16px">${moedaJS(valor)}</strong></div>
+            <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#8b949e">Período</span><strong style="color:#e6edf3">${periodo}</strong></div>
+            <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#8b949e">Nota fiscal</span><strong style="color:#e6edf3">Nº ${numeroNF}</strong></div>
+            <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#8b949e">Valor a antecipar</span><strong style="color:#4ade80;font-size:16px">${moedaJS(valor)}</strong></div>
         </div>
-        <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);font-size:12.5px;color:#94a3b8">
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);font-size:12.5px;color:#8b949e">
             Após o envio, não será possível alterar os dados desta solicitação. Confirme se as informações estão corretas.
         </div>`;
 
@@ -432,9 +432,9 @@ function _carregarMinhasSolicitacoes() {
             return `<tr>
                 <td data-label="Quinzena">${periodo}</td>
                 <td data-label="Valor NF">${vNF}</td>
-                <td data-label="Solicitado" style="color:#3a86ff;font-weight:600">${vAnt}</td>
+                <td data-label="Solicitado" style="color:#4493f8;font-weight:600">${vAnt}</td>
                 <td data-label="Status">${_antStatusBadge(r.status)}</td>
-                <td data-label="Data" style="color:#8494a9;font-size:12px">${data}</td>
+                <td data-label="Data" style="color:#8b949e;font-size:12px">${data}</td>
             </tr>`;
         }).join("");
     }).catch(() => {

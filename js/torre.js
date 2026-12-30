@@ -53,12 +53,12 @@ function _taRenderizar(cfg) {
     if (!el) return;
 
     const passos = cfg.passos.map((p, i) => `
-        <div style="display:flex;gap:16px;align-items:flex-start;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.055);border-radius:12px;padding:14px 16px">
-            <div style="flex-shrink:0;width:28px;height:28px;border-radius:50%;background:rgba(58,134,255,0.15);border:1.5px solid rgba(58,134,255,0.3);color:#5d9aff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center">${i + 1}</div>
+        <div style="display:flex;gap:16px;align-items:flex-start;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.055);border-radius:2px;padding:14px 16px">
+            <div style="flex-shrink:0;width:28px;height:28px;border-radius:50%;background:rgba(139,148,158,0.15);border:1.5px solid rgba(68,147,248,0.3);color:#4493f8;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center">${i + 1}</div>
             <div style="flex:1;min-width:0">
-                <div style="font-size:13.5px;font-weight:700;color:#e2e8f0;margin-bottom:3px">${p.titulo}</div>
-                <div style="font-size:12.5px;color:#7b98b5;line-height:1.5">${p.desc}</div>
-                ${p.link ? `<a href="${p.link.href}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:8px;background:rgba(58,134,255,0.1);border:1px solid rgba(58,134,255,0.25);color:#5d9aff;font-size:12px;font-weight:600;text-decoration:none">
+                <div style="font-size:13.5px;font-weight:700;color:#e6edf3;margin-bottom:3px">${p.titulo}</div>
+                <div style="font-size:12.5px;color:#8b949e;line-height:1.5">${p.desc}</div>
+                ${p.link ? `<a href="${p.link.href}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:2px;background:rgba(139,148,158,0.1);border:1px solid rgba(139,148,158,0.25);color:#4493f8;font-size:12px;font-weight:600;text-decoration:none">
                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                     ${p.link.label}
                 </a>` : ""}
@@ -67,38 +67,38 @@ function _taRenderizar(cfg) {
 
     el.innerHTML = `
         <div style="max-width:680px;margin:0 auto;padding:4px 0 40px">
-            <div style="font-size:24px;font-weight:800;color:#f1f5f9;letter-spacing:-0.4px;margin-bottom:6px">${cfg.nome}</div>
-            <div style="font-size:13.5px;color:#7b98b5;margin-bottom:28px;line-height:1.5">Siga os passos abaixo para baixar o relatório e enviá-lo para a base.</div>
+            <div style="font-size:24px;font-weight:800;color:#e6edf3;letter-spacing:-0.4px;margin-bottom:6px">${cfg.nome}</div>
+            <div style="font-size:13.5px;color:#8b949e;margin-bottom:28px;line-height:1.5">Siga os passos abaixo para baixar o relatório e enviá-lo para a base.</div>
 
             <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:28px">${passos}</div>
 
             <div id="ta-zone" onclick="document.getElementById('ta-input').click()"
                 ondragover="_taDragOver(event)" ondragleave="_taDragLeave(event)" ondrop="_taDrop(event)"
-                style="border:2px dashed rgba(58,134,255,0.3);border-radius:16px;background:rgba(58,134,255,0.04);padding:40px 24px;text-align:center;cursor:pointer;transition:border-color 0.2s,background 0.2s">
-                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#3a86ff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.45;display:block;margin:0 auto 14px">
+                style="border:2px dashed rgba(68,147,248,0.3);border-radius:2px;background:rgba(139,148,158,0.04);padding:40px 24px;text-align:center;cursor:pointer;transition:border-color 0.2s,background 0.2s">
+                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#4493f8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.45;display:block;margin:0 auto 14px">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                     <polyline points="17 8 12 3 7 8"/>
                     <line x1="12" y1="3" x2="12" y2="15"/>
                 </svg>
-                <div style="font-size:15px;font-weight:600;color:#cbd5e1;margin-bottom:5px">Arraste o arquivo aqui</div>
-                <div style="font-size:12.5px;color:#707f96">ou clique para selecionar do computador</div>
-                <div style="font-size:11px;color:#707f96;margin-top:6px">Aceita: .xlsx · .xls · .csv</div>
+                <div style="font-size:15px;font-weight:600;color:#c9d1d9;margin-bottom:5px">Arraste o arquivo aqui</div>
+                <div style="font-size:12.5px;color:#7d8590">ou clique para selecionar do computador</div>
+                <div style="font-size:11px;color:#7d8590;margin-top:6px">Aceita: .xlsx · .xls · .csv</div>
                 <input type="file" id="ta-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="_taArquivoSelecionado(this.files[0])">
             </div>
 
             <div id="ta-file-info" style="display:none"></div>
 
             <button id="ta-btn-enviar" onclick="_taEnviar('${cfg.key}')" disabled
-                style="width:100%;margin-top:16px;padding:14px;background:#3a86ff;border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;opacity:0.45;transition:opacity 0.2s,transform 0.1s">
+                style="width:100%;margin-top:16px;padding:14px;background:#4493f8;border:none;border-radius:2px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;opacity:0.45;transition:opacity 0.2s,transform 0.1s">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                 Enviar relatório
             </button>
 
-            <div id="ta-msg-ok" style="display:none;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);color:#34d399;font-size:13px;font-weight:500">
+            <div id="ta-msg-ok" style="display:none;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:2px;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);color:#34d399;font-size:13px;font-weight:500">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 <span id="ta-msg-ok-txt">Relatório enviado com sucesso!</span>
             </div>
-            <div id="ta-msg-err" style="display:none;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.18);color:#f87171;font-size:13px;font-weight:500">
+            <div id="ta-msg-err" style="display:none;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:2px;background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.18);color:#f87171;font-size:13px;font-weight:500">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 <span id="ta-msg-err-txt">Erro ao enviar.</span>
             </div>
@@ -126,15 +126,15 @@ function _taArquivoSelecionado(f) {
     const info = document.getElementById("ta-file-info");
     info.style.display = "";
     info.innerHTML = `
-        <div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:12px 16px;margin-top:16px">
-            <div style="flex-shrink:0;width:36px;height:36px;border-radius:9px;background:rgba(58,134,255,0.12);display:flex;align-items:center;justify-content:center">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5d9aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:2px;padding:12px 16px;margin-top:16px">
+            <div style="flex-shrink:0;width:36px;height:36px;border-radius:2px;background:rgba(139,148,158,0.12);display:flex;align-items:center;justify-content:center">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#4493f8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             </div>
             <div style="flex:1;min-width:0">
-                <div style="font-size:13px;font-weight:600;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.name}</div>
-                <div style="font-size:11.5px;color:#7b98b5;margin-top:2px">${kb} KB</div>
+                <div style="font-size:13px;font-weight:600;color:#e6edf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.name}</div>
+                <div style="font-size:11.5px;color:#8b949e;margin-top:2px">${kb} KB</div>
             </div>
-            <button onclick="_taRemoverArquivo()" style="background:none;border:none;color:#7b98b5;cursor:pointer;font-size:18px;line-height:1;padding:0 4px">✕</button>
+            <button onclick="_taRemoverArquivo()" style="background:none;border:none;color:#8b949e;cursor:pointer;font-size:18px;line-height:1;padding:0 4px">✕</button>
         </div>`;
     const btn = document.getElementById("ta-btn-enviar");
     btn.disabled = false;

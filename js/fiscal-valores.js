@@ -980,7 +980,7 @@ function _valPintarProgresso(p) {
     <div class="${emAndamento ? "aviso-info" : "aviso-sucesso"}">
         <strong>${emAndamento ? "Processando no servidor" : p.importacao.situacao} —
             ${p.feitos.toLocaleString("pt-BR")} de ${p.total.toLocaleString("pt-BR")} (${pct}%)</strong>
-        <div style="background:#1e2a3d;border-radius:6px;height:10px;margin:10px 0;overflow:hidden">
+        <div style="background:#21262d;border-radius:2px;height:10px;margin:10px 0;overflow:hidden">
             <div style="background:#3b82f6;height:100%;width:${pct}%;transition:width .3s"></div>
         </div>
         <p>

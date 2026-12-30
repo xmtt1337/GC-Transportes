@@ -180,7 +180,7 @@ function _shrMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.ok;
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -286,15 +286,15 @@ function _shrRenderizar() {
 
     document.getElementById("shr-tbody").innerHTML = pagina.length ? pagina.map(r => `
         <tr>
-            <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e2e8f0">${_shrEsc(r.codigo)}</td>
+            <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e6edf3">${_shrEsc(r.codigo)}</td>
             <td data-label="XPT"><span class="shr-xpt-tag ${r.xpt === "XPT_CFC" ? "cfc" : "via"}">${_shrEsc(r.xpt)}</span></td>
             <td data-label="Recebido por">${_shrEsc(r.usuario_nome) || "—"}</td>
-            <td data-label="Data / hora" style="color:#94a3b8">${_shrEsc(r.data_hora_brasilia) || "—"}</td>
+            <td data-label="Data / hora" style="color:#8b949e">${_shrEsc(r.data_hora_brasilia) || "—"}</td>
             ${podeRemover ? `<td data-label="" style="text-align:right">
                 <button class="shr-del-btn" onclick="_shrRemover(${r.id},'${_shrEsc(r.codigo)}')" title="Remover este recebimento">Remover</button>
             </td>` : ""}
         </tr>`).join("")
-        : `<tr><td colspan="${colunas}" style="text-align:center;color:#8494a9;padding:26px 10px">${
+        : `<tr><td colspan="${colunas}" style="text-align:center;color:#8b949e;padding:26px 10px">${
             termo ? "Nenhum código encontrado." : "Nenhum recebimento nesse filtro."}</td></tr>`;
 }
 

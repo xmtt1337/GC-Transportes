@@ -183,8 +183,8 @@ function _carregarMinhasNFs() {
         res.style.display = "";
         document.getElementById("minhas-nf-lista").innerHTML = `
             <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
-                <span style="background:rgba(34,197,94,0.1);color:#22c55e;border:1px solid rgba(34,197,94,0.25);padding:4px 13px;border-radius:20px;font-size:12px;font-weight:700">✓ ${enviadas} enviadas</span>
-                ${pendentes ? `<span style="background:rgba(251,146,60,0.1);color:#fb923c;border:1px solid rgba(251,146,60,0.28);padding:4px 13px;border-radius:20px;font-size:12px;font-weight:700">⚠ ${pendentes} pendentes</span>` : ""}
+                <span style="background:rgba(34,197,94,0.1);color:#22c55e;border:1px solid rgba(34,197,94,0.25);padding:4px 13px;border-radius:2px;font-size:12px;font-weight:700">✓ ${enviadas} enviadas</span>
+                ${pendentes ? `<span style="background:rgba(251,146,60,0.1);color:#fb923c;border:1px solid rgba(251,146,60,0.28);padding:4px 13px;border-radius:2px;font-size:12px;font-weight:700">⚠ ${pendentes} pendentes</span>` : ""}
             </div>
             <div class="nf-status-list">
             ${periodos.map(p => p.nf ? `
@@ -328,7 +328,7 @@ function buscarEntDashboard() {
             data: {
                 labels,
                 datasets: [{ label: "Total a Receber", data: grupos.map(g => g.valor),
-                    backgroundColor: "rgba(58,134,255,0.7)", borderColor: "#3a86ff",
+                    backgroundColor: "rgba(68,147,248,0.7)", borderColor: "#4493f8",
                     borderWidth: 1 }]
             },
             options: {
@@ -343,8 +343,8 @@ function buscarEntDashboard() {
                     }}}
                 },
                 scales: {
-                    x: { grid: { color: "rgba(58,134,255,0.07)" }, border: { color: "rgba(58,134,255,0.1)" }, ticks: { color: "#aab4c8", font: { size: 11 } } },
-                    y: { grid: { color: "rgba(58,134,255,0.07)" }, border: { color: "rgba(58,134,255,0.1)" }, ticks: { color: "#7b98b5", font: { size: 11 }, callback: v => moedaJS(v) } }
+                    x: { grid: { color: "rgba(139,148,158,0.07)" }, border: { color: "rgba(139,148,158,0.1)" }, ticks: { color: "#b1bac4", font: { size: 11 } } },
+                    y: { grid: { color: "rgba(139,148,158,0.07)" }, border: { color: "rgba(139,148,158,0.1)" }, ticks: { color: "#8b949e", font: { size: 11 }, callback: v => moedaJS(v) } }
                 }
             }
         });
@@ -388,12 +388,12 @@ function buscarEntDashboard() {
                 options: {
                     responsive: true, maintainAspectRatio: false,
                     plugins: {
-                        legend: { labels: { color: "#aab4c8", font: { size: 12 }, boxWidth: 14, padding: 16 } },
+                        legend: { labels: { color: "#b1bac4", font: { size: 12 }, boxWidth: 14, padding: 16 } },
                         tooltip: { callbacks: { label: ctx => "  " + ctx.dataset.label + ": " + moedaJS(ctx.raw) } }
                     },
                     scales: {
-                        x: { grid: { color: "rgba(58,134,255,0.07)" }, border: { color: "rgba(58,134,255,0.1)" }, ticks: { color: "#aab4c8", font: { size: 11 } } },
-                        y: { grid: { color: "rgba(58,134,255,0.07)" }, border: { color: "rgba(58,134,255,0.1)" }, ticks: { color: "#7b98b5", font: { size: 11 }, callback: v => moedaJS(v) } }
+                        x: { grid: { color: "rgba(139,148,158,0.07)" }, border: { color: "rgba(139,148,158,0.1)" }, ticks: { color: "#b1bac4", font: { size: 11 } } },
+                        y: { grid: { color: "rgba(139,148,158,0.07)" }, border: { color: "rgba(139,148,158,0.1)" }, ticks: { color: "#8b949e", font: { size: 11 }, callback: v => moedaJS(v) } }
                     }
                 }
             });

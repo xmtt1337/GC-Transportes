@@ -159,7 +159,7 @@ function _rqRender() {
                 Escolha o que entra — sem nada escolhido, vai tudo.</div>
             <div class="cft-rotulo" style="margin-bottom:4px">Transportadoras</div>
             <div class="cft-barra" style="margin:0 0 10px;flex-wrap:wrap;gap:14px">
-                ${_rqColunas().map(c => `<label class="cft-ajuda" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#cbd5e1">
+                ${_rqColunas().map(c => `<label class="cft-ajuda" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#c9d1d9">
                     <input type="checkbox" class="rq-x-transp" value="${c.chave}" checked> ${_rqEsc(c.nome)}</label>`).join("")}
             </div>
             <div class="cft-barra" style="margin:0 0 10px;flex-wrap:wrap">
@@ -412,8 +412,8 @@ function _rqRenderCard() {
                     <td class="num">${d.acareacoes ? `<span class="${d.tarifa_minima ? "cft-neg" : "cft-ajuda"}" title="${d.acareacoes} PNR no dia: ${pnrDia(d)}">${d.acareacoes} PNR</span> ` : ""}${d.fixo && !d.tarifa_minima ? `<span class="cft-ajuda">fixo</span> ` : ""}${_rqNum(_rqValorPago(d))}${_rqValorPago(d) !== d.valor
                         ? ` <span class="cft-ajuda" title="Valor da performance no dia, antes da tarifa mínima e do POD">de ${_rqNum(d.valor)}</span>` : ""}</td>
                     <td class="num">${d.pacotes_pagos}</td><td class="num">${_rqNum(d.total)}</td>
-                    <td style="white-space:nowrap"><a href="#" class="cft-ordem" style="color:#60a5fa" onclick="event.preventDefault();_rqCardAlternarDia('${d.dia}')">${abertos.has(d.dia) ? "fechar" : (afetou ? "ver o que afetou" : "ver pedidos")}</a>
-                        · <a href="#" class="cft-ordem" style="color:#60a5fa" onclick="event.preventDefault();_rqBaixarDia('${d.dia}')">baixar</a></td>
+                    <td style="white-space:nowrap"><a href="#" class="cft-ordem" style="color:#4493f8" onclick="event.preventDefault();_rqCardAlternarDia('${d.dia}')">${abertos.has(d.dia) ? "fechar" : (afetou ? "ver o que afetou" : "ver pedidos")}</a>
+                        · <a href="#" class="cft-ordem" style="color:#4493f8" onclick="event.preventDefault();_rqBaixarDia('${d.dia}')">baixar</a></td>
                 </tr>${ped ? `<tr><td colspan="10" style="background:rgba(255,255,255,0.02);padding:8px 12px">
                     ${(() => {
                         const af = ped.filter(x => _RQ_AFETOU.includes(x.situacao));

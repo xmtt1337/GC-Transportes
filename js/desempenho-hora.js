@@ -100,14 +100,14 @@ function _desempHoraDonut(segmentos, totalDia) {
         const dash = pct * circum;
         const off  = -acum;
         acum += dash;
-        const cor = cores[s.transportadora] || '#7b98b5';
+        const cor = cores[s.transportadora] || '#8b949e';
         return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${cor}" stroke-width="${espessura}"
             stroke-dasharray="${dash.toFixed(2)} ${circum.toFixed(2)}"
             stroke-dashoffset="${off.toFixed(2)}"
             transform="rotate(-90 ${cx} ${cy})"/>`;
     }).join('');
     const legend = segmentos.map(s => {
-        const cor  = cores[s.transportadora] || '#7b98b5';
+        const cor  = cores[s.transportadora] || '#8b949e';
         const pct  = ((s.total / totalDia) * 100).toFixed(0);
         const nome = nomes[s.transportadora] || s.transportadora;
         return `<div class="dh-donut-item">
@@ -225,8 +225,8 @@ function _desempHoraRenderizar(rows, comparativo, transpRows, data) {
                 </div>`;
             }).join('');
 
-            const accentColor = cmpHistQtd.classe === 'up' ? '#22c55e' : cmpHistQtd.classe === 'down' ? '#ef4444' : 'rgba(58,134,255,0.4)';
-            const bgColor     = cmpHistQtd.classe === 'up' ? 'rgba(34,197,94,0.07)' : cmpHistQtd.classe === 'down' ? 'rgba(239,68,68,0.07)' : 'rgba(58,134,255,0.05)';
+            const accentColor = cmpHistQtd.classe === 'up' ? '#22c55e' : cmpHistQtd.classe === 'down' ? '#ef4444' : 'rgba(68,147,248,0.4)';
+            const bgColor     = cmpHistQtd.classe === 'up' ? 'rgba(34,197,94,0.07)' : cmpHistQtd.classe === 'down' ? 'rgba(239,68,68,0.07)' : 'rgba(139,148,158,0.05)';
             const rankLabel   = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}º`;
 
             return `

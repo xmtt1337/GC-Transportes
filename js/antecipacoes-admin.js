@@ -61,7 +61,7 @@ function buscarAntecipacoes() {
             `${rows.length} solicitação${rows.length !== 1 ? "ões" : ""}`;
         const totalSol = rows.reduce((s, r) => s + (parseFloat(r.valor_antecipado) || 0), 0);
         const totalEl  = document.getElementById("adm-ant-total");
-        if (totalEl) totalEl.innerHTML = `Total solicitado: <strong style="color:#3a86ff">${moedaJS(totalSol)}</strong>`;
+        if (totalEl) totalEl.innerHTML = `Total solicitado: <strong style="color:#4493f8">${moedaJS(totalSol)}</strong>`;
         _admAntAplicarBusca(false);
     })
     .catch(() => { if (reqId === _admAntReqId) skFim(empty, "Erro ao carregar antecipações."); });
@@ -90,15 +90,15 @@ function _renderAdmAntTabela(rows) {
         const cnpj  = r.cnpj ? r.cnpj.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5") : "—";
         const finalizado = r.status === "paga" || r.status === "rejeitada";
         return `<tr>
-            <td style="text-align:center"><input type="checkbox" class="adm-ant-cb" data-id="${r.id}" ${finalizado ? "disabled" : ""} onchange="_admAntOnCbChange()" style="cursor:${finalizado?"not-allowed":"pointer"};accent-color:#3a86ff;width:15px;height:15px;opacity:${finalizado?"0.3":"1"}"></td>
-            <td style="font-size:12px;color:#8494a9">${data}</td>
+            <td style="text-align:center"><input type="checkbox" class="adm-ant-cb" data-id="${r.id}" ${finalizado ? "disabled" : ""} onchange="_admAntOnCbChange()" style="cursor:${finalizado?"not-allowed":"pointer"};accent-color:#4493f8;width:15px;height:15px;opacity:${finalizado?"0.3":"1"}"></td>
+            <td style="font-size:12px;color:#8b949e">${data}</td>
             <td class="adm-nf-entregador">${r.usuario_nome || "—"}</td>
-            <td style="color:#94a3b8">${qz}</td>
+            <td style="color:#8b949e">${qz}</td>
             <td>${vNF}</td>
-            <td style="color:#3a86ff;font-weight:600">${vAnt}</td>
+            <td style="color:#4493f8;font-weight:600">${vAnt}</td>
             <td>${r.numero_nf || "—"}</td>
-            <td style="font-size:12px;color:#94a3b8">${cnpj}</td>
-            <td style="font-size:12px;color:#94a3b8">${r.telefone || "—"}</td>
+            <td style="font-size:12px;color:#8b949e">${cnpj}</td>
+            <td style="font-size:12px;color:#8b949e">${r.telefone || "—"}</td>
             <td>${_admAntBadge(r.status)}</td>
         </tr>`;
     }).join("");
@@ -113,10 +113,10 @@ function _admAntBadge(status) {
         pendente:  { color: "#eab308", bg: "rgba(234,179,8,0.1)",    label: "Pendente"  },
         aprovada:  { color: "#22c55e", bg: "rgba(34,197,94,0.1)",    label: "Aprovada"  },
         rejeitada: { color: "#ef4444", bg: "rgba(239,68,68,0.1)",    label: "Rejeitada" },
-        paga:      { color: "#3a86ff", bg: "rgba(58,134,255,0.1)",   label: "Trampay ✓" },
+        paga:      { color: "#4493f8", bg: "rgba(139,148,158,0.1)",   label: "Trampay ✓" },
     };
-    const s = map[status] || { color: "#8494a9", bg: "rgba(100,116,139,0.1)", label: status };
-    return `<span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;color:${s.color};background:${s.bg}">${s.label}</span>`;
+    const s = map[status] || { color: "#8b949e", bg: "rgba(110,118,129,0.1)", label: status };
+    return `<span style="padding:3px 10px;border-radius:2px;font-size:11px;font-weight:700;white-space:nowrap;color:${s.color};background:${s.bg}">${s.label}</span>`;
 }
 
 function _admAntOnCbChange() {

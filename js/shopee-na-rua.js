@@ -27,8 +27,8 @@ function _snrEsc(t) {
 // em Chart.defaults, pra não mexer nos gráficos das outras telas.
 const SNR_FONTE = "Inter, sans-serif";
 const SNR_TOOLTIP = {
-    backgroundColor: "#1a2334", borderColor: "rgba(255,255,255,0.12)", borderWidth: 1,
-    padding: 10, cornerRadius: 6, boxPadding: 4, titleColor: "#f1f5f9", bodyColor: "#cbd5e1",
+    backgroundColor: "#21262d", borderColor: "rgba(255,255,255,0.12)", borderWidth: 1,
+    padding: 10, cornerRadius: 6, boxPadding: 4, titleColor: "#e6edf3", bodyColor: "#c9d1d9",
 };
 
 // Uma linha de legenda: quadradinho de cor, nome, contagem e %. Com `status`
@@ -362,7 +362,7 @@ function _snrAlertarConfirmado(nome) {
 // cor por categoria: é "quem tem mais", uma classificação, não identidades
 // que precisam ser diferenciáveis à vontade — por isso também corta em Top 5
 // + Outros, não tenta uma cor por entregador.
-const SNR_RAMPA_AZUL = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95"];
+const SNR_RAMPA_AZUL = ["#e6edf3", "#9ec5f4", "#4493f8", "#3987e5", "#256abf", "#184f95"];
 
 function _snrStatusGeralContagem() {
     const porStatus = new Map();
@@ -410,7 +410,7 @@ function _snrGraficarStatusGeral() {
             datasets: [{
                 data: dados.map(([, n]) => n),
                 backgroundColor: dados.map(([st]) => _snrCorStatusGeral(st)),
-                borderColor: "#0f1520",
+                borderColor: "#161b22",
                 borderWidth: 2,
             }],
         },
@@ -423,7 +423,7 @@ function _snrGraficarStatusGeral() {
                 legend: { display: false },
                 tooltip: { ...SNR_TOOLTIP, callbacks: { label: c =>
                     `${c.label}: ${c.parsed.toLocaleString("pt-BR")} (${_snrPct(total ? c.parsed / total * 100 : 0)})` } },
-                snrCenterText: { valor: total.toLocaleString("pt-BR"), rotulo: total === 1 ? "pedido" : "pedidos", cor: "#e2e8f0" },
+                snrCenterText: { valor: total.toLocaleString("pt-BR"), rotulo: total === 1 ? "pedido" : "pedidos", cor: "#e6edf3" },
             },
         },
     });
@@ -548,7 +548,7 @@ function _snrGraficarDeliveringPorEntregador() {
                 scales: {
                     x: { display: false, beginAtZero: true, grace: "12%" },
                     y: { grid: { display: false }, border: { display: false },
-                         ticks: { color: "#c3cddc", font: { size: 12 } } },
+                         ticks: { color: "#c9d1d9", font: { size: 12 } } },
                 },
             },
         });
@@ -578,7 +578,7 @@ function _snrGraficarDeliveringPorEntregador() {
             datasets: [{
                 data: fatias.map(e => e.pendentes),
                 backgroundColor: fatias.map((_, i) => SNR_RAMPA_AZUL[i]),
-                borderColor: "#0f1520",
+                borderColor: "#161b22",
                 borderWidth: 2,
             }],
         },
@@ -589,7 +589,7 @@ function _snrGraficarDeliveringPorEntregador() {
             plugins: {
                 legend: { display: false },
                 tooltip: { ...SNR_TOOLTIP, callbacks: { label: c => `${c.label}: ${c.parsed.toLocaleString("pt-BR")}` } },
-                snrCenterText: { valor: totalFatias.toLocaleString("pt-BR"), rotulo: "na rua", cor: "#e2e8f0" },
+                snrCenterText: { valor: totalFatias.toLocaleString("pt-BR"), rotulo: "na rua", cor: "#e6edf3" },
             },
         },
     });
@@ -633,9 +633,9 @@ function _snrVoltar() {
 // desempenho do dia, pedido que ainda não foi entregue é pedido que ainda
 // não rendeu, não importa se é falha ou só demora.
 const SNR_COR_ENTREGUE  = "#22c55e";
-const SNR_COR_PENDENTE  = "#3a86ff";
+const SNR_COR_PENDENTE  = "#4493f8";
 const SNR_COR_INSUCESSO = "#ef4444";
-const SNR_COR_OUTROS    = "#64748b"; // ainda nem saiu pra rua (Hub_Assigned etc.)
+const SNR_COR_OUTROS    = "#6e7681"; // ainda nem saiu pra rua (Hub_Assigned etc.)
 
 function _snrBucketStatus(status) {
     const s = String(status || "").toLowerCase();
@@ -671,7 +671,7 @@ function _snrPct(p) {
 // Verde/amarelo/vermelho por faixa — o mesmo corte de bom/ok/ruim usado pra
 // decidir a diária. Aqui é só pra colorir o número; a conta é a mesma.
 function _snrCorPerformance(p) {
-    if (p === null) return "#8494a9";
+    if (p === null) return "#8b949e";
     if (p >= 90) return SNR_COR_ENTREGUE;
     if (p >= 75) return "#eab308";
     return SNR_COR_INSUCESSO;
@@ -702,11 +702,11 @@ function _snrRegistrarPlugin() {
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.font = `700 25px ${SNR_FONTE}`;
-            ctx.fillStyle = opts.cor || "#e2e8f0";
+            ctx.fillStyle = opts.cor || "#e6edf3";
             ctx.fillText(opts.valor, cx, cy - (opts.rotulo ? 10 : 0));
             if (opts.rotulo) {
                 ctx.font = `600 10.5px ${SNR_FONTE}`;
-                ctx.fillStyle = "#7b8ba3";
+                ctx.fillStyle = "#848d97";
                 ctx.fillText(opts.rotulo, cx, cy + 12);
             }
             ctx.restore();
@@ -721,7 +721,7 @@ function _snrRegistrarPlugin() {
             const { ctx } = chart;
             ctx.save();
             ctx.font = `600 12px ${SNR_FONTE}`;
-            ctx.fillStyle = "#e2e8f0";
+            ctx.fillStyle = "#e6edf3";
             ctx.textAlign = "left";
             ctx.textBaseline = "middle";
             chart.getDatasetMeta(0).data.forEach((barra, i) => {
@@ -748,7 +748,7 @@ function _snrGraficarStatus(pedidos) {
                 datasets: [{
                     data: [st.entregue, st.pendente, st.insucesso],
                     backgroundColor: [SNR_COR_ENTREGUE, SNR_COR_PENDENTE, SNR_COR_INSUCESSO],
-                    borderColor: "#0f1520",
+                    borderColor: "#161b22",
                     borderWidth: 3,
                 }],
             },
@@ -760,7 +760,7 @@ function _snrGraficarStatus(pedidos) {
                     legend: { display: false },
                     tooltip: { ...SNR_TOOLTIP, callbacks: { label: c =>
                         `${c.label}: ${c.parsed} (${_snrPct(st.total ? c.parsed / st.total * 100 : 0)})` } },
-                    snrCenterText: { valor: String(st.total), rotulo: st.total === 1 ? "pedido" : "pedidos", cor: "#e2e8f0" },
+                    snrCenterText: { valor: String(st.total), rotulo: st.total === 1 ? "pedido" : "pedidos", cor: "#e6edf3" },
                 },
             },
         });
@@ -775,7 +775,7 @@ function _snrGraficarStatus(pedidos) {
                 datasets: [{
                     data: [st.entregue, naoEntregue],
                     backgroundColor: [SNR_COR_ENTREGUE, SNR_COR_INSUCESSO],
-                    borderColor: "#0f1520",
+                    borderColor: "#161b22",
                     borderWidth: 3,
                 }],
             },
@@ -888,5 +888,5 @@ function _snrRenderDetalhe() {
                 <td data-label="Status"><span class="snr-st" style="--c:${_snrCorStatusGeral(p.status)}">${_snrEsc(p.status || "—")}</span></td>
             </tr>`;
         }).join("")
-        : `<tr><td colspan="4" style="text-align:center;color:#8494a9;padding:20px">Nada aqui.</td></tr>`;
+        : `<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:20px">Nada aqui.</td></tr>`;
 }

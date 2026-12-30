@@ -276,7 +276,7 @@ function _fsHtmlPagamento(d) {
         : `<b>${_fsR(d.total_receber_num)}</b> previsto para <b>${data}</b>.`;
     return `<div class="painel-ocorrencias"><div class="poc-card">
         <div class="poc-header">Quando você recebe</div>
-        <div class="extr-endereco" style="margin:10px 12px 4px;color:#cbd5e1;font-size:13px">${linha}</div>
+        <div class="extr-endereco" style="margin:10px 12px 4px;color:#c9d1d9;font-size:13px">${linha}</div>
         <div class="extr-endereco" style="margin:0 12px 12px">O pagamento sai 45 dias depois do fim da quinzena (${fim}). Quem antecipa recebe antes a parte antecipada.</div>
     </div></div>`;
 }

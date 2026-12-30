@@ -65,11 +65,11 @@ function _tliRender(d, nomes, msg) {
         <datalist id="tli-entregadores">${(nomes || []).map(n => `<option value="${_tliEsc(n)}">`).join("")}</datalist>
         <div class="cft-regras">
             <div class="cft-barra" style="margin-top:0">
-                <span class="cft-pend-titulo" style="color:#e2e8f0;margin:0">Valor do cartão</span>
+                <span class="cft-pend-titulo" style="color:#e6edf3;margin:0">Valor do cartão</span>
             </div>
             <div class="cft-ajuda" style="margin-bottom:8px">Valor = média do líquido mensal do entregador nos últimos 4 meses × percentual.
                 Líquido do mês = "TOTAL A RECEBER" das duas quinzenas somadas, das planilhas de fechamento.
-                ${meses ? `Meses usados: <b style="color:#cbd5e1">${_tliEsc(meses)}</b>.` : ""}
+                ${meses ? `Meses usados: <b style="color:#c9d1d9">${_tliEsc(meses)}</b>.` : ""}
                 Mês em que o entregador não aparece não entra na média.</div>
             ${d.erro_media ? `<div class="cft-erro" style="margin-bottom:8px">${_tliEsc(d.erro_media)}</div>` : ""}
             <div class="cft-barra" style="margin:0">
@@ -82,7 +82,7 @@ function _tliRender(d, nomes, msg) {
         </div>
 
         <div class="cft-regras">
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Cartões</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">Cartões</div>
             <div class="cft-ajuda" style="margin-bottom:8px">O entregador vem da lista da planilha Dados entregadores (digite pra buscar).
                 O cartão também é usado pra conferir o relatório da Ticketlog no Criar Fechamento.</div>
             <div class="cft-tabela-wrap" style="max-height:520px;overflow-y:auto"><table class="cft-tabela">

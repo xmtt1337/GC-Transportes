@@ -272,7 +272,7 @@ function _cfHtmlPrazo(d, msg) {
     const opcoes = (d.entregadores || []).filter(e => !marcados.has(e.driver.toLowerCase()))
         .sort((a, b) => (b.fora_prazo - a.fora_prazo) || a.driver.localeCompare(b.driver, "pt-BR"));
     return `
-        <div class="cft-pend-titulo" style="color:#e2e8f0">Desconsiderar prazo nesta quinzena</div>
+        <div class="cft-pend-titulo" style="color:#e6edf3">Desconsiderar prazo nesta quinzena</div>
         <div class="cft-ajuda" style="margin-bottom:8px">O que o entregador escolhido entregou depois do prazo passa a contar como no prazo
             em todas as transportadoras (menos a Shopee, que vai pelos onholds): recebe o incentivo, não perde os 40% e não baixa a performance do dia.
             Pacote não entregue continua sem pagar. Vale só para esta quinzena e recalcula na hora.</div>
@@ -348,7 +348,7 @@ function _cfCarregarTicketlog(msg) {
         const div = d.divergencias || [];
         el.innerHTML = `
             <div class="cft-barra" style="margin-top:0">
-                <span class="cft-pend-titulo" style="color:#e2e8f0;margin:0">Descontos da quinzena — Ticketlog (combustível)</span>
+                <span class="cft-pend-titulo" style="color:#e6edf3;margin:0">Descontos da quinzena — Ticketlog (combustível)</span>
                 <span style="flex:1"></span>
                 ${ehDev ? `<button class="cft-btn" onclick="abrirTicketlogInfo()">Cartões em TicketLog › Informações</button>` : ""}
             </div>
@@ -385,7 +385,7 @@ function _cfCarregarTicketlog(msg) {
                         <td class="num cft-neg">${_cfNum(l.valor)}</td><td>${_cfEsc(l.driver || "—")}</td>
                         <td style="white-space:normal;min-width:280px">${_cfEsc(_CF_SITUACAO_TL[l.situacao] || l.situacao)}<div class="cft-ajuda">${_cfEsc(l.detalhe || "")}</div></td>
                     </tr>`).join("")}</tbody></table></div></div>` : ""}
-            <div class="cft-pend-titulo" style="color:#e2e8f0;margin-top:10px">Por entregador</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3;margin-top:10px">Por entregador</div>
             <div class="cft-tabela-wrap" style="max-height:360px;overflow-y:auto"><table class="cft-tabela">
                 <thead><tr><th>Entregador</th><th>Abastecimentos</th><th>R$ a descontar</th><th>Divergências</th></tr></thead>
                 <tbody>${(d.resumo || []).map(r => `<tr>
@@ -531,7 +531,7 @@ function _cfCarregarFixos(msg) {
         _cfFixos = d.linhas || [];
         el.innerHTML = `
             <div class="cft-barra" style="margin-top:0">
-                <span class="cft-pend-titulo" style="color:#e2e8f0;margin:0">Valores fixos por entregador — Shopee</span>
+                <span class="cft-pend-titulo" style="color:#e6edf3;margin:0">Valores fixos por entregador — Shopee</span>
             </div>
             <div class="cft-ajuda" style="margin-bottom:10px">Pra quem está aqui, todo pacote entregue vale o valor fixo, seja qual for a performance
                 (vale pra Shopee Caçador e Videira). O entregador é o nome convertido — o "Driver" da tela.</div>
@@ -652,7 +652,7 @@ function _cfCarregarIgnorar(msg) {
         if (d.error) { el.innerHTML = `<div class="cft-erro">${_cfEsc(d.error)}</div>`; return; }
         _cfIgnorar = d.codigos || [];
         el.innerHTML = `
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Desconsiderar onholds</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">Desconsiderar onholds</div>
             <div class="cft-ajuda" style="margin-bottom:8px">Cole os códigos BR (um por linha, ou do jeito que vierem — pega tudo que começa com "BR")
                 ou anexe uma planilha com eles. Os onholds desses pedidos não contam na performance deste fechamento.</div>
             <textarea id="cf-ignorar-texto" class="cft-input" rows="3" placeholder="BR2612345678901&#10;BR2698765432109"></textarea>
@@ -833,7 +833,7 @@ function _cfCarregarPedidosIgnorar(msg) {
         _cfPedIgn = d.codigos || [];
         const n = _cfPedIgn.length;
         el.innerHTML = `
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Desconsiderar pedidos</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">Desconsiderar pedidos</div>
             <div class="cft-ajuda" style="margin-bottom:8px">Cole os códigos dos pedidos (um por linha, ou do jeito que vierem) ou anexe uma planilha com eles.
                 O pedido sai da performance do dia: não conta como falha nem como sucesso. Se foi entregue, é pago pela performance do dia da entrega.
                 Vale pros polos da regra de performance.</div>
@@ -969,7 +969,7 @@ function _cfCarregarDesconsiderados() {
         _cfDesc = { linhas: d.linhas || [], resumo: d.resumo || [] };
         const n = (x) => Number(x || 0).toLocaleString("pt-BR");
         el.innerHTML = `
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Desconsiderados nesta quinzena</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">Desconsiderados nesta quinzena</div>
             <div class="cft-ajuda" style="margin-bottom:8px">Tudo que não conta na performance, com o motivo. Onhold e pedido desconsiderados não derrubam o dia;
                 entregador com o prazo desconsiderado tem o atrasado contado como no prazo.</div>
             ${_cfDesc.linhas.length ? `
@@ -1099,14 +1099,14 @@ function _cfCarregarPerformance() {
         const oc = tt.onholds_office_closed_fds || 0;
         el.innerHTML = `
             <div class="cft-barra" style="justify-content:space-between">
-                <span class="cft-pend-titulo" style="color:#e2e8f0;margin:0">Performance por entregador e dia</span>
+                <span class="cft-pend-titulo" style="color:#e6edf3;margin:0">Performance por entregador e dia</span>
                 <div class="adm-search-input-area" style="max-width:260px">
                     <input type="text" id="cf-perf-busca" placeholder="Entregador..." oninput="_cfRenderPerformance()">
                 </div>
             </div>
             <div class="cft-barra" style="margin:0 0 8px;flex-wrap:wrap;gap:14px">
                 <span class="cft-rotulo">Vale pros pacotes dos polos:</span>
-                ${(d.polos_disponiveis || []).concat((d.polos_regra || []).filter(p => !(d.polos_disponiveis || []).includes(p))).map(p => `<label class="cft-ajuda" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#cbd5e1">
+                ${(d.polos_disponiveis || []).concat((d.polos_regra || []).filter(p => !(d.polos_disponiveis || []).includes(p))).map(p => `<label class="cft-ajuda" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#c9d1d9">
                     <input type="checkbox" class="cf-perf-polo" value="${_cfEsc(p)}"${(d.polos_regra || []).includes(p) ? " checked" : ""}> ${_cfEsc(p)}</label>`).join("")}
                 <button class="cft-btn" onclick="_cfSalvarPolosPerf(this)">Salvar polos</button>
             </div>
@@ -1115,7 +1115,7 @@ function _cfCarregarPerformance() {
                 (Shopee entregues + outras entregues no prazo naquele dia) ÷ (isso + onholds + outras com prazo vencendo no dia atrasadas ou não entregues).
                 Loggi, que não tem prazo, conta como no prazo no dia da entrega.
                 Todo pacote do entregador vale o R$/pacote do dia em que contou (entregue: dia da entrega; atrasado ou não entregue: dia do prazo) — não entregue vale 0.
-                Onhold que não conta: só Office closed no sábado ou domingo${oc ? ` (<b style="color:#cbd5e1">${oc.toLocaleString("pt-BR")} nesta quinzena</b>)` : ""}, além dos códigos em "Desconsiderar onholds"
+                Onhold que não conta: só Office closed no sábado ou domingo${oc ? ` (<b style="color:#c9d1d9">${oc.toLocaleString("pt-BR")} nesta quinzena</b>)` : ""}, além dos códigos em "Desconsiderar onholds"
                 e dos pedidos com Pacote faltante ou devolução "Fora de rota" registrados pelo entregador ou com Item avariado registrado na base.
                 Entregador em "Valores fixos" ganha o valor dele, seja qual for a performance.
                 Clique na linha (▸) pra ver quais foram os onholds e os atrasados do dia.
@@ -1308,7 +1308,7 @@ async function _cfAbrirCidadeCerta(i) {
     ov.innerHTML = `
         <div class="cft-modal">
             <div class="cft-modal-titulo">Qual é a cidade certa?</div>
-            <div class="cft-ajuda" style="margin-bottom:12px">No relatório aparece <b style="color:#e2e8f0">${_cfEsc(item.nome)}</b>
+            <div class="cft-ajuda" style="margin-bottom:12px">No relatório aparece <b style="color:#e6edf3">${_cfEsc(item.nome)}</b>
                 — ${item.qtd.toLocaleString("pt-BR")} pacote${item.qtd !== 1 ? "s" : ""} sem preço.</div>
             <div style="display:flex;justify-content:space-between;align-items:baseline">
                 <label class="cft-rotulo" for="cf-conv-input">Cidade da planilha de precificação</label>
@@ -1427,7 +1427,7 @@ function _cfRenderConvCidades(msg) {
     const lista = _cfConvCidades.filter(l => _cfBateConvCidade(l, busca));
     el.innerHTML = `
         <div class="cft-barra" style="margin-top:0">
-            <span class="cft-pend-titulo" style="color:#e2e8f0;margin:0">Conversão de cidades — Loggi</span>
+            <span class="cft-pend-titulo" style="color:#e6edf3;margin:0">Conversão de cidades — Loggi</span>
             <span class="cft-ajuda">por enquanto só vale pra Loggi</span>
         </div>
         <div class="cft-ajuda" style="margin-bottom:10px">Cidade escrita errada no relatório → cidade certa (como está na planilha de precificação).
@@ -1594,7 +1594,7 @@ function _cfAbrirConversao(i) {
     ov.innerHTML = `
         <div class="cft-modal">
             <div class="cft-modal-titulo">Quem é o entregador?</div>
-            <div class="cft-ajuda" style="margin-bottom:12px">No relatório aparece <b style="color:#e2e8f0">${_cfEsc(item.nome)}</b>
+            <div class="cft-ajuda" style="margin-bottom:12px">No relatório aparece <b style="color:#e6edf3">${_cfEsc(item.nome)}</b>
                 — ${item.qtd.toLocaleString("pt-BR")} pacote${item.qtd !== 1 ? "s" : ""}.</div>
             <div class="cft-cidades" id="cf-conv-cidades-rel"></div>
             <div style="display:flex;justify-content:space-between;align-items:baseline">
@@ -1671,7 +1671,7 @@ function _cfBuscarEntregador(q) {
     const aviso = _cfEntregadores.aviso ? `<div class="cft-erro" style="font-size:12px;padding:4px 2px">${_cfEsc(_cfEntregadores.aviso)}</div>` : "";
     // Usuário principal (pessoa): o nome dela e, fosco, o entregador; clicar escolhe o entregador.
     const item = (s) => `<button class="cft-sugestao" data-nome="${_cfEsc(s.nome)}" onclick="_cfEscolherEntregador(this.dataset.nome)"${s.principal ? ` title="Usuário principal — atribui para ${_cfEsc(s.nome)}"` : ""}>${_cfEsc(s.rotulo)}${s.principal
-        ? ` <span style="color:#64748b">→ ${_cfEsc(s.nome)}</span>` : ""}</button>`;
+        ? ` <span style="color:#6e7681">→ ${_cfEsc(s.nome)}</span>` : ""}</button>`;
     el.innerHTML = aviso + (lista.length
         ? lista.slice(0, 200).map(item).join("")
           + (lista.length > 200 ? `<div class="cft-ajuda" style="padding:6px 2px">+${lista.length - 200} — digite mais pra filtrar.</div>` : "")
@@ -1708,7 +1708,7 @@ function _cfAbrirNovoEntregador() {
         <label class="cft-rotulo" for="cf-novo-nome">Novo entregador</label>
         <input id="cf-novo-nome" class="cft-input" autocomplete="off" placeholder="Nome Sobrenome - Cidade" value="${_cfEsc(digitado)}"
             onkeydown="if(event.key==='Enter')_cfCadastrarEntregador()">
-        <div class="cft-ajuda" style="margin-top:6px">Modelo: <b style="color:#cbd5e1">Nome Sobrenome - Cidade</b>. Entra em Cadastros › Dados entregadores e já aparece em todas as listas.</div>
+        <div class="cft-ajuda" style="margin-top:6px">Modelo: <b style="color:#c9d1d9">Nome Sobrenome - Cidade</b>. Entra em Cadastros › Dados entregadores e já aparece em todas as listas.</div>
         <div class="cft-barra" style="margin:8px 0 0">
             <button class="cft-btn" id="cf-novo-btn" onclick="_cfCadastrarEntregador()">Cadastrar</button>
             <span class="cft-ajuda" id="cf-novo-status"></span>
@@ -1849,18 +1849,18 @@ function _cfRenderPubAlguns() {
     const todos = [...new Set(_cfPubInfo.entregadores.concat(_cfPubInfo.selecionados))].sort((a, b) => a.localeCompare(b, "pt-BR"));
     el.innerHTML = `
         <div class="cft-barra" style="margin-top:0;justify-content:space-between">
-            <span class="cft-pend-titulo" style="color:#e2e8f0;margin:0">Publicar só para alguns entregadores</span>
+            <span class="cft-pend-titulo" style="color:#e6edf3;margin:0">Publicar só para alguns entregadores</span>
             <span class="cft-ajuda" id="cf-pub-alguns-n"></span>
         </div>
         <div class="cft-ajuda" style="margin-bottom:8px">Só os marcados veem este fechamento no Meus Fechamentos; os outros continuam vendo a planilha.
             Bom pra testar antes de publicar para todos.</div>
         <div class="cft-barra" style="margin:0 0 8px;flex-wrap:wrap">
             <div class="adm-search-input-area" style="max-width:280px;margin:0"><input type="text" id="cf-pub-busca" placeholder="Buscar entregador..." oninput="_cfFiltrarPubAlguns()"></div>
-            <a href="#" class="cft-ordem" style="color:#60a5fa" onclick="event.preventDefault();_cfMarcarPubAlguns(true)">marcar os visíveis</a>
-            <a href="#" class="cft-ordem" style="color:#60a5fa" onclick="event.preventDefault();_cfMarcarPubAlguns(false)">desmarcar todos</a>
+            <a href="#" class="cft-ordem" style="color:#4493f8" onclick="event.preventDefault();_cfMarcarPubAlguns(true)">marcar os visíveis</a>
+            <a href="#" class="cft-ordem" style="color:#4493f8" onclick="event.preventDefault();_cfMarcarPubAlguns(false)">desmarcar todos</a>
         </div>
         <div class="cf-pub-lista" style="max-height:320px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px">
-            ${todos.map(n => `<label class="cft-ajuda cf-pub-item" data-n="${_cfEsc(_cfChave(n))}" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#cbd5e1">
+            ${todos.map(n => `<label class="cft-ajuda cf-pub-item" data-n="${_cfEsc(_cfChave(n))}" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#c9d1d9">
                 <input type="checkbox" class="cf-pub-cb" value="${_cfEsc(n)}"${marcados.has(n) ? " checked" : ""} onchange="_cfContarPubAlguns()"> ${_cfEsc(n)}</label>`).join("")
                 || `<span class="cft-ajuda">Nenhum entregador nesta quinzena ainda.</span>`}
         </div>
@@ -1932,7 +1932,7 @@ function _cfHtmlTabelaBase() {
                 <button class="cft-btn" id="cf-limpar-filtros" style="display:none" onclick="_cfLimparFiltrosColuna()">Limpar filtros de coluna</button>
             </div>
             <div class="adm-search-input-area" style="max-width:300px">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#7b98b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8b949e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" id="cf-busca" placeholder="Código, usuário, driver ou cidade..." value="${_cfEsc(_cfBusca)}" oninput="_cfBuscar(this.value)">
             </div>
         </div>
@@ -2441,7 +2441,7 @@ async function _cfEnviarArquivo(file, key) {
         if (key !== _cfTranspAtual) return;
         const ign = d.ignorados || [];
         const totalIgn = ign.reduce((s, x) => s + x.qtd, 0);
-        status.innerHTML = `<div class="cft-ajuda" style="font-size:13px;color:#cbd5e1">${d.resumo.total.toLocaleString("pt-BR")} pacotes tratados e gravados.</div>`
+        status.innerHTML = `<div class="cft-ajuda" style="font-size:13px;color:#c9d1d9">${d.resumo.total.toLocaleString("pt-BR")} pacotes tratados e gravados.</div>`
             + (totalIgn ? `<div class="cft-ajuda" style="margin-top:4px">${totalIgn.toLocaleString("pt-BR")} linha${totalIgn !== 1 ? "s" : ""} fora do fechamento por
                 ${_cfEsc(d.motivo_ignorados || 'Status diferente de "Entregue"')}:
                 ${ign.map(x => `${_cfEsc(x.status)} ${x.qtd.toLocaleString("pt-BR")}`).join(" · ")}</div>` : "");
@@ -2497,7 +2497,7 @@ function _cfRenderMapeamento(msg) {
     el.innerHTML = `
         <div class="cft-regras" style="margin:8px 0 0">
             ${m.aviso ? `<div class="cft-erro" style="margin-bottom:8px">${_cfEsc(m.aviso)}</div>` : ""}
-            <div class="cft-pend-titulo" style="color:#e2e8f0">Qual coluna do arquivo é cada campo — ${_cfEsc(label)}</div>
+            <div class="cft-pend-titulo" style="color:#e6edf3">Qual coluna do arquivo é cada campo — ${_cfEsc(label)}</div>
             <div class="cft-ajuda" style="margin-bottom:10px">Escolha na lista as colunas do seu arquivo. Fica salvo pros próximos relatórios da ${_cfEsc(label)}.</div>
             <div class="cft-tabela-wrap"><table class="cft-tabela cft-regras-tabela cft-col-tabela">
                 <thead><tr><th>Campo</th><th>Coluna no arquivo</th></tr></thead>

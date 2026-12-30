@@ -105,7 +105,7 @@ function _tvHtml(d, msg) {
                     <input class="cft-input" id="tv-valor" inputmode="decimal" style="width:110px;margin:0" value="${String(d.regra.valor).replace(".", ",")}"></label>
             </div>
             <div class="cft-rotulo" style="margin-top:10px">Cidades dela</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px">${todasCidades.map(c => `<label class="cft-ajuda" style="display:flex;gap:6px;align-items:center;cursor:pointer;color:#cbd5e1">
+            <div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px">${todasCidades.map(c => `<label class="cft-ajuda" style="display:flex;gap:6px;align-items:center;cursor:pointer;color:#c9d1d9">
                 <input type="checkbox" class="tv-cidade" value="${_tvEsc(c)}"${marcadas.has(_tvChave(c)) ? " checked" : ""}> ${_tvEsc(c)}</label>`).join("")}</div>
             <button class="cft-btn" onclick="_tvSalvarRegra(this)">Salvar regra</button>
             <span class="cft-ajuda" id="tv-status" style="margin-left:8px">${msg || ""}</span>

@@ -53,7 +53,7 @@ function _shlMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.erro;
-    el.style.cssText = `display:block;margin-bottom:16px;padding:11px 15px;border-radius:10px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;margin-bottom:16px;padding:11px 15px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -175,12 +175,12 @@ function _shlRenderPrevia() {
     // Um cartão por arquivo, com o que dá pra remover antes de enviar: quem junta cinco
     // planilhas precisa poder tirar a errada sem recomeçar a seleção inteira.
     document.getElementById("shl-arquivos").innerHTML = _shlArquivos.map((a, i) => `
-        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:10px;background:rgba(255,255,255,0.02);margin-bottom:8px">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#3a86ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <span style="flex:1;min-width:0;font-size:13px;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_shlEsc(a.nome)}</span>
-            <span style="font-size:12.5px;color:#8494a9;font-variant-numeric:tabular-nums;flex:none">${a.linhas.length} linha${a.linhas.length !== 1 ? "s" : ""}</span>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:2px;background:rgba(255,255,255,0.02);margin-bottom:8px">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#4493f8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span style="flex:1;min-width:0;font-size:13px;color:#e6edf3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_shlEsc(a.nome)}</span>
+            <span style="font-size:12.5px;color:#8b949e;font-variant-numeric:tabular-nums;flex:none">${a.linhas.length} linha${a.linhas.length !== 1 ? "s" : ""}</span>
             <button type="button" onclick="_shlRemoverArquivo(${i})" title="Tirar este arquivo"
-                    style="flex:none;border:none;background:none;color:#8494a9;cursor:pointer;font-size:17px;line-height:1;padding:2px 4px;font-family:inherit">&times;</button>
+                    style="flex:none;border:none;background:none;color:#8b949e;cursor:pointer;font-size:17px;line-height:1;padding:2px 4px;font-family:inherit">&times;</button>
         </div>`).join("");
 
     // Mostra as 20 primeiras do conjunto: a prévia é pra conferir se as colunas casaram,
@@ -189,10 +189,10 @@ function _shlRenderPrevia() {
     const amostra = todas.slice(0, 20);
     document.getElementById("shl-previa-tbody").innerHTML = amostra.map(l => `
         <tr>${SHL_COLUNAS.map(c =>
-            `<td data-label="${c.label}">${_shlEsc(l[c.id]) || '<span style="color:#717f95">—</span>'}</td>`).join("")}
-           <td data-label="Arquivo" style="color:#8494a9;font-size:12px">${_shlEsc(l._arq)}</td></tr>
+            `<td data-label="${c.label}">${_shlEsc(l[c.id]) || '<span style="color:#7d8590">—</span>'}</td>`).join("")}
+           <td data-label="Arquivo" style="color:#8b949e;font-size:12px">${_shlEsc(l._arq)}</td></tr>
     `).join("") + (n > amostra.length
-        ? `<tr><td colspan="${SHL_COLUNAS.length + 1}" style="text-align:center;color:#8494a9;padding:14px">
+        ? `<tr><td colspan="${SHL_COLUNAS.length + 1}" style="text-align:center;color:#8b949e;padding:14px">
              + ${n - amostra.length} linha${n - amostra.length !== 1 ? "s" : ""} que não cabem na prévia</td></tr>`
         : "");
 
@@ -408,9 +408,9 @@ function _shlCarregarHistorico() {
                 const envios = resumo ? resumo.envios : lista.length;
                 return `
                 <tr class="shl-dia-linha">
-                    <td colspan="5" style="background:rgba(58,134,255,0.07);border-top:1px solid rgba(58,134,255,0.18);padding:9px 12px">
-                        <span style="font-weight:700;color:#93c5fd;font-size:13px">${_shlDiaTexto(dia, hoje)}</span>
-                        <span style="color:#8494a9;font-size:12.5px;margin-left:8px">
+                    <td colspan="5" style="background:rgba(139,148,158,0.07);border-top:1px solid rgba(139,148,158,0.18);padding:9px 12px">
+                        <span style="font-weight:700;color:#4493f8;font-size:13px">${_shlDiaTexto(dia, hoje)}</span>
+                        <span style="color:#8b949e;font-size:12.5px;margin-left:8px">
                             ${envios} arquivo${envios !== 1 ? "s" : ""} · ${linhasDia.toLocaleString("pt-BR")} linha${linhasDia !== 1 ? "s" : ""}
                         </span>
                         ${_shlEhDia(dia) ? `<button class="shl-baixar" style="float:right" title="Baixar todos os pedidos deste dia"
@@ -421,7 +421,7 @@ function _shlCarregarHistorico() {
                     <td data-label="Arquivo">${_shlEsc(i.arquivo) || "—"}</td>
                     <td data-label="Linhas" style="font-variant-numeric:tabular-nums">${i.linhas}</td>
                     <td data-label="Enviado por">${_shlEsc(i.importado_por) || "—"}</td>
-                    <td data-label="Quando" style="color:#8494a9">${_shlDataHora(i.importado_em)}</td>
+                    <td data-label="Quando" style="color:#8b949e">${_shlDataHora(i.importado_em)}</td>
                     <td data-label="" style="text-align:right;white-space:nowrap">
                         <button class="shl-baixar" title="Baixar os pedidos deste envio"
                                 onclick="_shlExportarEnvio(this,${imps.indexOf(i)})">Baixar</button>

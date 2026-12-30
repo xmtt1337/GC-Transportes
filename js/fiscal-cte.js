@@ -6,7 +6,7 @@
 // a tela aprovaria um CT-e que a SEFAZ recusa.
 
 const _CTE_ESTADOS = {
-    RASCUNHO:            { rotulo: "Rascunho",        cor: "#8fa8c8" },
+    RASCUNHO:            { rotulo: "Rascunho",        cor: "#9198a1" },
     VALIDANDO:           { rotulo: "Validando",       cor: "#e8a33d" },
     PRONTO_PARA_EMISSAO: { rotulo: "Pronto",          cor: "#2ecc71" },
     ERRO_VALIDACAO:      { rotulo: "Com pendências",  cor: "#e74c3c" },
@@ -15,7 +15,7 @@ const _CTE_ESTADOS = {
     AUTORIZADO:          { rotulo: "Autorizado",      cor: "#2ecc71" },
     REJEITADO:           { rotulo: "Rejeitado",       cor: "#e74c3c" },
     DENEGADO:            { rotulo: "Denegado",        cor: "#e74c3c" },
-    CANCELADO:           { rotulo: "Cancelado",       cor: "#7a8aa0" },
+    CANCELADO:           { rotulo: "Cancelado",       cor: "#7d8590" },
     ERRO_COMUNICACAO:    { rotulo: "Erro de conexão", cor: "#e74c3c" },
 };
 
@@ -64,7 +64,7 @@ const _esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function _badgeStatus(st) {
-    const e = _CTE_ESTADOS[st] || { rotulo: st, cor: "#7a8aa0" };
+    const e = _CTE_ESTADOS[st] || { rotulo: st, cor: "#7d8590" };
     return `<span class="badge-status" style="background:${e.cor}">${e.rotulo}</span>`;
 }
 
@@ -1302,7 +1302,7 @@ Nada é enviado à SEFAZ — só monta o ` +
         <div class="aviso-info">
             <strong>${interrompido ? "Interrompido" : feitos >= ids.length ? "Concluído" : "Processando"} —
                 ${feitos} de ${ids.length} (${pct}%)</strong>
-            <div style="background:#1e2a3d;border-radius:6px;height:10px;margin:10px 0;overflow:hidden">
+            <div style="background:#21262d;border-radius:2px;height:10px;margin:10px 0;overflow:hidden">
                 <div style="background:${interrompido ? "#e8a33d" : "#3b82f6"};height:100%;width:${pct}%"></div>
             </div>
             <p>${acumulado.ok} ${emitindo ? "autorizados" : "prontos"} ·
@@ -1626,7 +1626,7 @@ function _cancPintarProgressoFila(p) {
     <div class="${emAndamento ? "aviso-info" : "aviso-sucesso"}">
         <strong>${emAndamento ? "Cancelando no servidor" : p.lote.situacao} —
             ${p.feitos.toLocaleString("pt-BR")} de ${p.total.toLocaleString("pt-BR")} (${pct}%)</strong>
-        <div style="background:#1e2a3d;border-radius:6px;height:10px;margin:10px 0;overflow:hidden">
+        <div style="background:#21262d;border-radius:2px;height:10px;margin:10px 0;overflow:hidden">
             <div style="background:#3b82f6;height:100%;width:${pct}%;transition:width .3s"></div>
         </div>
         <p>

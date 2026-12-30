@@ -35,7 +35,7 @@ function _pfMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cor = tipo === "erro" ? "#ef4444" : "#22c55e";
     const bg  = tipo === "erro" ? "rgba(239,68,68,0.08)" : "rgba(34,197,94,0.08)";
-    el.style.cssText = `display:block;padding:10px 14px;border-radius:9px;background:${bg};border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;padding:10px 14px;border-radius:2px;background:${bg};border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -175,12 +175,12 @@ function _pfAtualizarBadgeFila() {
         if (!itens.length) { card.style.display = "none"; card.innerHTML = ""; return; }
         card.style.display = "";
         card.innerHTML = `
-            <div style="max-width:560px;margin:0 auto 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-radius:12px;background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.3)">
+            <div style="max-width:560px;margin:0 auto 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-radius:2px;background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.3)">
                 <div style="flex:1;min-width:170px">
                     <div style="font-size:13px;font-weight:700;color:#eab308">${itens.length} pacote${itens.length > 1 ? "s" : ""} aguardando envio</div>
-                    <div style="font-size:12px;color:#94a3b8">Ser${itens.length > 1 ? "ão enviados" : "á enviado"} automaticamente quando a internet voltar.</div>
+                    <div style="font-size:12px;color:#8b949e">Ser${itens.length > 1 ? "ão enviados" : "á enviado"} automaticamente quando a internet voltar.</div>
                 </div>
-                <button onclick="_pfFilaTentarAgora()" style="padding:9px 16px;border-radius:9px;border:1px solid rgba(234,179,8,0.4);background:rgba(234,179,8,0.12);color:#eab308;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">Enviar agora</button>
+                <button onclick="_pfFilaTentarAgora()" style="padding:9px 16px;border-radius:2px;border:1px solid rgba(234,179,8,0.4);background:rgba(234,179,8,0.12);color:#eab308;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">Enviar agora</button>
             </div>`;
     }).catch(() => {});
 }

@@ -66,7 +66,7 @@ function _etfCarregar() {
                 // colar de volta pra quem for corrigir — sem isso é só "deu erro".
                 let msg = _etfEsc(d.error) || "Erro ao consultar a planilha.";
                 if (d.amostra_planilha) {
-                    msg += `<br><br><span style="font-size:11.5px;color:#8494a9">Primeiras linhas que a planilha trouxe:<br>` +
+                    msg += `<br><br><span style="font-size:11.5px;color:#8b949e">Primeiras linhas que a planilha trouxe:<br>` +
                         d.amostra_planilha.map(l => _etfEsc(JSON.stringify(l))).join("<br>") + `</span>`;
                 }
                 skFim(empty, msg);
@@ -84,7 +84,7 @@ function _etfCarregar() {
                 let telCel;
                 if (l.telefone) telCel = _etfEsc(_etfFormatarNumero(l.telefone));
                 else if (l.telefone_invalido) telCel = `<span style="color:#eab308" title="A planilha tem algo nessa linha, mas não parece um telefone válido">${_etfEsc(l.telefone_bruto)} ⚠</span>`;
-                else telCel = '<span style="color:#66829c">não encontrado na planilha</span>';
+                else telCel = '<span style="color:#7d8590">não encontrado na planilha</span>';
                 return `
                 <tr>
                     <td data-label="Entregador">${_etfEsc(l.nome_sistema)}</td>

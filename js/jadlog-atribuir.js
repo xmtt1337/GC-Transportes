@@ -38,7 +38,7 @@ function abrirJadlogAtribuir(event) {
             <div class="cft-rotulo" style="margin-bottom:6px">Entregador</div>
             <div id="jat-escolhido" style="margin-bottom:8px"></div>
             <div class="adm-search-input-area" style="max-width:420px;margin:0">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#7b98b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8b949e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" id="jat-busca" placeholder="Pesquisar entregador..." autocomplete="off" oninput="_jatBuscar()">
             </div>
             <div id="jat-sugestoes" style="display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px"></div>
@@ -125,7 +125,7 @@ function _jatHtmlLista(d) {
     const grupos = _jatGrupos(d.atribuicoes);
     if (!grupos.length) return `<div class="cft-ajuda" style="padding:8px 0">Nenhum pacote Jadlog atribuído neste dia.</div>`;
     return grupos.map(g => `<div class="cft-regras" style="margin:0 0 10px">
-        <div class="cft-barra" style="margin:0 0 6px"><b style="color:#e2e8f0">${_jatEsc(g.entregador)}</b>
+        <div class="cft-barra" style="margin:0 0 6px"><b style="color:#e6edf3">${_jatEsc(g.entregador)}</b>
             <span class="cft-ajuda">${g.itens.length} pacote(s)</span>
             <span style="flex:1"></span>
             <button type="button" class="cft-link" data-e="${_jatEsc(g.entregador)}" onclick="_jatEscolher(this.dataset.e)">Bipar pra ele</button></div>
@@ -138,7 +138,7 @@ function _jatDesenhar() {
     document.getElementById("jat-lista").innerHTML = _jatHtmlLista(_jatDados);
     document.getElementById("jat-total").innerText = `${Number(_jatDados.total || 0).toLocaleString("pt-BR")} pacote(s) atribuídos no dia`;
     document.getElementById("jat-escolhido").innerHTML = _jatEntregador
-        ? `<span class="cft-sim">Bipando para:</span> <b style="color:#e2e8f0">${_jatEsc(_jatEntregador)}</b>`
+        ? `<span class="cft-sim">Bipando para:</span> <b style="color:#e6edf3">${_jatEsc(_jatEntregador)}</b>`
         : `<span class="cft-ajuda">Nenhum entregador escolhido.</span>`;
     _jatBuscar();
 }

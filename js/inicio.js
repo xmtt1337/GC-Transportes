@@ -20,7 +20,7 @@ const _INI_CORES = {
     shopee: "#F97316", loggi: "#12A5E8", anjun: "#22C55E", imile: "#9333EA", jt: "#EF4444",
     totalexpress: "#EAB308", jadlog: "#E11D48",
 };
-const _INI_COR_OUTRA = "#64748B";
+const _INI_COR_OUTRA = "#6E7681";
 
 function _iniEsc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

@@ -66,7 +66,7 @@ function _htmlPerfil(r) {
     <div class="cabecalho-tela">
         <h2>Perfil de operação</h2>
         ${_perfilAtual ? `<span class="badge-status" style="background:#2ecc71">Configurado</span>`
-                       : `<span class="badge-status" style="background:#8fa8c8">Não configurado</span>`}
+                       : `<span class="badge-status" style="background:#9198a1">Não configurado</span>`}
     </div>
 
     <div class="aviso-info">

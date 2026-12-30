@@ -353,7 +353,7 @@ function _scaMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.ok;
-    el.style.cssText = `display:block;padding:11px 15px;border-radius:10px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13.5px`;
+    el.style.cssText = `display:block;padding:11px 15px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13.5px`;
     el.innerHTML = msg;
     // Com a câmera em tela cheia esta mensagem fica atrás do overlay. Espelhar aqui pega
     // todos os casos de uma vez, em vez de lembrar de avisar o scanner em cada ramo do bipe.
@@ -415,14 +415,14 @@ function _scaBipar(codigoLido) {
         // Bipe repetido não é mais um "já foi bipado" seco: o servidor reavaliou o pacote e
         // mandou a situação de agora. O aviso vai junto pra pessoa não achar que somou mais
         // um ao total — mas quem manda no apito é o problema, não a repetição.
-        const rep = d.repetido ? ` <span style="color:#8494a9">(bipado de novo)</span>` : "";
+        const rep = d.repetido ? ` <span style="color:#8b949e">(bipado de novo)</span>` : "";
         // O pacote não tinha entrada no hub e a conferência acabou de criar. Precisa
         // aparecer: é uma bipagem que o sistema fez em nome da pessoa, e daqui ela sai pro
         // colador digitar na plataforma da Shopee.
         // Em pacote desconhecido o próprio detalhe já diz que foi pro Recebimento; repetir
         // aqui só empurraria a instrução ("confira o pacote") pra fora da vista.
         const receb = d.recebimento_criado && !d.desconhecido
-            ? ` <span style="color:#3a86ff">Entrada no hub registrada agora — não tinha bipe de recebimento.</span>`
+            ? ` <span style="color:#4493f8">Entrada no hub registrada agora — não tinha bipe de recebimento.</span>`
             : "";
         // Só o resultado do grupo decide o apito: status "não recebido no hub" que não seja
         // retorno confere normal (ver _scaTomDoBipe). Pacote em retorno é recusado pelo
@@ -544,15 +544,15 @@ function _scaRenderizar() {
         ].filter(Boolean).join(" · ");
         return `
         <tr${b.resultado === "divergente" ? ' style="background:rgba(239,68,68,0.06)"' : ""}>
-            <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e2e8f0">${_scaEsc(b.codigo)}
-                ${apoio ? `<div style="font-size:11px;color:#8494a9;font-family:'Inter',sans-serif;font-weight:400">${apoio}</div>` : ""}</td>
+            <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e6edf3">${_scaEsc(b.codigo)}
+                ${apoio ? `<div style="font-size:11px;color:#8b949e;font-family:'Inter',sans-serif;font-weight:400">${apoio}</div>` : ""}</td>
             <td data-label="Resultado"><span style="color:${info.cor};font-weight:700">${info.rotulo}</span></td>
-            <td data-label="Esperado" style="color:#8494a9">${_scaEsc(_scaRotuloAlvo(b.esperado)) || "—"}</td>
-            <td data-label="Encontrado" style="color:${b.resultado === "divergente" ? "#ef4444" : "#8494a9"};font-weight:${b.resultado === "divergente" ? 700 : 400}">${_scaEsc(_scaRotuloGrupo(b.encontrado)) || "—"}</td>
-            <td data-label="Hora" style="color:#8494a9">${_scaEsc(b.data_hora_brasilia) || "—"}</td>
+            <td data-label="Esperado" style="color:#8b949e">${_scaEsc(_scaRotuloAlvo(b.esperado)) || "—"}</td>
+            <td data-label="Encontrado" style="color:${b.resultado === "divergente" ? "#ef4444" : "#8b949e"};font-weight:${b.resultado === "divergente" ? 700 : 400}">${_scaEsc(_scaRotuloGrupo(b.encontrado)) || "—"}</td>
+            <td data-label="Hora" style="color:#8b949e">${_scaEsc(b.data_hora_brasilia) || "—"}</td>
         </tr>`;
     }).join("")
-        : `<tr><td colspan="5" style="text-align:center;color:#8494a9;padding:26px 10px">${
+        : `<tr><td colspan="5" style="text-align:center;color:#8b949e;padding:26px 10px">${
             total ? "Nada nesse filtro." : "Nenhum pacote bipado ainda."}</td></tr>`;
 }
 
@@ -703,14 +703,14 @@ function _scaRenderVisao(tipo) {
         const nomeEsc = String(g.grupo || "").replace(/'/g, "\\'");
         return `
         <tr>
-            <td data-label="${tipo === "cidade" ? "Cidade" : "Cluster"}" style="font-weight:700;color:#e2e8f0">${_scaEsc(_scaRotuloGrupo(g.grupo))}</td>
+            <td data-label="${tipo === "cidade" ? "Cidade" : "Cluster"}" style="font-weight:700;color:#e6edf3">${_scaEsc(_scaRotuloGrupo(g.grupo))}</td>
             <td data-label="Conclusão" style="min-width:150px">
-                <div class="slh-pct" style="color:${cor}">${_scaPctTexto(pct)}${falta ? ` <span style="font-size:11px;font-weight:600;color:#8494a9">falta ${_scaPctTexto(pctFalta)}</span>` : ""}</div>
+                <div class="slh-pct" style="color:${cor}">${_scaPctTexto(pct)}${falta ? ` <span style="font-size:11px;font-weight:600;color:#8b949e">falta ${_scaPctTexto(pctFalta)}</span>` : ""}</div>
                 <div class="slh-barra"><div class="slh-barra-fill" style="width:${g.conferidos && frac < 1 ? 1 : Math.min(100, frac)}%;background:${cor}"></div></div>
             </td>
             <td data-label="Total" style="font-variant-numeric:tabular-nums">${g.total}</td>
             <td data-label="Conferidos" style="font-variant-numeric:tabular-nums;color:#22c55e">${g.conferidos}</td>
-            <td data-label="Faltam" style="font-variant-numeric:tabular-nums;color:${falta ? "#eab308" : "#8494a9"};font-weight:${falta ? 700 : 400}">${falta}</td>
+            <td data-label="Faltam" style="font-variant-numeric:tabular-nums;color:${falta ? "#eab308" : "#8b949e"};font-weight:${falta ? 700 : 400}">${falta}</td>
             ${tipo === "cluster" ? `<td data-label="Entregador">${_scaCelulaEntregador(g.grupo, nomeEsc)}</td>` : ""}
             <td>${_scaVisaoRetrato ? "" : `<button class="adm-usr-action senha" onclick="_scaComecarDaVisao('${nomeEsc}', this)">Conferir</button>`}</td>
         </tr>`;
@@ -743,15 +743,15 @@ function _scaChave(v) {
 
 function _scaCelulaEntregador(grupo, nomeEsc) {
     // O Interceptados não é rota de ninguém: não tem "+ atribuir".
-    if (_scaEhInterceptados(grupo)) return `<span style="font-size:12px;color:#5c6b80">—</span>`;
+    if (_scaEhInterceptados(grupo)) return `<span style="font-size:12px;color:#6e7681">—</span>`;
     const lista = _scaEntDoCluster(grupo);
     // Um nome por linha: com dois no mesmo cluster, cortar com reticências escondia o segundo.
     const nomes = lista.map(e => _scaEsc(e.nome)).join("<br>");
     // Dia fechado é registro: mostra quem saiu naquele dia, sem deixar reescrever.
     if (_scaVisaoRetrato) {
         return lista.length
-            ? `<span style="font-size:12px;color:#93c5fd;line-height:1.4">${nomes}</span>`
-            : `<span style="font-size:12px;color:#5c6b80">—</span>`;
+            ? `<span style="font-size:12px;color:#4493f8;line-height:1.4">${nomes}</span>`
+            : `<span style="font-size:12px;color:#6e7681">—</span>`;
     }
     if (lista.length) {
         return `<button class="sca-entregador definido${lista.length > 1 ? " varios" : ""}" onclick="_scaAbrirEntregador('${nomeEsc}')" title="Entregadores de ${_scaEsc(grupo)} hoje (pôr mais um ou tirar)">${nomes}</button>`;
@@ -977,7 +977,7 @@ function _scaEntRenderAtuais() {
     const caixa = document.getElementById("sca-ent-atuais");
     if (!caixa) return;
     if (!_scaEntAtuais.length) {
-        caixa.innerHTML = `<div style="font-size:12px;color:#5c6b80">Ninguém neste cluster hoje.</div>`;
+        caixa.innerHTML = `<div style="font-size:12px;color:#6e7681">Ninguém neste cluster hoje.</div>`;
         return;
     }
     caixa.innerHTML = _scaEntAtuais.map((e, i) => `
@@ -985,7 +985,7 @@ function _scaEntRenderAtuais() {
             <span>${_scaEsc(e.nome)}</span>
             <button class="sca-ent-tirar" onclick="_scaTirarEntregador(${i}, this)">Tirar</button>
         </div>`).join("") +
-        (_scaEntAtuais.length > 1 ? `<div style="font-size:11px;color:#7b98b5;margin-top:4px">Cada um confere a rota inteira no celular dele.</div>` : "");
+        (_scaEntAtuais.length > 1 ? `<div style="font-size:11px;color:#8b949e;margin-top:4px">Cada um confere a rota inteira no celular dele.</div>` : "");
 }
 
 /** Manda a mudança; a resposta traz quem ficou no cluster, como o servidor gravou. */
@@ -1110,21 +1110,21 @@ function _scaRenderFaltantes() {
     }
     tbody.innerHTML = _scaFaltantes.map(f => cidade ? `
         <tr>
-            <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e2e8f0">${_scaEsc(f.codigo)}</td>
+            <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e6edf3">${_scaEsc(f.codigo)}</td>
             <td data-label="Comprador">${_scaEsc(f.buyer_nome) || "—"}</td>
-            <td data-label="CEP" style="color:#8494a9">${_scaEsc(f.zipcode_name) || "—"}
+            <td data-label="CEP" style="color:#8b949e">${_scaEsc(f.zipcode_name) || "—"}
                 ${f.qtd_cidades > 1
                     ? `<div style="font-size:11px;color:#eab308;font-weight:600" title="Esse CEP está cadastrado em mais de uma cidade na planilha">⚠ ${_scaEsc(f.cidades_cep)}</div>`
-                    : f.cidade_cep ? `<div style="font-size:11px;color:#8494a9">${_scaEsc(f.cidade_cep)}</div>` : ""}</td>
+                    : f.cidade_cep ? `<div style="font-size:11px;color:#8b949e">${_scaEsc(f.cidade_cep)}</div>` : ""}</td>
             <td data-label="Motorista">${_scaEsc(f.driver_nome) || "—"}</td>
-            <td data-label="Status" style="color:#8494a9">${_scaEsc(f.status) || "—"}</td>
+            <td data-label="Status" style="color:#8b949e">${_scaEsc(f.status) || "—"}</td>
         </tr>` : `
         <tr>
-            <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e2e8f0">${_scaEsc(f.codigo)}</td>
+            <td data-label="Código" style="font-family:monospace;font-weight:700;color:#e6edf3">${_scaEsc(f.codigo)}</td>
             <td data-label="AT" style="font-family:monospace">${_scaEsc(f.task_id) || "—"}</td>
             <td data-label="Motorista">${_scaEsc(f.driver_nome) || "—"}</td>
-            <td data-label="Cidade / Bairro">${_scaEsc(f.cidade) || "—"}${f.bairro ? `<div style="font-size:11px;color:#8494a9">${_scaEsc(f.bairro)}</div>` : ""}</td>
-            <td data-label="Status" style="color:#8494a9">${_scaEsc(f.status) || "—"}</td>
+            <td data-label="Cidade / Bairro">${_scaEsc(f.cidade) || "—"}${f.bairro ? `<div style="font-size:11px;color:#8b949e">${_scaEsc(f.bairro)}</div>` : ""}</td>
+            <td data-label="Status" style="color:#8b949e">${_scaEsc(f.status) || "—"}</td>
         </tr>`).join("") + (_scaFaltamTruncado
         ? `<tr><td colspan="5" style="text-align:center;color:#eab308;padding:14px">Mostrando os primeiros ${_scaFaltantes.length} — o grupo tem mais que isso.</td></tr>`
         : "");
@@ -1315,26 +1315,26 @@ function _scaCarregarHistorico() {
                 // Conclusão do GRUPO por essa conferência: quantos dos pacotes do
                 // cluster/cidade ela conferiu. Sem o total do grupo não há o que calcular.
                 const pct = s.total_grupo ? _scaPct(s.ok, s.total_grupo) : null;
-                const cor = pct === null ? "#8494a9" : _scaCorPct(pct);
+                const cor = pct === null ? "#8b949e" : _scaCorPct(pct);
                 const frac = s.total_grupo ? (s.ok / s.total_grupo) * 100 : 0;
                 return `
                 <tr>
                     <td data-label="Conferência">
-                        <div style="font-weight:700;color:#e2e8f0">${_scaEsc(_scaRotuloAlvo(s.alvo))}</div>
-                        <div style="font-size:11px;color:#8494a9">${s.tipo === "cidade" ? "Cidade" : "Cluster"}${s.encerrada_em ? "" : " · em aberto"}</div>
+                        <div style="font-weight:700;color:#e6edf3">${_scaEsc(_scaRotuloAlvo(s.alvo))}</div>
+                        <div style="font-size:11px;color:#8b949e">${s.tipo === "cidade" ? "Cidade" : "Cluster"}${s.encerrada_em ? "" : " · em aberto"}</div>
                     </td>
                     <td data-label="Conclusão" style="min-width:130px">
                         <div class="slh-pct" style="color:${cor}">${pct === null ? "—" : _scaPctTexto(pct)}</div>
                         ${pct === null ? "" : `<div class="slh-barra"><div class="slh-barra-fill" style="width:${
                             s.ok && frac < 1 ? 1 : Math.min(100, frac)}%;background:${cor}"></div></div>
-                        <div style="font-size:11px;color:#8494a9;margin-top:4px">${s.ok} de ${s.total_grupo}</div>`}
+                        <div style="font-size:11px;color:#8b949e;margin-top:4px">${s.ok} de ${s.total_grupo}</div>`}
                     </td>
                     <td data-label="Bipados" style="font-variant-numeric:tabular-nums">${s.total}</td>
                     <td data-label="OK" style="font-variant-numeric:tabular-nums;color:#22c55e">${s.ok}</td>
-                    <td data-label="Divergentes" style="font-variant-numeric:tabular-nums;color:${s.divergentes ? "#ef4444" : "#8494a9"};font-weight:${s.divergentes ? 700 : 400}">${s.divergentes}</td>
-                    <td data-label="Sem dado" style="font-variant-numeric:tabular-nums;color:${s.sem_dado ? "#eab308" : "#8494a9"}">${s.sem_dado}</td>
+                    <td data-label="Divergentes" style="font-variant-numeric:tabular-nums;color:${s.divergentes ? "#ef4444" : "#8b949e"};font-weight:${s.divergentes ? 700 : 400}">${s.divergentes}</td>
+                    <td data-label="Sem dado" style="font-variant-numeric:tabular-nums;color:${s.sem_dado ? "#eab308" : "#8b949e"}">${s.sem_dado}</td>
                     <td data-label="Quem / quando">${_scaEsc(s.usuario_nome) || "—"}
-                        <div style="font-size:11px;color:#8494a9">${new Date(s.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</div></td>
+                        <div style="font-size:11px;color:#8b949e">${new Date(s.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</div></td>
                     <td><button class="adm-usr-action senha" onclick="_scaVerSessao(${s.id})">${s.encerrada_em ? "Ver" : "Continuar"}</button></td>
                 </tr>`;
             }).join("");

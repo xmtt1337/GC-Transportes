@@ -139,9 +139,9 @@ function _sceRenderResumo() {
 
     document.getElementById("sce-resumo").innerHTML = `
         <div class="paj-card"><div class="paj-label">Conferidos</div><div class="paj-value" style="color:#22c55e">${feitos}</div></div>
-        <div class="paj-card"><div class="paj-label">Faltam</div><div class="paj-value" style="color:${faltam ? "#eab308" : "#8494a9"}">${faltam}</div></div>
-        <div class="paj-card"><div class="paj-label">Não começaram</div><div class="paj-value" style="color:${naoComecou ? "#ef4444" : "#8494a9"}">${naoComecou}</div></div>
-        <div class="paj-card"><div class="paj-label">Encerradas</div><div class="paj-value" style="color:#8494a9">${encerradas}</div></div>`;
+        <div class="paj-card"><div class="paj-label">Faltam</div><div class="paj-value" style="color:${faltam ? "#eab308" : "#8b949e"}">${faltam}</div></div>
+        <div class="paj-card"><div class="paj-label">Não começaram</div><div class="paj-value" style="color:${naoComecou ? "#ef4444" : "#8b949e"}">${naoComecou}</div></div>
+        <div class="paj-card"><div class="paj-label">Encerradas</div><div class="paj-value" style="color:#8b949e">${encerradas}</div></div>`;
 }
 
 function _sceRenderLista() {
@@ -149,32 +149,32 @@ function _sceRenderLista() {
         const semTotal = e.total === null || e.total === undefined;
         const pct   = semTotal || !e.total ? 0 : (e.conferidos / e.total) * 100;
         const falta = semTotal ? null : Math.max(0, e.total - e.conferidos);
-        const cor = semTotal ? "#8494a9"
+        const cor = semTotal ? "#8b949e"
                   : falta === 0 && e.total ? "#22c55e"
-                  : e.conferidos ? "#eab308" : "#8494a9";
+                  : e.conferidos ? "#eab308" : "#8b949e";
 
         const marca = e.encerrada
-            ? `<span style="font-size:11px;font-weight:700;color:#22c55e;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);border-radius:999px;padding:2px 9px">Encerrada</span>`
+            ? `<span style="font-size:11px;font-weight:700;color:#22c55e;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);border-radius:2px;padding:2px 9px">Encerrada</span>`
             : e.comecou
-                ? `<span style="font-size:11px;font-weight:700;color:#eab308;background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.3);border-radius:999px;padding:2px 9px">Em andamento</span>`
-                : `<span style="font-size:11px;font-weight:700;color:#8494a9;background:rgba(132,148,169,0.12);border:1px solid rgba(132,148,169,0.3);border-radius:999px;padding:2px 9px">Não começou</span>`;
+                ? `<span style="font-size:11px;font-weight:700;color:#eab308;background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.3);border-radius:2px;padding:2px 9px">Em andamento</span>`
+                : `<span style="font-size:11px;font-weight:700;color:#8b949e;background:rgba(139,148,158,0.12);border:1px solid rgba(139,148,158,0.3);border-radius:2px;padding:2px 9px">Não começou</span>`;
 
         // Divergente e "sem dado" viram um alerta só: os dois são pacote que entrou no carro
         // sem ser da rota, e é isso que a operação vai ter que ir buscar.
         const aMais = (e.divergentes || 0) + (e.outros || 0);
         const alerta = aMais
-            ? `<span style="font-size:11px;font-weight:700;color:#ef4444;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:999px;padding:2px 9px">${aMais} a mais</span>`
+            ? `<span style="font-size:11px;font-weight:700;color:#ef4444;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:2px;padding:2px 9px">${aMais} a mais</span>`
             : "";
 
         return `
-        <div style="border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px;margin-bottom:10px;background:rgba(255,255,255,0.02)">
+        <div style="border:1px solid rgba(255,255,255,0.08);border-radius:2px;padding:14px;margin-bottom:10px;background:rgba(255,255,255,0.02)">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-                <span style="font-weight:700;color:#e2e8f0;font-size:14px;flex:1;min-width:140px">${_sceEsc(e.nome)}</span>
+                <span style="font-weight:700;color:#e6edf3;font-size:14px;flex:1;min-width:140px">${_sceEsc(e.nome)}</span>
                 ${marca}${alerta}
             </div>
-            <div style="font-size:12.5px;color:#8494a9;margin-bottom:9px">
+            <div style="font-size:12.5px;color:#8b949e;margin-bottom:9px">
                 ${e.clusters.length} cluster${e.clusters.length !== 1 ? "s" : ""} ·
-                <span style="color:#93c5fd">${_sceEsc(e.clusters.join(", "))}</span>
+                <span style="color:#4493f8">${_sceEsc(e.clusters.join(", "))}</span>
                 ${(e.dividido_com || []).length
                     ? ` · dividido com ${_sceEsc(e.dividido_com.join(", "))} — a conta é conjunta${e.bipados_por_ele !== undefined ? `, ${e.bipados_por_ele} bipados por ele` : ""}`
                     : ""}
@@ -189,7 +189,7 @@ function _sceRenderLista() {
                 </div>
                 ${e.sessao_id
                     ? `<button class="adm-usr-action senha" style="flex:none" onclick="_sceAbrirDetalhe(${e.sessao_id}, ${i})">Ver pedidos</button>`
-                    : `<span style="font-size:12px;color:#717f95;flex:none">sem conferência</span>`}
+                    : `<span style="font-size:12px;color:#7d8590;flex:none">sem conferência</span>`}
             </div>
         </div>`;
     }).join("");
@@ -270,7 +270,7 @@ function _sceRenderDetalhe() {
         s.encerrada_em && SCE_ROLES_REABREM.includes(u && u.role) ? "" : "none";
 
     const pct = total ? (ok / total) * 100 : 0;
-    const cor = !total ? "#8494a9" : falt.length === 0 ? "#22c55e" : "#eab308";
+    const cor = !total ? "#8b949e" : falt.length === 0 ? "#22c55e" : "#eab308";
     document.getElementById("sce-det-pct").innerText = _scePct(pct);
     document.getElementById("sce-det-pct").style.color = cor;
     // Cluster dividido com outro entregador: o 'ok' do colega também conta (vem marcado).
@@ -284,8 +284,8 @@ function _sceRenderDetalhe() {
 
     document.getElementById("sce-det-resumo").innerHTML = `
         <div class="paj-card"><div class="paj-label">Conferem</div><div class="paj-value" style="color:#22c55e">${ok}</div></div>
-        <div class="paj-card"><div class="paj-label">Faltam</div><div class="paj-value" style="color:${falt.length ? "#eab308" : "#8494a9"}">${falt.length}</div></div>
-        <div class="paj-card"><div class="paj-label">A mais</div><div class="paj-value" style="color:${outra + semDado ? "#ef4444" : "#8494a9"}">${outra + semDado}</div></div>`;
+        <div class="paj-card"><div class="paj-label">Faltam</div><div class="paj-value" style="color:${falt.length ? "#eab308" : "#8b949e"}">${falt.length}</div></div>
+        <div class="paj-card"><div class="paj-label">A mais</div><div class="paj-value" style="color:${outra + semDado ? "#ef4444" : "#8b949e"}">${outra + semDado}</div></div>`;
 
     document.querySelectorAll("#sce-det-abas .filtro-tab").forEach(b =>
         b.classList.toggle("active", b.dataset.f === _sceFiltro));
@@ -296,7 +296,7 @@ function _sceRenderDetalhe() {
             `<tr><th>Código</th><th>Situação</th><th>Cluster</th><th>Cidade / Bairro</th></tr>`;
         linhas = falt.map(f => `
             <tr>
-                <td data-label="Código" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#e2e8f0">${_sceEsc(f.codigo)}</td>
+                <td data-label="Código" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#e6edf3">${_sceEsc(f.codigo)}</td>
                 <td data-label="Situação"><span style="color:#eab308;font-weight:700;font-size:12.5px">Não bipado</span></td>
                 <td data-label="Cluster">${_sceEsc(f.cluster || "—")}</td>
                 <td data-label="Cidade / Bairro">${_sceEsc(f.cidade || f.bairro || "—")}</td>
@@ -311,18 +311,18 @@ function _sceRenderDetalhe() {
             return true;
         });
         linhas = filtradas.map(b => {
-            const r = SCE_RESULTADOS[b.resultado] || { rotulo: b.resultado, cor: "#8494a9" };
+            const r = SCE_RESULTADOS[b.resultado] || { rotulo: b.resultado, cor: "#8b949e" };
             return `
             <tr>
-                <td data-label="Código" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#e2e8f0">${_sceEsc(b.codigo)}</td>
+                <td data-label="Código" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#e6edf3">${_sceEsc(b.codigo)}</td>
                 <td data-label="Resultado"><span style="color:${r.cor};font-weight:700;font-size:12.5px">${r.rotulo}</span>${b.colega
-                    ? `<div style="font-size:11px;color:#8494a9">por ${_sceEsc(b.bipado_por || "colega")}</div>` : ""}</td>
+                    ? `<div style="font-size:11px;color:#8b949e">por ${_sceEsc(b.bipado_por || "colega")}</div>` : ""}</td>
                 <td data-label="Cluster do pacote">${_sceEsc(b.encontrado || "—")}</td>
-                <td data-label="Hora" style="font-size:12px;color:#8494a9">${_sceEsc((b.data_hora_brasilia || "").split(" ")[1] || "")}</td>
+                <td data-label="Hora" style="font-size:12px;color:#8b949e">${_sceEsc((b.data_hora_brasilia || "").split(" ")[1] || "")}</td>
             </tr>`;
         });
     }
     document.getElementById("sce-det-tbody").innerHTML = linhas.length
         ? linhas.join("")
-        : `<tr><td colspan="4" style="text-align:center;color:#8494a9;padding:20px">Nada aqui.</td></tr>`;
+        : `<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:20px">Nada aqui.</td></tr>`;
 }

@@ -7,7 +7,7 @@
 // Depois de enviado, a tela só mostra dado público.
 
 const _CERT_ESTADOS = {
-    NAO_CONFIGURADO:    { rotulo: "Não configurado",      cor: "#8fa8c8" },
+    NAO_CONFIGURADO:    { rotulo: "Não configurado",      cor: "#9198a1" },
     CONFIGURADO:        { rotulo: "Configurado",          cor: "#2ecc71" },
     PROXIMO_VENCIMENTO: { rotulo: "Próximo do vencimento", cor: "#e8a33d" },
     EXPIRADO:           { rotulo: "Expirado",             cor: "#e74c3c" },

@@ -67,7 +67,7 @@ function _satMsg(msg, tipo) {
     if (!msg) { el.style.display = "none"; el.innerHTML = ""; return; }
     const cores = { erro: "#ef4444", ok: "#22c55e", aviso: "#eab308" };
     const cor = cores[tipo] || cores.erro;
-    el.style.cssText = `display:block;margin-bottom:16px;padding:11px 15px;border-radius:10px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
+    el.style.cssText = `display:block;margin-bottom:16px;padding:11px 15px;border-radius:2px;background:${cor}14;border:1px solid ${cor}33;color:${cor};font-size:13px`;
     el.innerHTML = msg;
 }
 
@@ -177,14 +177,14 @@ function _satRenderPrevia(faltando) {
     const amostra = _satLinhas.slice(0, 20);
     document.getElementById("sat-previa-tbody").innerHTML = amostra.map(l => `
         <tr>
-            <td data-label="Task ID" style="font-family:monospace;font-weight:700;color:#e2e8f0">${_satEsc(l.task_id) || "—"}</td>
+            <td data-label="Task ID" style="font-family:monospace;font-weight:700;color:#e6edf3">${_satEsc(l.task_id) || "—"}</td>
             <td data-label="Estação">${_satEsc(l.station) || "—"}</td>
             <td data-label="SPX tracking" style="font-family:monospace">${_satEsc(l.codigo) || "—"}</td>
             <td data-label="Motorista">${_satEsc(l.driver_nome) || "—"}</td>
             <td data-label="Cidade">${_satEsc(l.cidade) || "—"}</td>
             <td data-label="Status">${_satEsc(l.status) || "—"}</td>
         </tr>`).join("") + (n > amostra.length
-        ? `<tr><td colspan="6" style="text-align:center;color:#8494a9;padding:14px">+ ${n - amostra.length} linha${n - amostra.length !== 1 ? "s" : ""} que não cabem na prévia</td></tr>`
+        ? `<tr><td colspan="6" style="text-align:center;color:#8b949e;padding:14px">+ ${n - amostra.length} linha${n - amostra.length !== 1 ? "s" : ""} que não cabem na prévia</td></tr>`
         : "");
 
     document.getElementById("sat-previa").style.display = "";
@@ -402,11 +402,11 @@ function _satCarregar() {
             result.style.display = "";
             document.getElementById("sat-tbody").innerHTML = linhas.map(l => `
                 <tr>
-                    <td data-label="Task ID" style="font-family:monospace;font-weight:700;color:#e2e8f0">${_satEsc(l.task_id) || "—"}</td>
+                    <td data-label="Task ID" style="font-family:monospace;font-weight:700;color:#e6edf3">${_satEsc(l.task_id) || "—"}</td>
                     <td data-label="SPX tracking" style="font-family:monospace">${_satEsc(l.codigo) || "—"}</td>
-                    <td data-label="Motorista">${_satEsc(l.driver_nome) || "—"}${l.driver_id ? `<div style="font-size:11px;color:#8494a9">${_satEsc(l.driver_id)}</div>` : ""}</td>
-                    <td data-label="Cidade / Bairro">${_satEsc(l.cidade) || "—"}${l.bairro ? `<div style="font-size:11px;color:#8494a9">${_satEsc(l.bairro)}</div>` : ""}</td>
-                    <td data-label="Entrega" style="color:#8494a9">${_satEsc(l.delivery_date) || "—"}</td>
+                    <td data-label="Motorista">${_satEsc(l.driver_nome) || "—"}${l.driver_id ? `<div style="font-size:11px;color:#8b949e">${_satEsc(l.driver_id)}</div>` : ""}</td>
+                    <td data-label="Cidade / Bairro">${_satEsc(l.cidade) || "—"}${l.bairro ? `<div style="font-size:11px;color:#8b949e">${_satEsc(l.bairro)}</div>` : ""}</td>
+                    <td data-label="Entrega" style="color:#8b949e">${_satEsc(l.delivery_date) || "—"}</td>
                     <td data-label="Status">${_satEsc(l.status) || "—"}</td>
                 </tr>`).join("");
 

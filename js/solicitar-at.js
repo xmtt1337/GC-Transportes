@@ -269,7 +269,7 @@ function _solatPintarBarras() {
         fill.style.width = Math.min(SOLAT_TETO_BARRA, frac * 100) + "%";
         const passou = frac >= 1;
         // Passou do previsto: para de prometer e passa a contar o que já se foi.
-        fill.style.background = passou ? "#eab308" : "#3a86ff";
+        fill.style.background = passou ? "#eab308" : "#4493f8";
         if (txt) {
             txt.innerText = passou
                 ? `${_solatSegundos(item)}s — está demorando mais que o normal`
@@ -458,7 +458,7 @@ function _solatMsg(msg, tipo) {
     _solatMsgTimer = setTimeout(() => { el.style.display = "none"; el.innerHTML = ""; }, SOLAT_MSG_DURACAO);
     const cores = { ok: "#22c55e", erro: "#f87171", aviso: "#eab308" };
     el.style.display = "";
-    el.style.color = cores[tipo] || "#cbd5e1";
+    el.style.color = cores[tipo] || "#c9d1d9";
     el.innerHTML = msg;
 }
 
@@ -502,7 +502,7 @@ function _solatRenderizar() {
     // Um cartão por pedido, não tabela: no celular a tabela virava rótulo de um lado e
     // valor espremido do outro, e o motivo da recusa quebrava em três linhas à direita.
     document.getElementById("solat-tbody").innerHTML = _solatItens.map(i => {
-        const s = SOLAT_STATUS[i.status] || { rotulo: i.status, cor: "#8494a9" };
+        const s = SOLAT_STATUS[i.status] || { rotulo: i.status, cor: "#8b949e" };
         const levou = i.status !== "criando" && i.levou_segundos !== null && i.levou_segundos !== undefined
             ? ` <span class="solat-levou">em ${i.levou_segundos}s</span>` : "";
         const status = `<span class="solat-status" style="color:${s.cor}">
@@ -510,7 +510,7 @@ function _solatRenderizar() {
             </span>`;
         const barra = i.status === "criando"
             ? `<div class="slh-barra solat-barra">
-                   <div class="slh-barra-fill" id="solat-barra-${i.id}" style="width:0%;background:#3a86ff"></div>
+                   <div class="slh-barra-fill" id="solat-barra-${i.id}" style="width:0%;background:#4493f8"></div>
                </div>
                <div class="solat-tempo" id="solat-tempo-${i.id}">0s de ~${_solatEstimativa}s</div>`
             : "";
