@@ -106,7 +106,7 @@ document.querySelectorAll(".submenu a").forEach(link => {
 // Cada cargo tem os seus: cartões pequenos (ícone e nome) que abrem a tela. São links com o
 // data-rota da tela, como os do menu: a rodinha e o Ctrl+clique abrem em outra aba (router.js),
 // e o que a empresa não usa (Sistema › Empresas) some daqui também (modulos.js).
-// Abaixo deles: o resumo da quinzena pro topo, Fechamento e Finance (js/inicio.js).
+// Abaixo deles: o resumo do mês pro topo, Fechamento e Finance (js/inicio.js).
 const _HOME_ICONES = {
     calendario: `<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>`,
     bipagem:    `<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/>`,
@@ -167,6 +167,8 @@ function renderHomeActions(role) {
     if (role === "user")        _carregarHomeUser();
     if (role === "ADM Videira") _carregarHomeVideira();
     if (typeof iniCarregar === "function") iniCarregar(role);
+    // Tamanho fixo (como o navegador em 150%), seja qual for o zoom: js/inicio.js.
+    if (typeof iniLigarTamanho === "function") iniLigarTamanho();
 }
 
 function _carregarHomeUser() {

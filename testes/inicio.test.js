@@ -1,4 +1,4 @@
-// Tela inicial: os atalhos de cada cargo (js/admin.js) e o resumo da quinzena (js/inicio.js).
+// Tela inicial: os atalhos de cada cargo (js/admin.js) e o resumo do mês (js/inicio.js).
 //
 // O que se protege:
 //   - cada cargo tem os seus atalhos, todos com o data-rota da tela (rodinha abre em outra
@@ -6,9 +6,12 @@
 //   - o resumo é só do topo, do Fechamento e do Finance; os outros cargos nem pedem;
 //   - nada fica "carregando": o último resumo guardado (por empresa) aparece na hora, e o do
 //     servidor só troca a tela se for mais novo; sem resumo, não aparece nada;
-//   - quinzena pela metade diz "até" e "no mesmo ponto"; completa, não; sem quinzena anterior
-//     no sistema, as colunas dela somem; Loggi/Jadlog sem prazo saem com "—";
-//   - nome que veio do banco não vira HTML; sem cor de enfeite (regra de 22/12).
+//   - o mês: título, comparação com o mês anterior (some sem ele), sem coluna de prazo; a pizza
+//     com a parte de cada transportadora na cor dela; as baixas de cada dia aparecem ao passar o
+//     mouse (data-dica, sem o title que demora);
+//   - tamanho fixo de 150%: o zoom do navegador é compensado, falta de espaço amplia menos mas
+//     nunca deixa menor que o normal;
+//   - nome que veio do banco não vira HTML; cor só a de cada transportadora.
 //
 // Dados de TESTE, inventados.
 
@@ -21,16 +24,18 @@ const vm = require("node:vm");
 const ler = (...p) => fs.readFileSync(path.join(__dirname, "..", ...p), "utf8");
 
 const RESUMO = {
-    quinzena: { ano: 2026, mes: 12, quinzena: 2, inicio: "2026-12-16", fim: "2026-12-31" },
-    anterior: { ano: 2026, mes: 12, quinzena: 1 }, tem_anterior: true, ate: "2026-12-29", completo: false,
+    versao: 2,
+    mes: { ano: 2026, mes: 11, inicio: "2026-11-01", fim: "2026-11-30" },
+    anterior: { ano: 2026, mes: 10 }, tem_anterior: true,
     transportadoras: [
-        { nome: "Shopee", entregues: 8412, anterior: 8081, prazo: 98.41 },
-        { nome: "Loggi", entregues: 2130, anterior: 2180, prazo: null },
-        { nome: "Anjun", entregues: 1204, anterior: 0, prazo: 97 },
+        { nome: "Shopee", entregues: 7500, anterior: 7200 },
+        { nome: "Loggi", entregues: 2000, anterior: 2100 },
+        { nome: "Anjun", entregues: 500, anterior: 0 },
+        { nome: "Imile", entregues: 0, anterior: 40 },
     ],
-    total: { entregues: 11746, anterior: 10261, prazo: 98.1 },
-    dias: [{ dia: "2026-12-16", baixas: 812 }, { dia: "2026-12-17", baixas: 0 }, { dia: "2026-12-18", baixas: 1240 }],
-    pico: { dia: "2026-12-18", baixas: 1240 },
+    total: { entregues: 10000, anterior: 9340 },
+    dias: [{ dia: "2026-11-01", baixas: 0 }, { dia: "2026-11-02", baixas: 812 }, { dia: "2026-11-03", baixas: 1240 }],
+    pico: { dia: "2026-11-03", baixas: 1240 },
     gerado_em: "2026-12-30T02:59:04.000Z",
 };
 
@@ -58,7 +63,7 @@ function carregar({ comAdmin = false, guardado = {}, resposta = RESUMO, bloqueia
     });
     ctx.globalThis = ctx;
     if (bloqueia) ctx.xmModuloBloqueia = bloqueia;
-    vm.runInContext(ler("js", "inicio.js") + "\n;globalThis.__ini = { iniPainelHtml, iniCarregar };", ctx, { filename: "inicio.js" });
+    vm.runInContext(ler("js", "inicio.js") + "\n;globalThis.__ini = { iniPainelHtml, iniCarregar, iniCorDa, iniZoomDoNavegador, iniEscala };", ctx, { filename: "inicio.js" });
     if (comAdmin) {
         // Só o que a tela inicial usa; o resto do admin.js fica de fora.
         ctx.carregarHomeNFStatus = () => {};
@@ -75,39 +80,76 @@ function carregar({ comAdmin = false, guardado = {}, resposta = RESUMO, bloqueia
 
 const esperar = () => new Promise((r) => setImmediate(r));
 
-test("painel: título com 'até', comparação no mesmo ponto, linhas, total, pico e hora de Brasília", () => {
+test("painel: mês, comparação com o mês anterior, linhas, total e hora de Brasília; sem prazo", () => {
     const { ini } = carregar();
     const h = ini.iniPainelHtml(RESUMO);
-    assert.match(h, /<b>Q2 Dez\/2026, até 29\/12<\/b>/);
-    assert.match(h, /comparado com a Q1 Dez\/2026 no mesmo ponto/);
-    assert.match(h, /<th>Q1 Dez\/2026<\/th><th>Variação<\/th>/);
-    assert.match(h, /<td>Shopee<\/td>\s*<td>8\.412<\/td>\s*<td class="ini-m">8\.081<\/td><td class="ini-m">\+4,1%<\/td>\s*<td>98,41%<\/td>/);
-    assert.match(h, /<td>Loggi<\/td>[\s\S]*?-2,3%<\/td>\s*<td>—<\/td>/, "sem prazo: traço");
-    assert.match(h, /<td>Anjun<\/td>[\s\S]*?<td class="ini-m">—<\/td>\s*<td>97,00%<\/td>/, "sem anterior: variação com traço");
-    assert.match(h, /<tr class="ini-total">\s*<td>Total<\/td>\s*<td>11\.746<\/td>/);
-    assert.match(h, /Pico em 18\/12: <b>1\.240<\/b>/);
-    assert.match(h, /class="ini-b ini-pico-b"/);
-    assert.match(h, /style="height:0px" title="17\/12: 0"/, "dia sem baixa fica no lugar, com altura zero");
+    assert.match(h, /<b>Novembro\/2026<\/b><span>comparado com Outubro\/2026<\/span>/);
+    assert.match(h, /<th>Transportadora<\/th><th>Entregues<\/th><th>Out\/2026<\/th><th>Variação<\/th><\/tr>/);
+    assert.match(h, /<td>Shopee<\/td>\s*<td>7\.500<\/td>\s*<td class="ini-m">7\.200<\/td><td class="ini-m">\+4,2%<\/td>/);
+    assert.match(h, /<td>Anjun<\/td>\s*<td>500<\/td>\s*<td class="ini-m">0<\/td><td class="ini-m">—<\/td>/, "sem anterior: traço");
+    assert.match(h, /<tr class="ini-total">\s*<td>Total<\/td>\s*<td>10\.000<\/td>/);
+    assert.ok(!/prazo/i.test(h), "a coluna de prazo saiu");
     assert.match(h, /Atualizado em 29\/12 às 23:59/);
 });
 
-test("quinzena completa: sem 'até' nem 'no mesmo ponto'; sem anterior no sistema, colunas dela somem", () => {
+test("pizza: a parte de cada transportadora, na cor dela, sem quem não entregou", () => {
     const { ini } = carregar();
-    const completa = ini.iniPainelHtml({ ...RESUMO, completo: true, ate: "2026-12-31" });
-    assert.match(completa, /<b>Q2 Dez\/2026<\/b>/);
-    assert.match(completa, /comparado com a Q1 Dez\/2026<\/span>/);
-
-    const sem = ini.iniPainelHtml({ ...RESUMO, tem_anterior: false });
-    assert.ok(!/Variação|comparado/.test(sem));
-    assert.match(sem, /<th>Transportadora<\/th><th>Entregues<\/th><th>No prazo<\/th>/);
+    const h = ini.iniPainelHtml(RESUMO);
+    assert.match(h, /class="ini-pizza" style="background:conic-gradient\(#F97316 0\.000% 75\.000%, #12A5E8 75\.000% 95\.000%, #22C55E 95\.000% 100\.000%\)"/);
+    assert.match(h, /<li><i style="background:#F97316"><\/i><span>Shopee<\/span><b>75,00%<\/b><\/li>/);
+    assert.match(h, /<span>Anjun<\/span><b>5,00%<\/b>/);
+    assert.ok(!/<span>Imile<\/span>/.test(h), "quem não entregou no mês não entra na pizza");
+    assert.match(h, /role="img" aria-label="Shopee 75,00%, Loggi 20,00%, Anjun 5,00%"/);
+    assert.strictEqual(ini.iniCorDa("Total Express"), "#EAB308");
+    assert.strictEqual(ini.iniCorDa("iMile"), "#9333EA");
+    assert.strictEqual(ini.iniCorDa("J&T"), "#EF4444");
+    assert.strictEqual(ini.iniCorDa("Transportadora Nova"), "#64748B");
 });
 
-test("sem resumo (vazio, erro, sem transportadora): nada na tela", () => {
+test("baixas por dia: a quantidade de cada dia ao passar o mouse, o pico e os dias vazios", () => {
+    const { ini } = carregar();
+    const h = ini.iniPainelHtml(RESUMO);
+    assert.match(h, /<div class="ini-col" data-dica="01\/11: 0"><i style="height:0px"><\/i><\/div>/);
+    assert.match(h, /<div class="ini-col" data-dica="02\/11: 812"><i style="height:42px"><\/i><\/div>/);
+    assert.match(h, /<div class="ini-col ini-pico-b" data-dica="03\/11: 1\.240"><i style="height:64px"><\/i><\/div>/);
+    assert.ok(!/title=/.test(h), "sem title: a dica do navegador demora");
+    assert.match(h, /Pico em 03\/11: <b>1\.240<\/b>/);
+    const css = ler("style.css");
+    assert.match(css, /\.ini-col::after \{[^}]*content: attr\(data-dica\)/);
+    assert.match(css, /\.ini-col:hover::after \{ display: block; \}/);
+});
+
+test("sem mês anterior no sistema: colunas e comparação somem", () => {
+    const { ini } = carregar();
+    const sem = ini.iniPainelHtml({ ...RESUMO, tem_anterior: false });
+    assert.ok(!/Variação|comparado/.test(sem));
+    assert.match(sem, /<th>Transportadora<\/th><th>Entregues<\/th><\/tr>/);
+});
+
+test("sem resumo (vazio, erro, sem transportadora, formato antigo): nada na tela", () => {
     const { ini } = carregar();
     assert.strictEqual(ini.iniPainelHtml(null), "");
     assert.strictEqual(ini.iniPainelHtml({ vazio: true, gerado_em: null }), "");
     assert.strictEqual(ini.iniPainelHtml({ error: "x" }), "");
     assert.strictEqual(ini.iniPainelHtml({ ...RESUMO, transportadoras: [] }), "");
+    const { mes, ...antigo } = RESUMO;
+    assert.strictEqual(ini.iniPainelHtml({ ...antigo, quinzena: { ano: 2026, mes: 12, quinzena: 2 } }), "", "resumo por quinzena guardado no navegador");
+});
+
+test("tamanho fixo: compensa o zoom do navegador; sem espaço amplia menos, nunca menor que o normal", () => {
+    const { ini } = carregar();
+    assert.strictEqual(ini.iniZoomDoNavegador(1936, 1920), 1, "100% (a janela maximizada passa uns pixels)");
+    assert.strictEqual(ini.iniZoomDoNavegador(1936, 2866), 0.67);
+    assert.strictEqual(ini.iniZoomDoNavegador(1936, 1291), 1.5);
+    assert.strictEqual(ini.iniZoomDoNavegador(0, 1920), 1);
+    // Tela larga: como em 150%, seja qual for o zoom.
+    assert.strictEqual(ini.iniEscala({ janela: 1936, pagina: 1920, disponivel: 1700 }), 1.5);
+    assert.strictEqual(ini.iniEscala({ janela: 1936, pagina: 2866, disponivel: 2600 }), 2.239);
+    assert.strictEqual(ini.iniEscala({ janela: 1936, pagina: 1291, disponivel: 1100 }), 1);
+    assert.strictEqual(ini.iniEscala({ janela: 1936, pagina: 968, disponivel: 800 }), 0.75, "200%: encolhe pra ficar do tamanho de 150%");
+    // Sem espaço: amplia só o que cabe; nunca menor que o normal.
+    assert.strictEqual(ini.iniEscala({ janela: 1366, pagina: 1366, disponivel: 1118 }), 1.3);
+    assert.strictEqual(ini.iniEscala({ janela: 520, pagina: 520, disponivel: 520 }), 1);
 });
 
 test("nome do banco não vira HTML", () => {
@@ -130,18 +172,18 @@ test("só topo, Fechamento e Finance pedem o resumo", async () => {
         ini.iniCarregar(role);
         await esperar(); await esperar();
         assert.deepStrictEqual(pedidos, ["https://api.teste/inicio/resumo"], role);
-        assert.match(els["home-painel"].innerHTML, /Q2 Dez\/2026/, role);
+        assert.match(els["home-painel"].innerHTML, /Novembro\/2026/, role);
     }
 });
 
 test("o guardado aparece na hora; o do servidor só troca se for mais novo, e fica guardado por empresa", async () => {
-    const velho = { ...RESUMO, ate: "2026-12-28", gerado_em: "2026-12-29T02:59:04.000Z" };
+    const velho = { ...RESUMO, mes: { ano: 2026, mes: 10, inicio: "2026-10-01", fim: "2026-10-31" }, gerado_em: "2026-12-29T02:59:04.000Z" };
     const { ini, els, armazem } = carregar({ guardado: { "xm.inicio.e7": JSON.stringify(velho) } });
     ini.iniCarregar("diretor");
-    assert.match(els["home-painel"].innerHTML, /até 28\/12/, "antes de o servidor responder");
+    assert.match(els["home-painel"].innerHTML, /<b>Outubro\/2026<\/b>/, "antes de o servidor responder");
     await esperar(); await esperar();
-    assert.match(els["home-painel"].innerHTML, /até 29\/12/);
-    assert.strictEqual(JSON.parse(armazem["xm.inicio.e7"]).ate, "2026-12-29");
+    assert.match(els["home-painel"].innerHTML, /<b>Novembro\/2026<\/b>/);
+    assert.strictEqual(JSON.parse(armazem["xm.inicio.e7"]).mes.mes, 11);
 
     // Mesmo resumo: a tela não é refeita.
     const mesmo = carregar({ guardado: { "xm.inicio.e7": JSON.stringify(RESUMO) } });
@@ -202,9 +244,10 @@ test("index.html: o painel, o script e a home sem o 'Painel de Controle' nem o p
     assert.ok(!ler("js", "admin.js").includes("_carregarHomeAdmin"), "a função do painel antigo saiu");
 });
 
-test("sem cor de enfeite no painel nem no rótulo do cargo", () => {
+test("cor só a de cada transportadora; o cargo é texto simples", () => {
     const fonte = ler("js", "inicio.js");
-    assert.ok(!/#34d399|#4ade80|#22c55e|#fbbf24|#f59e0b|#f87171|#ef4444|#fb923c/i.test(fonte));
+    const semTabela = fonte.replace(/const _INI_CORES = \{[\s\S]*?\};/, "").replace(/const _INI_COR_OUTRA = "#[0-9A-F]+";/, "");
+    assert.ok(!/#[0-9a-f]{6}\b/i.test(semTabela), "cor fora da tabela de cores das transportadoras");
     const core = ler("js", "core.js");
     assert.ok(!core.includes("role-dot"), "o cargo é texto simples");
     assert.match(core, /badge\.textContent = badgeLabels\[role\] \|\| role/);

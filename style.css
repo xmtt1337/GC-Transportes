@@ -1683,7 +1683,9 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
     stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
 }
 
-/* ── Tela inicial: resumo da quinzena (js/inicio.js) ── */
+/* ── Tela inicial: resumo do mês (js/inicio.js) ── */
+/* Tamanho fixo, seja qual for o zoom do navegador: o zoom da caixa vem do inicio.js. */
+.home-container.ini-escala { max-width: 820px; }
 #home-painel { width: 100%; text-align: left; }
 .ini-painel { margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
 .ini-cab {
@@ -1691,7 +1693,7 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
     font-size: 12px; color: #8494a9; margin-bottom: 10px;
 }
 .ini-cab b { color: #e2e8f0; font-weight: 600; font-size: 13px; }
-.ini-corpo { display: grid; grid-template-columns: 1fr 260px; gap: 36px; align-items: start; }
+.ini-corpo { display: grid; grid-template-columns: 1fr 280px; gap: 32px; align-items: start; }
 .ini-corpo.ini-so-tabela { grid-template-columns: 1fr; }
 .ini-tab { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .ini-tab th { text-align: right; font-weight: 500; color: #707f96; font-size: 11.5px; padding: 0 0 8px 12px; white-space: nowrap; }
@@ -1699,16 +1701,37 @@ input.fech-select[type="date"]::-webkit-calendar-picker-indicator { filter: inve
 .ini-tab th:first-child, .ini-tab td:first-child { text-align: left; padding-left: 0; }
 .ini-tab td.ini-m { color: #8494a9; }
 .ini-tab tr.ini-total td { font-weight: 700; }
-.ini-rot { font-size: 11.5px; color: #707f96; margin-bottom: 8px; }
-.ini-barras { display: flex; align-items: flex-end; gap: 3px; height: 64px; }
-.ini-b { flex: 1; min-width: 2px; background: rgba(148,163,184,0.35); border-radius: 1px; }
-.ini-b.ini-pico-b { background: #3a86ff; }
-.ini-eixo { display: flex; justify-content: space-between; font-size: 10.5px; color: #707f96; margin-top: 4px; }
-.ini-pico { font-size: 12px; color: #8494a9; margin-top: 8px; }
+/* Pizza: a parte de cada transportadora no mês. */
+.ini-pizza-bloco { display: flex; align-items: center; gap: 16px; padding-top: 22px; }
+.ini-pizza { width: 96px; height: 96px; border-radius: 50%; flex-shrink: 0; }
+.ini-legenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12px; min-width: 0; flex: 1; }
+.ini-legenda li { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 8px; color: #8494a9; }
+.ini-legenda i { width: 8px; height: 8px; border-radius: 2px; }
+.ini-legenda span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ini-legenda b { color: #e2e8f0; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Baixas por dia: o mês inteiro; a quantidade aparece ao passar o mouse, sem esperar. */
+.ini-dias { margin-top: 22px; }
+.ini-dias-cab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.ini-rot { font-size: 11.5px; color: #707f96; }
+.ini-pico { font-size: 12px; color: #8494a9; }
 .ini-pico b { color: #e2e8f0; font-weight: 600; }
+.ini-barras { display: flex; align-items: stretch; gap: 3px; height: 64px; }
+.ini-col { flex: 1; min-width: 2px; position: relative; display: flex; align-items: flex-end; }
+.ini-col i { display: block; width: 100%; background: rgba(148,163,184,0.35); border-radius: 1px; }
+.ini-col.ini-pico-b i { background: #3a86ff; }
+.ini-col:hover i { background: rgba(148,163,184,0.7); }
+.ini-col.ini-pico-b:hover i { background: #60a5fa; }
+.ini-col::after {
+    content: attr(data-dica); position: absolute; bottom: calc(100% + 6px); left: 50%;
+    transform: translateX(-50%); white-space: nowrap; pointer-events: none; z-index: 2;
+    background: #0f1520; border: 1px solid rgba(255,255,255,0.12); border-radius: 4px;
+    color: #e2e8f0; font-size: 11.5px; padding: 3px 7px; display: none;
+}
+.ini-col:hover::after { display: block; }
+.ini-eixo { display: flex; justify-content: space-between; font-size: 10.5px; color: #707f96; margin-top: 4px; }
 .ini-rod { font-size: 11px; color: #707f96; margin-top: 14px; text-align: right; }
 @media (max-width: 760px) {
-    .ini-corpo { grid-template-columns: 1fr; gap: 20px; }
+    .ini-corpo { grid-template-columns: 1fr; gap: 4px; }
     .ini-tab th, .ini-tab td { padding-left: 8px; }
 }
 
