@@ -1,6 +1,6 @@
 // ───── TICKETS DE PNR ─────
 // Reclamação de "produto não recebido" que a transportadora abre. A mesma rota
-// (tickets_pnr/pendentes) é o link da mensagem do WhatsApp: pra equipe mostra os tickets do
+// (tickets_pnr/pendentes) é o link da mensagem do WhatsApp: pro SAC mostra os tickets do
 // polo por tempo restante; pro entregador, só os dele, com a mensagem e as instruções da
 // transportadora. Servidor: modules/tickets-pnr. Configuração: js/tickets-pnr-config.js.
 // Não tem ligação com a planilha de extravios.
@@ -18,7 +18,6 @@ const _TPN_COLUNAS = [
 
 let _tpnAba = "pendentes";
 let _tpnTickets = [];
-let _tpnPodeDecidir = false;
 let _tpnCarga = 0;      // só a última resposta pinta a tela
 let _tpnRelogio = null;
 let _tpnOpcoes = null;  // motoristas e transportadoras do registro
@@ -108,7 +107,6 @@ async function _tpnCarregar() {
         const d = await _tpnApi(`${_tpnEhEntregador() ? "/meus" : ""}?aba=${_tpnAba}`);
         if (carga !== _tpnCarga) return;
         _tpnTickets = (d.tickets || []).map(_tpnGuardar);
-        _tpnPodeDecidir = !!d.pode_decidir;
         _tpnPintar();
         if (d.truncado) corpo.insertAdjacentHTML("beforeend", `<div class="tpn-nota">Mostrando os ${_tpnTickets.length} mais recentes.</div>`);
     } catch (err) {
@@ -268,7 +266,7 @@ async function _tpnCarregarDetalhe(id) {
         if (!ehEste()) return;
         _tpnAberto = _tpnGuardar(d.ticket);
         document.getElementById("tpn-modal-corpo").innerHTML = _tpnDetalheEquipe(_tpnAberto, d.eventos || []);
-        document.getElementById("tpn-modal-decisao").innerHTML = d.pode_decidir ? _tpnBotoesDecisao(_tpnAberto) : "";
+        document.getElementById("tpn-modal-decisao").innerHTML = _tpnBotoesDecisao(_tpnAberto);
     } catch (err) {
         if (ehEste()) document.getElementById("tpn-modal-erro").textContent = err.message;
     }
@@ -378,8 +376,7 @@ function _tpnMostrarPrazo() {
         el.innerHTML = `<span class="tpn-fraco">Prazo: ${t.prazo_horas}h${t.prazo_entregador_horas !== t.prazo_horas ? ` · Motorista: ${t.prazo_entregador_horas}h` : ""}</span>`;
         return;
     }
-    el.innerHTML = `<span class="tpn-alerta">Prazo ainda não configurado</span>${_tpnOpcoes.pode_configurar
-        ? ` <button type="button" class="pv-acao" onclick="abrirTicketsPnrConfig(null, '${_gcEsc(t.chave)}')">Configurar</button>` : ""}`;
+    el.innerHTML = `<span class="tpn-alerta">Prazo ainda não configurado</span>`;
 }
 
 async function _tpnRegistrar(event) {

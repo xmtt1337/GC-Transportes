@@ -8,10 +8,9 @@ let _tpcChave = "";
 let _tpcAlvo = "entregador";
 let _tpcMexido = false;
 
-async function abrirTicketsPnrConfig(event, chave) {
+async function abrirTicketsPnrConfig(event) {
     if (event) event.preventDefault();
     mostrarTela("tela-tickets-pnr-config", "tickets_pnr/configurar");
-    if (chave) _tpcChave = chave;
     _tpcMexido = false;
     await _tpcCarregar();
 }
