@@ -353,7 +353,7 @@ function _tpnBuscarMotorista() {
 }
 
 function _tpnEscolherMotorista(id) {
-    _tpnMotorista = _tpnOpcoes.entregadores.find(e => e.id === id) || null;
+    _tpnMotorista = _tpnOpcoes.entregadores.find(e => Number(e.id) === Number(id)) || null;
     document.getElementById("tpn-reg-sugestoes").innerHTML = "";
     if (!_tpnMotorista) return;
     document.getElementById("tpn-reg-motorista").value = _tpnMotorista.nome;
@@ -389,7 +389,7 @@ async function _tpnRegistrar(event) {
     botao.disabled = true;
     try {
         const d = await _tpnApi("", "POST", {
-            entregador_id: _tpnMotorista.id, destinatario_nome: valor("destinatario"), destinatario_telefone: valor("telefone"),
+            entregador_id: Number(_tpnMotorista.id), destinatario_nome: valor("destinatario"), destinatario_telefone: valor("telefone"),
             codigo: valor("codigo"), endereco: valor("endereco"), transportadora: valor("transportadora"),
         });
         const envio = (nome, r) => `<div class="tpn-linha"><span>${nome}</span><b${r.sucesso ? "" : ` class="tpn-alerta"`}>${r.sucesso ? "Mensagem enviada" : _gcEsc(r.erro)}</b></div>`;

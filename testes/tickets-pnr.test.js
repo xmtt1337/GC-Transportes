@@ -76,7 +76,7 @@ test("sem polo no cadastro abre a escolha do polo", async () => {
 
 test("registrar: exige motorista da lista e mostra o que houve com cada mensagem", async () => {
     const c = carregar("sac", [
-        { corpo: { entregadores: [{ id: 9, nome: "FULANO TESTE", telefone: null }], transportadoras: [{ chave: "shopee", nome: "Shopee", prazo_horas: 24 }] } },
+        { corpo: { entregadores: [{ id: "9", nome: "FULANO TESTE", telefone: null }], transportadoras: [{ chave: "shopee", nome: "Shopee", prazo_horas: 24 }] } },
         { corpo: { ticket: { ticket: "XT000001TR" }, envios: { entregador: { sucesso: true }, destinatario: { sucesso: false, erro: "Sem modelo" } } } },
     ]);
     await c.t.abrirTicketPnrRegistrar();
