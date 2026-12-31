@@ -4841,6 +4841,8 @@ select.ant-input option { background: #21262d; color: #e6edf3; }
     90%  { opacity: 1; }
     100% { opacity: 0.3; }
 }
+/* O aviso vazio e flex: sem isto o bloco encolhe ate a largura da logo. */
+.fechamento-empty > .xm-carregando { flex: 1 1 auto; min-width: 0; }
 /* Compacto: modal, popover, linha de tabela. */
 .xm-carregando-p { min-height: 96px; gap: 8px; border-radius: 2px; }
 .xm-carregando-p::before { width: 48px; height: 26px; }
