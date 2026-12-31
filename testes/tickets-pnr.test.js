@@ -96,12 +96,12 @@ test("o endereço do modelo da Meta existe e não é traduzido pra outro", () =>
     assert.ok(!/"tickets_pnr\/pendentes":\s+"/.test(router.split("const _ROTAS_URL")[1]), "a barra mostra o mesmo endereço");
 });
 
-test("menu da equipe: tickets só pro SAC e dev; configurar só pro topo", () => {
+test("menu da equipe: tickets só pro SAC e dev; configurar também pro diretor", () => {
     const html = ler("index.html");
     const menu = html.slice(html.indexOf('id="submenu-tickets-pnr"'));
     const itens = menu.slice(0, menu.indexOf("</ul>")).match(/<li.*<\/li>/g);
     assert.strictEqual(itens.length, 5);
-    itens.forEach(li => assert.ok(li.includes(li.includes("tickets_pnr/configurar") ? 'data-roles="dev diretor"' : 'data-roles="sac dev"'), li));
+    itens.forEach(li => assert.ok(li.includes(li.includes("tickets_pnr/configurar") ? 'data-roles="sac dev diretor"' : 'data-roles="sac dev"'), li));
 });
 
 // ── Link aberto sem sessão ──
@@ -132,4 +132,50 @@ test("tela inicial não guarda nada; link já aberto e endereço de fora não s�
     for (const [p, g] of [["/Macros", "/tickets_pnr/pendentes"], ["/", "//outro.teste"], ["/", "/\\outro.teste"]]) {
         const l = link(p, g); l.retomar(); assert.deepStrictEqual(l.trocas, [], g);
     }
+});
+
+// ── Configurar ──
+function configurar(dados) {
+    const els = {}, alertas = [], chamadas = [];
+    const el = id => (els[id] ||= { value: "", innerHTML: "", textContent: "" });
+    const ctx = vm.createContext({
+        document: { getElementById: el }, mostrarTela() {}, skLogo: () => "", gcAlert: m => alertas.push(m), gcConfirm() {},
+        _gcEsc: t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])),
+        _tpnApi: async (url, metodo, corpo) => { chamadas.push({ url, metodo, corpo }); return metodo === "PUT" ? { pedido: 9 } : dados; },
+    });
+    vm.runInContext(ler("js/tickets-pnr-config.js") + ";globalThis.t = { abrirTicketsPnrConfig, _tpcSalvar, _tpcDecidirPedido };", ctx);
+    return { ...ctx.t, el, alertas, chamadas };
+}
+const fichas = extra => ({
+    transportadoras: [{
+        chave: "shopee", nome: "Shopee", config: { prazo_horas: 24 },
+        pedido: { id: 9, status: "solicitado", solicitado_por: "SAC <b>", mudancas: [{ rotulo: "Prazo da transportadora", de: "24h", para: "48h" }], config: { prazo_horas: 48 } },
+        modelos: { entregador: {}, destinatario: {} },
+    }],
+    campos: { entregador: [], destinatario: [] }, padrao_entregador: "Oi", ...extra,
+});
+
+test("configurar pelo SAC: parte do pedido que espera, envia pra aprovação e não decide", async () => {
+    const c = configurar(fichas({ salva_direto: false, decide_modelo: false }));
+    await c.abrirTicketsPnrConfig();
+    const html = c.el("tpc-corpo").innerHTML;
+    assert.match(html, /id="tpc-prazo"[^>]*value="48"/);
+    assert.match(html, /24h → 48h/);
+    assert.match(html, /_tpcSalvar\(this\)">Enviar para aprovação/);
+    assert.ok(!html.includes("_tpcDecidirPedido") && !html.includes("SAC <b>"));
+    await c._tpcSalvar({});
+    assert.match(c.alertas[0], /enviada para aprovação/);
+});
+
+test("configurar pelo dev: vê a ficha que vale, salva direto e decide o pedido", async () => {
+    const c = configurar(fichas({ salva_direto: true, decide_modelo: true }));
+    await c.abrirTicketsPnrConfig();
+    const html = c.el("tpc-corpo").innerHTML;
+    assert.match(html, /id="tpc-prazo"[^>]*value="24"/);
+    assert.match(html, /_tpcSalvar\(this\)">Salvar/);
+    assert.match(html, /_tpcDecidirPedido\(9, true/);
+    c._tpcDecidirPedido(9, true, {});
+    await pausa();
+    assert.strictEqual(c.chamadas[1].url, "/config-pedidos/9/decidir");
+    assert.deepStrictEqual({ ...c.chamadas[1].corpo }, { aprovar: true });
 });

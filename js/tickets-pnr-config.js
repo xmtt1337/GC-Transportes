@@ -1,6 +1,7 @@
 // ───── TICKETS DE PNR: CONFIGURAR ─────
 // Uma ficha por transportadora: prazos, lembrete, o que o entregador lê no ticket e os modelos
-// de WhatsApp. Só o topo da empresa. O modelo não vale ao salvar: vai pra Central de Atendimento,
+// de WhatsApp. Dev e diretor salvam direto; o que o SAC muda vai pra Central de Atendimento e só
+// vale quando o dev aprova (modules/tickets-pnr/pedidos.js). O modelo não vale ao salvar: vai pra Central de Atendimento,
 // o dev cadastra na Meta e aprova (modules/tickets-pnr/modelos.js).
 
 let _tpcDados = null;
@@ -27,6 +28,13 @@ async function _tpcCarregar() {
     }
 }
 
+// O que o formulário mostra. Pro SAC, o pedido que espera: o próximo troca esse, e partir da ficha
+// antiga perderia o que ele já tinha pedido.
+function _tpcFicha(t) {
+    if (!_tpcDados.salva_direto && t.pedido && t.pedido.status === "solicitado") return t.pedido.config;
+    return t.config || {};
+}
+
 const _tpcAtual = () => _tpcDados && _tpcDados.transportadoras.find(t => t.chave === _tpcChave);
 
 // Trocar com coisa escrita e não salva perderia o texto sem avisar.
@@ -49,7 +57,7 @@ function _tpcPintar() {
     const t = _tpcAtual();
     const corpo = document.getElementById("tpc-corpo");
     if (!t) { corpo.innerHTML = `<div class="fechamento-empty">Nenhuma transportadora em uso.</div>`; return; }
-    const c = t.config || {};
+    const c = _tpcFicha(t);
     const horas = (id, rotulo, v) => `<label class="tpn-campo"><span>${rotulo}</span>
         <input class="usr-modal-input" id="${id}" type="number" inputmode="numeric" min="1" max="720" step="1" value="${v == null ? "" : Number(v)}" oninput="_tpcMexeu()"></label>`;
     corpo.innerHTML = `
@@ -58,6 +66,7 @@ function _tpcPintar() {
                 ${_tpcDados.transportadoras.map(x => `<option value="${_gcEsc(x.chave)}"${x.chave === t.chave ? " selected" : ""}>${_gcEsc(x.nome)}${x.config ? "" : " (sem prazo)"}</option>`).join("")}
             </select></label>
 
+        ${_tpcPedidoHtml(t)}
         <div class="tpn-secao">Prazos, em horas</div>
         <div class="tpn-tres">
             ${horas("tpc-prazo", "Transportadora", c.prazo_horas)}
@@ -71,7 +80,7 @@ function _tpcPintar() {
         <label class="tpn-campo"><span>Instruções</span>
             <textarea class="usr-modal-input" id="tpc-instrucoes" rows="5" maxlength="3000" oninput="_tpcMexeu()">${_gcEsc(c.instrucoes || "")}</textarea></label>
         <div class="usr-modal-error" id="tpc-erro"></div>
-        <button type="button" class="pv-acao" onclick="_tpcSalvar(this)">Salvar</button>
+        <button type="button" class="pv-acao" onclick="_tpcSalvar(this)">${_tpcDados.salva_direto ? "Salvar" : "Enviar para aprovação"}</button>
 
         <div class="tpn-secao">Mensagem do WhatsApp</div>
         <div class="quinzena-toggle tpn-abas">
@@ -79,6 +88,20 @@ function _tpcPintar() {
             <button type="button" class="quinzena-btn${_tpcAlvo === "destinatario" ? " active" : ""}" onclick="_tpcEscolherAlvo('destinatario')">Destinatário</button>
         </div>
         ${_tpcModeloHtml(t)}`;
+}
+
+function _tpcPedidoHtml(t) {
+    const p = t.pedido;
+    if (!p) return "";
+    const espera = p.status === "solicitado";
+    return `
+        <div class="tpn-secao">${espera ? "Mudança aguardando aprovação" : "Última mudança pedida: recusada"}</div>
+        ${p.solicitado_por ? `<div class="tpn-linha"><span>Pedida por</span><b>${_gcEsc(p.solicitado_por)}</b></div>` : ""}
+        ${p.mudancas.map(m => `<div class="tpn-linha"><span>${_gcEsc(m.rotulo)}</span><b class="tpn-texto">${_gcEsc(m.texto ? m.para : espera ? `${m.de} → ${m.para}` : m.para)}</b></div>`).join("")}
+        ${espera && _tpcDados.decide_modelo ? `
+            <button type="button" class="pv-acao" onclick="_tpcDecidirPedido(${Number(p.id)}, true, this)">Aprovar</button>
+            <button type="button" class="pv-acao tpn-perigo" onclick="_tpcDecidirPedido(${Number(p.id)}, false, this)">Recusar</button>
+            <div class="usr-modal-error" id="tpc-erro-pedido"></div>` : ""}`;
 }
 
 function _tpcModeloHtml(t) {
@@ -123,20 +146,22 @@ async function _tpcSalvar(botao) {
             mensagem_padrao: v("tpc-mensagem"), instrucoes: v("tpc-instrucoes"),
         });
         const modelo = v("tpc-modelo");
-        _tpcAtual().config = d.config;
+        if (d.pedido) _tpcDados = await _tpnApi("/config");
+        else _tpcAtual().config = d.config;
         _tpcPintar();
         const campo = document.getElementById("tpc-modelo");
         _tpcMexido = campo.value !== modelo;
         campo.value = modelo;
-        gcAlert("Configuração salva. Vale para os próximos tickets.");
+        gcAlert(d.pedido ? "Mudança enviada para aprovação. Até lá continua valendo a configuração atual."
+            : "Configuração salva. Vale para os próximos tickets.");
     } catch (err) {
         erro.textContent = err.message;
         botao.disabled = false;
     }
 }
 
-async function _tpcComRecarga(botao, acao, aviso) {
-    const erro = document.getElementById("tpc-erro-modelo");
+async function _tpcComRecarga(botao, acao, aviso, idErro = "tpc-erro-modelo") {
+    const erro = document.getElementById(idErro);
     erro.textContent = "";
     botao.disabled = true;
     try {
@@ -152,12 +177,12 @@ async function _tpcComRecarga(botao, acao, aviso) {
 
 function _tpcPedirModelo(botao) {
     // Recarrega a ficha inteira: prazo ou texto ainda não salvo se perderia aqui.
-    const c = _tpcAtual().config || {};
+    const c = _tpcFicha(_tpcAtual());
     const v = id => document.getElementById(id).value;
     const igual = (id, atual) => v(id).trim() === String(atual == null ? "" : atual);
     if (!igual("tpc-prazo", c.prazo_horas) || !igual("tpc-prazo-ent", c.prazo_entregador_horas) || !igual("tpc-lembrete", c.lembrete_horas)
         || !igual("tpc-mensagem", c.mensagem_padrao) || !igual("tpc-instrucoes", c.instrucoes)) {
-        document.getElementById("tpc-erro-modelo").textContent = "Salve os prazos e textos acima antes de enviar a mensagem.";
+        document.getElementById("tpc-erro-modelo").textContent = `${_tpcDados.salva_direto ? "Salve" : "Envie"} os prazos e textos acima antes de enviar a mensagem.`;
         return;
     }
     _tpcComRecarga(botao, () => _tpnApi("/modelos", "POST", { transportadora: _tpcChave, alvo: _tpcAlvo, texto: v("tpc-modelo") }),
@@ -167,4 +192,9 @@ function _tpcPedirModelo(botao) {
 function _tpcDecidirModelo(id, aprovar, botao) {
     _tpcTrocar(() => _tpcComRecarga(botao, () => _tpnApi(`/modelos/${id}/decidir`, "POST", { aprovar }),
         aprovar ? "Modelo aprovado. Já vale para os próximos envios." : "Modelo recusado."));
+}
+
+function _tpcDecidirPedido(id, aprovar, botao) {
+    _tpcTrocar(() => _tpcComRecarga(botao, () => _tpnApi(`/config-pedidos/${id}/decidir`, "POST", { aprovar }),
+        aprovar ? "Mudança aprovada. Já vale para os próximos tickets." : "Mudança recusada.", "tpc-erro-pedido"));
 }
