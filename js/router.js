@@ -85,6 +85,12 @@ const _ROTAS = {
     "TorreControle/PacotesFaltantes": () => abrirPacotesFaltantesAdmin(),
     "TorreControle/Transferencias":  () => abrirTransferenciasAdmin(),
     "Custodia/Pacotes":              () => abrirCustodia(),
+    // Endereço fixo: está escrito no modelo de WhatsApp aprovado na Meta. Não renomear.
+    "tickets_pnr/pendentes":         () => abrirTicketsPnr(null, "pendentes"),
+    "tickets_pnr/resolvidos":        () => abrirTicketsPnr(null, "resolvidos"),
+    "tickets_pnr/extraviados":       () => abrirTicketsPnr(null, "extraviados"),
+    "tickets_pnr/registrar":         () => abrirTicketPnrRegistrar(),
+    "tickets_pnr/configurar":        () => abrirTicketsPnrConfig(),
     "Transferencias/Nova":           () => abrirTransferenciaNova(),
     "Transferencias/Historico":      () => abrirTransferenciaHistorico(),
     "DevolucoesMotorista/Buscar":       () => abrirMotoristaBuscarViagem(),
@@ -332,6 +338,9 @@ const _TELA_ROTAS = {
     "tela-extravios-registros":  "Extravios/Registros",
     "tela-extravios-busca":      "Extravios/Pesquisar",
     "tela-extravios-dash":       "Extravios/Dashboard",
+    "tela-tickets-pnr":          "tickets_pnr/pendentes",
+    "tela-tickets-pnr-registrar": "tickets_pnr/registrar",
+    "tela-tickets-pnr-config":   "tickets_pnr/configurar",
 };
 
 // ───── URL QUE ACOMPANHA O MENU ─────
@@ -510,6 +519,7 @@ function _rotaAtualizarUrl(rota, substituir) {
 // Lê a URL atual e abre a tela correspondente — chamado uma vez após o login carregar
 // (core.js) e a cada voltar/avançar do navegador.
 function _rotaAbrirAtual() {
+    if (typeof gcLinkRetomar === "function") gcLinkRetomar(); // link aberto sem sessão (core.js)
     let caminho = location.pathname;
     if (caminho.indexOf(_ROTA_BASE) === 0) caminho = caminho.slice(_ROTA_BASE.length);
     caminho = caminho.replace(/^\/+|\/+$/g, "");

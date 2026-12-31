@@ -42,6 +42,7 @@ const _XM_MODULOS_REGRAS = {
     extravios:          { rotas: ["Extravios/", "TorreControle/Shopee/Extravios", "TorreControle/Loggi/Extravios",
                                   "TorreControle/Anjun/Extravios", "TorreControle/Imile/Extravios",
                                   "TorreControle/TotalExpress/Extravios", "Fechamento/Extravios"] },
+    tickets_pnr:        { rotas: ["tickets_pnr/"], grupos: ["submenu-tickets-pnr", "submenu-ent-tickets"] },
     fechamento:         { rotas: ["Fechamento/", "Fechamentos/Meus", "Fechamentos/Dashboard", "Videira/",
                                   "Financeiro/Pagamentos", "Pagamentos/Repasse"] },
     viagens:            { rotas: ["Operacao/Viagens", "Fechamento/Viagens"] },

@@ -182,7 +182,7 @@ test("endereço direto: tela desligada não abre; ligada abre", () => {
 test("toda parte do catálogo do servidor tem regra aqui, e toda regra acha algum link no menu", () => {
     const { s, menu } = carregarModulos();
     const catalogo = ["shopee", "loggi", "anjun", "imile", "jadlog", "total_express", "planejamento", "transferencias",
-        "devolucoes", "custodia", "onhold", "ativos", "extravios", "fechamento", "viagens", "antecipacoes", "notas_entregadores", "fiscal"];
+        "devolucoes", "custodia", "onhold", "ativos", "extravios", "tickets_pnr", "fechamento", "viagens", "antecipacoes", "notas_entregadores", "fiscal"];
     // Partes sem link no menu: o servidor some com elas (onhold = item de Macros + programa XM - OnHold).
     const semMenu = ["onhold"];
     assert.deepStrictEqual(Object.keys(vm.runInContext("_XM_MODULOS_REGRAS", s)).sort(), [...catalogo].sort());

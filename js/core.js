@@ -14,6 +14,24 @@ function gcEstaComo() { return !!gcTokenComo(); }
 // toda chamada pra API por ela — é o que faz o "entrar como" valer em todas as telas).
 let token = gcTokenComo() || localStorage.getItem("token");
 
+// Link direto pra uma tela (o do WhatsApp, por exemplo) aberto sem sessão: o login volta pra
+// "index.html" e a pessoa caía na tela inicial. O caminho espera nesta aba e o roteador
+// (_rotaAbrirAtual) abre a tela depois da entrada.
+const GC_LINK = "gc_link";
+function gcLinkGuardar() {
+    try {
+        if (!/^\/($|index\.html$|login\.html$|GC-Transportes\/($|index\.html$))/.test(location.pathname)) sessionStorage.setItem(GC_LINK, location.pathname);
+    } catch {}
+}
+function gcLinkRetomar() {
+    let caminho = null;
+    try { caminho = sessionStorage.getItem(GC_LINK); sessionStorage.removeItem(GC_LINK); } catch {}
+    // Só caminho deste site ("//outro.com" não), e nunca por cima de um link que já está aberto.
+    if (!caminho || !/^\/[^\/\\]/.test(caminho) || !/^\/(GC-Transportes\/)?(index\.html)?$/.test(location.pathname)) return;
+    history.replaceState(null, "", caminho);
+}
+
+if (!token) gcLinkGuardar();
 if (!token) window.location.href = "login.html";
 
 // ───── SESSÃO EXPIRADA ─────
@@ -43,6 +61,9 @@ function _gcForcarSaida(motivo, texto) {
         // Motivo específico (conta desativada, senha redefinida) vale mais que o genérico.
         if (texto) sessionStorage.setItem("gc_saida_texto", texto);
     } catch {}
+    // Caiu antes de o menu montar: foi um link aberto com a sessão já vencida. No meio do uso não
+    // guarda, porque quem entra em seguida no mesmo aparelho pode ser outra pessoa.
+    if (typeof _gcMenuFiltrado !== "undefined" && !_gcMenuFiltrado) gcLinkGuardar();
     // replace e não href: voltar pra uma tela sem sessão não leva a lugar nenhum.
     window.location.replace("login.html");
 }
@@ -308,6 +329,8 @@ fetch(API + "/perfil", { headers: { "Authorization": "Bearer " + token } })
         hide("submenu-operacao");
         show("menu-ent-rota");
         show("submenu-ent-rota");
+        show("menu-ent-tickets");
+        show("submenu-ent-tickets");
         show("menu-ent-desempenho");
         show("submenu-ent-desempenho");
         show("menu-ent-pagamentos");

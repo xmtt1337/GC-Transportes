@@ -81,7 +81,7 @@ if (_BASE) {
 <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261230m">
+<link rel="stylesheet" href="style.css?v=20261231a">
 
 
 <!-- ───── AUTOVERIFICAÇÃO DE VERSÃO ─────
@@ -276,6 +276,20 @@ if (_BASE) {
             </ul>
         </ul>
 
+        <li class="menu-item" data-menu="enttickets" id="menu-ent-tickets" onclick="toggleMenu(this)" style="display:none">
+            <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6Z"/><path d="M12 9v3.5"/><path d="M12 15.5v.01"/>
+            </svg>
+            <span class="label">Tickets de PNR</span>
+            <span class="arrow">▾</span>
+            <span class="menu-tooltip">Tickets de PNR</span>
+        </li>
+        <ul class="submenu" data-menu="enttickets" id="submenu-ent-tickets" style="display:none">
+            <li><a href="#" data-rota="tickets_pnr/pendentes" onclick="abrirTicketsPnr(event,'pendentes')">Pendentes</a></li>
+            <li><a href="#" data-rota="tickets_pnr/extraviados" onclick="abrirTicketsPnr(event,'extraviados')">Extravios</a></li>
+            <li><a href="#" data-rota="tickets_pnr/resolvidos" onclick="abrirTicketsPnr(event,'resolvidos')">Resolvidos</a></li>
+        </ul>
+
         <li class="menu-item" data-menu="entdesempenho" id="menu-ent-desempenho" onclick="toggleMenu(this)" style="display:none">
             <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
@@ -396,6 +410,16 @@ if (_BASE) {
                 <li><a href="#" data-rota="Extravios/Registros" onclick="abrirExtraviosRegistros(event)">Registros</a></li>
                 <li><a href="#" data-rota="Extravios/Pesquisar" onclick="abrirExtraviosBusca(event)">Pesquisar</a></li>
                 <li><a href="#" data-rota="Extravios/Dashboard" onclick="abrirExtraviosDash(event)">Dashboard</a></li>
+            </ul>
+            <li class="subgroup-header" id="menu-tickets-pnr" data-roles="sac admin dev diretor" onclick="toggleSubGroup(this)">
+                Tickets de PNR <span class="subgroup-arrow">▾</span>
+            </li>
+            <ul class="sub-submenu" id="submenu-tickets-pnr" data-roles="sac admin dev diretor">
+                <li><a href="#" data-rota="tickets_pnr/registrar" onclick="abrirTicketPnrRegistrar(event)">Registrar PNR</a></li>
+                <li><a href="#" data-rota="tickets_pnr/pendentes" onclick="abrirTicketsPnr(event,'pendentes')">Pendentes</a></li>
+                <li><a href="#" data-rota="tickets_pnr/resolvidos" onclick="abrirTicketsPnr(event,'resolvidos')">Resolvidos</a></li>
+                <li><a href="#" data-rota="tickets_pnr/extraviados" onclick="abrirTicketsPnr(event,'extraviados')">Extraviados</a></li>
+                <li data-roles="dev diretor"><a href="#" data-rota="tickets_pnr/configurar" onclick="abrirTicketsPnrConfig(event)">Configurar</a></li>
             </ul>
             <li class="subgroup-header" onclick="toggleSubGroup(this)">
                 Transportadoras <span class="subgroup-arrow">▾</span>
@@ -3375,6 +3399,67 @@ if (_BASE) {
 
         <!-- TELA SHOPEE — CONFERÊNCIA > ENTREGADORES (o que eles bipam no app deles) -->
         <!-- TELA CUSTÓDIA — entrada, saída, o que está guardado e a conferência da prateleira -->
+        <!-- TICKETS DE PNR: js/tickets-pnr.js. A mesma tela serve à equipe e ao entregador. -->
+        <div id="tela-tickets-pnr" class="view tela-full">
+            <div class="fech-body tpn" style="padding-top:22px">
+                <div class="tpn-barra">
+                    <div class="quinzena-toggle tpn-abas" id="tpn-abas">
+                        <button type="button" class="quinzena-btn" data-aba="pendentes" onclick="abrirTicketsPnr(event,'pendentes')">Pendentes</button>
+                        <button type="button" class="quinzena-btn" data-aba="resolvidos" onclick="abrirTicketsPnr(event,'resolvidos')">Resolvidos</button>
+                        <button type="button" class="quinzena-btn" data-aba="extraviados" id="tpn-aba-extraviados" onclick="abrirTicketsPnr(event,'extraviados')">Extraviados</button>
+                    </div>
+                    <input class="usr-modal-input tpn-busca" id="tpn-busca" type="search" placeholder="Buscar" aria-label="Buscar ticket" autocomplete="off" oninput="_tpnPintar()">
+                    <button type="button" class="pv-acao" onclick="_tpnCarregar()">Atualizar</button>
+                </div>
+                <div id="tpn-corpo"></div>
+            </div>
+        </div>
+
+        <div id="tela-tickets-pnr-registrar" class="view tela-full">
+            <div class="fech-body tpn" style="padding-top:22px">
+                <form class="tpn-form" id="tpn-reg-form" onsubmit="_tpnRegistrar(event)">
+                    <div class="tpn-secao">Motorista</div>
+                    <div class="tpn-campo tpn-escolha">
+                        <input class="usr-modal-input" id="tpn-reg-motorista" type="text" placeholder="Buscar pelo nome" aria-label="Motorista" autocomplete="off"
+                               oninput="_tpnBuscarMotorista()" onfocus="_tpnMotorista || _tpnBuscarMotorista()" onblur="_tpnFecharSugestoes()">
+                        <div class="tpn-sugestoes" id="tpn-reg-sugestoes"></div>
+                        <div class="tpn-fraco" id="tpn-reg-contato"></div>
+                    </div>
+                    <div class="tpn-secao">Destinatário</div>
+                    <div class="tpn-dois">
+                        <label class="tpn-campo"><span>Nome</span><input class="usr-modal-input" id="tpn-reg-destinatario" type="text" maxlength="120" autocomplete="off"></label>
+                        <label class="tpn-campo"><span>Telefone</span><input class="usr-modal-input" id="tpn-reg-telefone" type="tel" autocomplete="off" oninput="_waMascaraTelefone(this)"></label>
+                    </div>
+                    <div class="tpn-secao">PNR</div>
+                    <div class="tpn-dois">
+                        <label class="tpn-campo"><span>Transportadora</span><select class="usr-modal-input" id="tpn-reg-transportadora" onchange="_tpnMostrarPrazo()"></select></label>
+                        <label class="tpn-campo"><span>Código</span><input class="usr-modal-input" id="tpn-reg-codigo" type="text" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+                    </div>
+                    <div id="tpn-reg-prazo"></div>
+                    <label class="tpn-campo"><span>Endereço</span><input class="usr-modal-input" id="tpn-reg-endereco" type="text" maxlength="250" autocomplete="off"></label>
+                    <button type="submit" class="pv-acao" id="tpn-reg-enviar">Registrar e enviar mensagens</button>
+                </form>
+                <div class="usr-modal-error" id="tpn-reg-erro"></div>
+                <div class="tpn-form" id="tpn-reg-resultado"></div>
+            </div>
+        </div>
+
+        <div id="tela-tickets-pnr-config" class="view tela-full">
+            <div class="fech-body tpn" style="padding-top:22px"><div class="tpn-form" id="tpc-corpo"></div></div>
+        </div>
+
+        <div class="usr-modal-overlay" id="modal-tpn" onclick="_fecharModalSeBackdrop(event,'modal-tpn')">
+            <div class="usr-modal tpn-modal">
+                <div class="tpn-modal-topo">
+                    <div class="usr-modal-title" id="tpn-modal-titulo"></div>
+                    <button type="button" class="pv-acao" onclick="_fecharModal('modal-tpn')">Fechar</button>
+                </div>
+                <div id="tpn-modal-corpo"></div>
+                <div id="tpn-modal-decisao"></div>
+                <div class="usr-modal-error" id="tpn-modal-erro"></div>
+            </div>
+        </div>
+
         <div id="tela-custodia" class="view tela-full">
             <div class="fech-body cus" style="padding-top:22px">
 
@@ -5150,14 +5235,14 @@ if (_BASE) {
     </div>
 </div>
 
-<script src="js/core.js?v=20261230c"></script>
+<script src="js/core.js?v=20261231a"></script>
 <script src="js/anos.js?v=20261222a"></script>
 <script src="js/col-filtro.js?v=20261229a"></script>
-<script src="js/router.js?v=20261229b"></script>
+<script src="js/router.js?v=20261231a"></script>
 <script src="js/sidebar.js?v=20261210a"></script>
-<script src="js/nav.js?v=20261230a"></script>
+<script src="js/nav.js?v=20261231a"></script>
 <script src="js/bases.js?v=20261230a"></script>
-<script src="js/modulos.js?v=20261230c"></script>
+<script src="js/modulos.js?v=20261231a"></script>
 <script src="js/empresas.js?v=20261215a"></script>
 <script src="js/atendimento.js?v=20261215a"></script>
 <script src="js/atendimento-admin.js?v=20261230a"></script>
@@ -5231,6 +5316,8 @@ if (_BASE) {
 <script src="js/custodia.js?v=20261230c"></script>
 <script src="js/custodia-conferencia.js?v=20261230c"></script>
 <script src="js/custodia-planilha.js?v=20261230c"></script>
+<script src="js/tickets-pnr.js?v=20261231a"></script>
+<script src="js/tickets-pnr-config.js?v=20261231a"></script>
 <script src="js/devolucoes.js?v=20261230a"></script>
 <script src="js/shopee-polo.js?v=20261230a"></script>
 <script src="js/perfil-conta.js?v=20261230a"></script>
