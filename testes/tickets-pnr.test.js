@@ -96,12 +96,12 @@ test("o endereço do modelo da Meta existe e não é traduzido pra outro", () =>
     assert.ok(!/"tickets_pnr\/pendentes":\s+"/.test(router.split("const _ROTAS_URL")[1]), "a barra mostra o mesmo endereço");
 });
 
-test("menu da equipe: tickets só pro SAC; configurar só pro topo", () => {
+test("menu da equipe: tickets só pro SAC e dev; configurar só pro topo", () => {
     const html = ler("index.html");
     const menu = html.slice(html.indexOf('id="submenu-tickets-pnr"'));
     const itens = menu.slice(0, menu.indexOf("</ul>")).match(/<li.*<\/li>/g);
     assert.strictEqual(itens.length, 5);
-    itens.forEach(li => assert.ok(li.includes(li.includes("tickets_pnr/configurar") ? 'data-roles="dev diretor"' : 'data-roles="sac"'), li));
+    itens.forEach(li => assert.ok(li.includes(li.includes("tickets_pnr/configurar") ? 'data-roles="dev diretor"' : 'data-roles="sac dev"'), li));
 });
 
 // ── Link aberto sem sessão ──
